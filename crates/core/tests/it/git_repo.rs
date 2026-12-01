@@ -33,6 +33,17 @@ fn a_missing_program_is_not_installed() {
 }
 
 #[test]
+fn no_git_starts_while_windows_ends_the_session() {
+    let g = Git::new()
+        .with_program("breccia-no-such-git")
+        .with_session_ending(|| true);
+    assert!(matches!(
+        g.run(Path::new("."), &["--version"], LOCAL_LIMIT),
+        Err(GitError::SessionEnding)
+    ));
+}
+
+#[test]
 fn a_slow_command_is_stopped_at_its_limit() {
     let t = std::time::Instant::now();
     assert!(matches!(

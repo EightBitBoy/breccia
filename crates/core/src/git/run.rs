@@ -54,10 +54,32 @@ pub fn without_auto_gc(args: &[&str]) -> bool {
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// Whether Windows is shutting down or signing out (`SM_SHUTTINGDOWN`). Once
+/// it is, a new process fails to start and Windows shows an error box for it.
+#[cfg(windows)]
+pub fn session_ending() -> bool {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetSystemMetrics(index: i32) -> i32;
+    }
+    const SM_SHUTTINGDOWN: i32 = 0x2000;
+    // SAFETY: takes an integer and reads a system value; any thread may call it.
+    unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
+}
+
+#[cfg(not(windows))]
+pub fn session_ending() -> bool {
+    false
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum GitError {
     #[error("git is not installed")]
     NotInstalled,
+    /// Windows is shutting down or signing out: a program started now fails
+    /// with an error box (0xc0000142), so Git is not started.
+    #[error("Windows is ending the session")]
+    SessionEnding,
     #[error("git {0} took too long")]
     TimedOut(String),
     #[error("git failed ({code}): {stderr}")]
@@ -90,12 +112,24 @@ impl GitOut {
 }
 
 /// What every clone of a `Git` shares.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Shared {
     runs: AtomicUsize,
+    /// Whether Windows is ending the session (`session_ending`).
+    ending: fn() -> bool,
     /// Whether `git replay` knows `--ref-action`, asked once (see
     /// `Git::replay_knows_ref_action`).
     replay_ref_action: OnceLock<bool>,
+}
+
+impl Default for Shared {
+    fn default() -> Self {
+        Shared {
+            runs: AtomicUsize::new(0),
+            ending: session_ending,
+            replay_ref_action: OnceLock::new(),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -130,6 +164,16 @@ impl Git {
             #[cfg(feature = "test-seams")]
             replay_moves_ref: false,
         }
+    }
+
+    /// A test seam: `probe` answers whether the session is ending, in place
+    /// of Windows.
+    #[cfg(feature = "test-seams")]
+    pub fn with_session_ending(mut self, probe: fn() -> bool) -> Git {
+        Arc::get_mut(&mut self.shared)
+            .expect("set before the Git is cloned")
+            .ending = probe;
+        self
     }
 
     /// A test seam: `git replay` behaves as Git 2.53 does by default (it moves
@@ -225,6 +269,9 @@ impl Git {
     /// Runs `git -C <dir> <BASE_FLAGS> [NO_AUTO_GC] <args>`. A non-zero exit is not an error.
     pub fn run(&self, dir: &Path, args: &[&str], limit: Duration) -> Result<GitOut, GitError> {
         self.shared.runs.fetch_add(1, Ordering::SeqCst);
+        if (self.shared.ending)() {
+            return Err(GitError::SessionEnding);
+        }
         let mut cmd = Command::new(&self.program);
         cmd.arg("-C").arg(dir).args(BASE_FLAGS);
         if without_auto_gc(args) {
@@ -281,8 +328,9 @@ fn read_all<R: Read + Send + 'static>(mut r: R) -> mpsc::Receiver<Vec<u8>> {
 /// process, and Git's helpers (`git-remote-https`, `ssh`, the credential
 /// manager) keep the inherited pipes open.
 fn kill_tree(child: &mut std::process::Child) {
+    // While the session ends, `taskkill` would fail to start with an error box.
     #[cfg(windows)]
-    {
+    if !session_ending() {
         use std::os::windows::process::CommandExt;
         let _ = Command::new("taskkill")
             .args(["/T", "/F", "/PID", &child.id().to_string()])

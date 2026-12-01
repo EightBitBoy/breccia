@@ -518,7 +518,9 @@ by default, with a "Show journal pages" switch. Multi-select for delete/move is 
 ### 7.9 Git
 
 - **Automatic commits** a few minutes (default 5, configurable; 0 turns the timer off) after the last change, and when
-  the app closes (the window closes at once; the last commit and push take at most 15 s in the background). The
+  the app closes (the window closes at once; the last commit and push take at most 15 s in the background). When
+  Windows shuts down or signs out, Breccia starts no Git: Windows no longer lets new programs start then, and shows an
+  error box for each that tries. The changes are committed and pushed with the first sync after the next start. The
   message is generated from what changed: `add Meeting notes; update Project X, 2026-11-03 +1; rename Old -> New;
   delete Draft` (pages, journal days and `settings`; cut to counts past about 72 characters; no prefix, no date, which
   the commit records anyway).

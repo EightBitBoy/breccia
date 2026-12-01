@@ -484,3 +484,12 @@ core hang on purpose.
 
 The empty card that "+ Add" makes on a board is left in today's journal (as its bare keyword, for example `TODO`) if
 an internal error hits while it is open; delete it by hand (owner, Q5 a).
+
+## No git error box when Windows shuts down
+
+164. [ ] **Shutting down Windows with Breccia open shows no git.exe error box:** until now every shutdown or sign-out
+   showed "git.exe - Application Error (0xc0000142)" next to the list of apps being closed, because the closing commit
+   and push started Git when Windows no longer lets programs start. Breccia now starts no Git once Windows is shutting
+   down; what was not committed yet is committed and pushed with the first sync after the next start. By hand: change a
+   page, shut down within the commit delay, and check that no error box shows; after the next start the change is in
+   Git history. Covered by a core test (the shutdown itself only by hand).
