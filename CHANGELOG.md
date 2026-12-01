@@ -2,6 +2,12 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.9.3] - 2026-12-01
+
+### Fixes
+
+- Git sync: shutting down Windows no longer shows a git.exe error box
+
 ## [1.9.2] - 2026-11-27
 
 ### Features
