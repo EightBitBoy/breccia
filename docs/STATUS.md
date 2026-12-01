@@ -262,6 +262,11 @@ its plan 5 still waits. Follow-ups: `docs/plans/2026-11-26-19-the-frontend-contr
 Released as 1.9.2 (2026-11-27, https://github.com/EightBitBoy/breccia/releases/tag/v1.9.2): plan 19. A patch number
 by the owner's choice; the changelog's release-pause edits of the follow-ups file were made.
 
+Released as 1.9.3 (2026-12-01, https://github.com/EightBitBoy/breccia/releases/tag/v1.9.3): one fix, no plan. At a
+Windows shutdown or sign-out Breccia starts no Git (the closing commit and push showed a git.exe 0xc0000142 error box);
+the first sync after the next start commits what was left (spec §7.9, review item 164). e2e passed (290 PASS lines)
+before the release.
+
 Candidates for the plan after it, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
