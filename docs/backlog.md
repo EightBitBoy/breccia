@@ -143,6 +143,16 @@ so this needs a decision on what may be logged (for example the error kind witho
 Owner, 2026-11-25: keep open, decide later (recommended then: Git failures as command and error kind only, no
 window errors).
 
+## 93. A history or streaks of dailies (Dailies) (plan 20)
+
+From plan 13, owner decision 6. Dailies keep only their last `checked::` time, so there is no record of the days a
+daily was done. A log (a file or a view) could show history or streaks. A new feature: decide where the record lives and
+how it stays plain text.
+
+Not needed (owner, 2026-11-19): a daily keeps only its last tick.
+
+Reopened (owner, 2026-12-02): taken by plan 20. The plan is `docs/plans/2026-12-02-20-dailies-streaks.md`.
+
 ## 95. Pressing a cut-off page-tree row can drag the wrong row (Pages and links)
 
 From plan 14 triage (plan 13 follow-up 2). Pressing a page-tree row that is cut off at the sidebar's edge can start a
