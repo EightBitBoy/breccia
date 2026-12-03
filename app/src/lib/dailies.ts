@@ -96,7 +96,7 @@ export function dotStrip(d: DailyView, now: Date, reset: string, days: number): 
   return days > 0 ? { dots: dayDots(d, now, reset, days), streak: streak(d, now, reset) } : null
 }
 
-const WEEKDAYS =['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** `Mon 30 Nov: done`, `Tue 1 Dec: missed`, `Today: done`. */

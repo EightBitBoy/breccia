@@ -98,7 +98,7 @@
   </label>
   {#if daysProblem}<div class="field-problem">{daysProblem}</div>{/if}
   <div class="settings-hint">
-    0 hides the dots. Days before these are dropped from breccia/dailies.md the next time Breccia writes that daily (your
+    0 hides the dots and the streak. Days before these are dropped from breccia/dailies.md the next time Breccia writes that daily (your
     current streak is kept).
   </div>
 </div>
