@@ -51,7 +51,7 @@ fn command_names_deserialize() {
                "renames": [{"from": "B", "to": "A"}], "version": 0}),
         json!({"type": "config.setGit", "enabled": true, "commitDelayMinutes": 5, "pullIntervalMinutes": 5, "version": 0}),
         json!({"type": "config.setBoard", "archiveAfterDays": 30, "version": 0}),
-        json!({"type": "config.setDailies", "reset": "04:00", "version": 0}),
+        json!({"type": "config.setDailies", "reset": "04:00", "daysShown": 10, "version": 0}),
         json!({"type": "dailies.list"}),
         json!({"type": "dailies.add", "text": "x"}),
         json!({"type": "dailies.check", "id": 1, "shown": "x"}),
@@ -161,7 +161,7 @@ fn every_command() -> Vec<(Value, bool, bool)> {
             true,
         ),
         (
-            json!({"type": "config.setDailies", "reset": "04:00", "version": 0}),
+            json!({"type": "config.setDailies", "reset": "04:00", "daysShown": 10, "version": 0}),
             false,
             true,
         ),
@@ -1635,7 +1635,7 @@ fn all_writes(v: u64, states: Vec<Value>) -> Vec<(&'static str, Value)> {
         ),
         (
             "config.setDailies",
-            json!({"type": "config.setDailies", "reset": "04:00", "version": v}),
+            json!({"type": "config.setDailies", "reset": "04:00", "daysShown": 10, "version": v}),
         ),
     ]
 }
@@ -2968,7 +2968,7 @@ fn config_set_dailies() {
     let v = version(&mut s);
     let out = ok(
         &mut s,
-        json!({"type": "config.setDailies", "reset": "04:00", "version": v}),
+        json!({"type": "config.setDailies", "reset": "04:00", "daysShown": 10, "version": v}),
         0,
     );
     let c = out.config.unwrap();
@@ -2987,14 +2987,48 @@ reset = \"04:00\"
     let before = read(&t, CONFIG);
     let err = cmd(
         &mut s,
-        json!({"type": "config.setDailies", "reset": "25:00", "version": c.version}),
+        json!({"type": "config.setDailies", "reset": "25:00", "daysShown": 10, "version": c.version}),
         0,
     )
     .unwrap_err();
     assert_eq!(err.code, ErrorCode::InvalidSetting);
     let err = cmd(
         &mut s,
-        json!({"type": "config.setDailies", "reset": "05:00", "version": v}),
+        json!({"type": "config.setDailies", "reset": "05:00", "daysShown": 10, "version": v}),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, ErrorCode::ConfigChanged);
+    assert_eq!(read(&t, CONFIG), before);
+}
+
+#[test]
+fn config_set_dailies_days() {
+    let (t, mut s) = folder(&[("breccia/config.toml", breccia_core::Config::default_toml())]);
+    let v = version(&mut s);
+    let out = ok(
+        &mut s,
+        json!({"type": "config.setDailies", "reset": "00:00", "daysShown": 5, "version": v}),
+        0,
+    );
+    let c = out.config.unwrap();
+    assert_eq!(c.dailies_days_shown, 5);
+    assert!(read(&t, CONFIG).ends_with(
+        "[dailies]
+days_shown = 5
+"
+    ));
+    let before = read(&t, CONFIG);
+    let err = cmd(
+        &mut s,
+        json!({"type": "config.setDailies", "reset": "00:00", "daysShown": 32, "version": c.version}),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, ErrorCode::InvalidSetting);
+    let err = cmd(
+        &mut s,
+        json!({"type": "config.setDailies", "reset": "00:00", "daysShown": 6, "version": v}),
         0,
     )
     .unwrap_err();
@@ -3016,7 +3050,7 @@ reset = \"24:00\"
     assert_eq!(c.replaced, ["[dailies] reset"]);
     let out = ok(
         &mut s,
-        json!({"type": "config.setDailies", "reset": "00:00", "version": c.version}),
+        json!({"type": "config.setDailies", "reset": "00:00", "daysShown": 10, "version": c.version}),
         0,
     );
     assert_eq!(

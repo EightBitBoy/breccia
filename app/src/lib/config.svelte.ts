@@ -12,7 +12,7 @@ import {
 import { archiveShift } from './autoArchive'
 import { configShift, isNewerConfig } from './configChange'
 import { dialogVersion, foreignAfterRefusal, gitCommand, WriteQueue, writeConfig, type WriteEnv } from './configWrite'
-import { DEFAULT_RESET, RESET_KEY } from './dailies'
+import { DEFAULT_DAYS_SHOWN, DEFAULT_RESET, RESET_KEY } from './dailies'
 import type { Overlays } from './overlay.svelte'
 import { REPLACED } from './settingsForm'
 import { statesSet } from './stateEdit'
@@ -64,6 +64,10 @@ export class ConfigStore {
   dailiesReset = $state(DEFAULT_RESET)
   /** The file's `[dailies] reset` is no time and is read as 00:00 (`ConfigView.replaced`). */
   dailiesResetInvalid = $state(false)
+  /** `[dailies] days_shown`, 0 to 31. */
+  dailiesDaysShown = $state(DEFAULT_DAYS_SHOWN)
+  /** The file's `[dailies] days_shown` is outside 0 to 31 and is read as 10 (`ConfigView.replaced`). */
+  dailiesDaysShownInvalid = $state(false)
   /** The number keys whose value in the file is refused and read as the default (`ConfigView.replaced`). */
   numbersInvalid = $state({ delay: false, interval: false, archive: false })
   /** The board settings dialog's data; it is open while the `boardSettings` overlay is. */
@@ -122,6 +126,8 @@ export class ConfigStore {
     this.autoArchive = c.autoArchive
     this.dailiesReset = c.dailiesReset
     this.dailiesResetInvalid = c.replaced.includes(RESET_KEY)
+    this.dailiesDaysShown = c.dailiesDaysShown
+    this.dailiesDaysShownInvalid = c.replaced.includes(REPLACED.daysShown)
     this.numbersInvalid = {
       delay: c.replaced.includes(REPLACED.commitDelay),
       interval: c.replaced.includes(REPLACED.pullInterval),
@@ -183,10 +189,15 @@ export class ConfigStore {
     })
   }
 
-  /** `[dailies] reset`, as `HH:MM`. */
-  setDailiesReset(reset: string): Promise<void> {
+  /** `[dailies]`: only what the user changed changes, over the values shown when it is sent. */
+  setDailies(patch: { reset?: string; daysShown?: number }): Promise<void> {
     return this.writes.run(async () => {
-      await writeConfig(this.writeEnv, (version) => ({ type: 'config.setDailies', reset, version }))
+      await writeConfig(this.writeEnv, (version) => ({
+        type: 'config.setDailies',
+        reset: patch.reset ?? this.dailiesReset,
+        daysShown: patch.daysShown ?? this.dailiesDaysShown,
+        version,
+      }))
     })
   }
 

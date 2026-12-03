@@ -27,7 +27,7 @@ fn bounded() -> [(
     &'static str,
     std::ops::RangeInclusive<u32>,
     u32,
-); 3] {
+); 4] {
     let git = GitSettings::default();
     let board = BoardSettings::default();
     [
@@ -49,6 +49,7 @@ fn bounded() -> [(
             BoardSettings::DAYS,
             board.archive_after_days
         ),
+        bounded_key!("dailies", "days_shown", DailiesSettings::DAYS_SHOWN, 10),
     ]
 }
 

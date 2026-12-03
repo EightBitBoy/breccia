@@ -18,7 +18,7 @@ pub const PALETTE: [&str; 8] = [
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Replaced {
     /// `"[git] commit_delay_minutes"`, `"[git] pull_interval_minutes"`, `"[board] archive_after_days"` or
-    /// `"[dailies] reset"`.
+    /// `"[dailies] reset"` or `"[dailies] days_shown"`.
     pub key: &'static str,
     /// The value as written in TOML (`5000`, `"24:00"`).
     pub value: String,
@@ -77,6 +77,8 @@ pub struct GitSettings {
 pub struct DailiesSettings {
     /// `HH:MM`, 00:00 to 23:59 local time.
     pub reset: String,
+    /// How many days the window shows, today and the days before it: 0 to 31.
+    pub days_shown: u32,
 }
 
 /// Whether `s` is a time of day written `HH:MM` (two digits each, 00:00 to 23:59).
@@ -90,13 +92,33 @@ pub fn valid_reset(s: &str) -> bool {
 }
 
 impl DailiesSettings {
+    pub const DAYS_SHOWN: RangeInclusive<u32> = 0..=31;
+
     pub fn check(&self) -> Result<(), ConfigError> {
         if !valid_reset(&self.reset) {
             return Err(ConfigError::InvalidSetting(
                 "the reset must be a time from 00:00 to 23:59",
             ));
         }
+        if !Self::DAYS_SHOWN.contains(&self.days_shown) {
+            return Err(ConfigError::InvalidSetting(
+                "days shown must be from 0 to 31",
+            ));
+        }
         Ok(())
+    }
+
+    /// The reset as a time of day (00:00 when it cannot be read).
+    pub fn reset_time(&self) -> chrono::NaiveTime {
+        chrono::NaiveTime::parse_from_str(&self.reset, "%H:%M").unwrap_or(chrono::NaiveTime::MIN)
+    }
+
+    /// The reset and the days shown, as the dailies code takes them.
+    pub fn day_rule(&self) -> crate::dailies::DayRule {
+        crate::dailies::DayRule {
+            reset: self.reset_time(),
+            days: self.days_shown,
+        }
     }
 }
 
@@ -104,6 +126,7 @@ impl Default for DailiesSettings {
     fn default() -> Self {
         DailiesSettings {
             reset: "00:00".to_string(),
+            days_shown: 10,
         }
     }
 }

@@ -80,7 +80,7 @@
   const onautoarchive = (on: boolean) => config.setBoardSettings({ autoArchive: on })
   const ongit = (patch: Partial<GitSettings>) => config.setGit(patch)
   /** Settles once answered. */
-  const ondailiesreset = (reset: string) => config.setDailiesReset(reset)
+  const ondailiesreset = (reset: string) => config.setDailies({ reset })
   /** The Keyboard section's link to the F1 list. */
   const onhelp = () => app.toggleHelp()
   const ontheme = (c: ThemeChoice) => app.chooseTheme(c)

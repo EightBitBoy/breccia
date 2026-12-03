@@ -8,6 +8,8 @@ import type { StatusItem } from './status'
 import type { BlockId, DailyView } from './types'
 
 export const DEFAULT_RESET = '00:00'
+/** `[dailies] days_shown` when the file has none. */
+export const DEFAULT_DAYS_SHOWN = 10
 /** The reset's name in `ConfigView.replaced`. */
 export const RESET_KEY = '[dailies] reset'
 

@@ -494,11 +494,14 @@ impl Config {
         dailies: &DailiesSettings,
     ) -> Result<String, ConfigError> {
         let d = DailiesSettings::default();
-        let entries = [Entry::new(
-            "reset",
-            dailies.reset.as_str(),
-            d.reset.as_str(),
-        )];
+        let entries = [
+            Entry::new("reset", dailies.reset.as_str(), d.reset.as_str()),
+            Entry::new(
+                "days_shown",
+                i64::from(dailies.days_shown),
+                i64::from(d.days_shown),
+            ),
+        ];
         edit_file(root, expect, |doc| write_section(doc, "dailies", &entries))
     }
 

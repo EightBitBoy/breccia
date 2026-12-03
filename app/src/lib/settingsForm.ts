@@ -14,6 +14,7 @@ export const REPLACED = {
   commitDelay: '[git] commit_delay_minutes',
   pullInterval: '[git] pull_interval_minutes',
   archiveDays: '[board] archive_after_days',
+  daysShown: '[dailies] days_shown',
 } as const
 
 /**

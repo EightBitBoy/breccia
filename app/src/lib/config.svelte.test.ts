@@ -17,6 +17,7 @@ function view(patch: Partial<ConfigView> = {}): ConfigView {
     autoArchive: true,
     git: { enabled: false, commitDelayMinutes: 5, pullIntervalMinutes: 10 },
     dailiesReset: '00:00',
+    dailiesDaysShown: 10,
     replaced: [],
     version: 1,
     ...patch,
@@ -85,7 +86,7 @@ function written(file: ConfigView, cmd: Command): ConfigView {
         git: { enabled: cmd.enabled, commitDelayMinutes: cmd.commitDelayMinutes, pullIntervalMinutes: cmd.pullIntervalMinutes },
       }
     case 'config.setDailies':
-      return { ...file, dailiesReset: cmd.reset }
+      return { ...file, dailiesReset: cmd.reset, dailiesDaysShown: cmd.daysShown }
     case 'config.setBoard':
       return { ...file, archiveAfterDays: cmd.archiveAfterDays, autoArchive: cmd.autoArchive ?? file.autoArchive }
     case 'states.set':
@@ -99,9 +100,27 @@ const versionOf = (cmd: Command | undefined) => (cmd && 'version' in cmd ? cmd.v
 
 test('a write carries the version shown', async () => {
   const t = setup(view({ version: 5 }))
-  await t.store.setDailiesReset('06:00')
-  expect(t.sent).toEqual([{ type: 'config.setDailies', reset: '06:00', version: 5 }])
+  await t.store.setDailies({ reset: '06:00' })
+  expect(t.sent).toEqual([{ type: 'config.setDailies', reset: '06:00', daysShown: 10, version: 5 }])
   expect(t.store.version).toBe(6)
+})
+
+test('setDailies sends the shown reset with the days over it, and the days shown with a reset over them', async () => {
+  const t = setup(view({ version: 5, dailiesReset: '04:00', dailiesDaysShown: 7 }))
+  await t.store.setDailies({ daysShown: 5 })
+  expect(t.sent).toEqual([{ type: 'config.setDailies', reset: '04:00', daysShown: 5, version: 5 }])
+  expect(t.store.dailiesDaysShown).toBe(5)
+  await t.store.setDailies({ reset: '06:00' })
+  expect(t.sent[1]).toEqual({ type: 'config.setDailies', reset: '06:00', daysShown: 5, version: 6 })
+})
+
+test('a refused days_shown sets dailiesDaysShownInvalid', () => {
+  const t = setup()
+  expect(t.store.dailiesDaysShownInvalid).toBe(false)
+  t.store.apply(view({ version: 2, replaced: [REPLACED.daysShown] }))
+  expect(t.store.dailiesDaysShownInvalid).toBe(true)
+  t.store.apply(view({ version: 3, replaced: [] }))
+  expect(t.store.dailiesDaysShownInvalid).toBe(false)
 })
 
 test('two quick writes: the second carries the version the first answer left', async () => {

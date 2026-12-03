@@ -396,9 +396,11 @@ impl Session {
                 auto_archive,
                 version,
             } => self.config_set_board(archive_after_days, auto_archive, version),
-            Command::ConfigSetDailies { reset, version } => {
-                self.config_set_dailies(DailiesSettings { reset }, version)
-            }
+            Command::ConfigSetDailies {
+                reset,
+                days_shown,
+                version,
+            } => self.config_set_dailies(DailiesSettings { reset, days_shown }, version),
             Command::PagesList => Ok(Output::answering(Answer::Names(self.ws()?.page_names()))),
             Command::DailiesList => self.dailies_list(),
             Command::DailiesAdd { text } => {

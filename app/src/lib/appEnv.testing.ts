@@ -22,6 +22,7 @@ export function configView(over: Partial<ConfigView> = {}): ConfigView {
     autoArchive: false,
     git: { enabled: false, commitDelayMinutes: 5, pullIntervalMinutes: 10 },
     dailiesReset: '04:00',
+    dailiesDaysShown: 10,
     replaced: [],
     version: 1,
     ...over,

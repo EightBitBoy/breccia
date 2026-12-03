@@ -1077,6 +1077,7 @@ other = 1
     ));
     let d = DailiesSettings {
         reset: "04:30".to_string(),
+        ..DailiesSettings::default()
     };
     Config::write_dailies(dir.path(), Expect::Any, &d).unwrap();
     assert_eq!(
@@ -1099,6 +1100,7 @@ keyword = \"TODO\"
     assert_eq!(on_disk(&dir), text);
     let d = DailiesSettings {
         reset: "04:00".to_string(),
+        ..DailiesSettings::default()
     };
     Config::write_dailies(dir.path(), Expect::Any, &d).unwrap();
     assert_eq!(
@@ -1109,5 +1111,120 @@ keyword = \"TODO\"
 reset = \"04:00\"
 "
         )
+    );
+}
+
+#[test]
+fn days_shown_defaults_to_ten() {
+    assert_eq!(Config::parse("").unwrap().dailies.days_shown, 10);
+    assert_eq!(
+        Config::parse(
+            "[dailies]
+reset = \"04:00\"
+"
+        )
+        .unwrap()
+        .dailies
+        .days_shown,
+        10
+    );
+}
+
+#[test]
+fn days_shown_is_read() {
+    for n in [0u32, 31] {
+        let (c, records) = Config::parse_reporting(&format!(
+            "[dailies]
+days_shown = {n}
+"
+        ))
+        .unwrap();
+        assert_eq!(c.dailies.days_shown, n);
+        assert!(records.is_empty());
+    }
+}
+
+#[test]
+fn an_out_of_range_days_shown_is_read_as_ten_with_a_notice() {
+    for bad in ["32", "-1", "40"] {
+        let text = format!(
+            "[dailies]
+days_shown = {bad} # mine
+"
+        );
+        let (c, records) = Config::parse_reporting(&text).unwrap();
+        assert_eq!(c.dailies.days_shown, 10, "{bad}");
+        assert_eq!(
+            records,
+            vec![rep(
+                "[dailies] days_shown",
+                bad.parse().unwrap(),
+                0..=31,
+                10
+            )],
+            "{bad}"
+        );
+        let dir = root_with(Some(&text));
+        let (_, got, _) = Config::load_with_text(dir.path()).unwrap();
+        assert_eq!(got.as_deref(), Some(text.as_str()));
+        assert_eq!(on_disk(&dir), text);
+    }
+}
+
+#[test]
+fn a_days_shown_of_another_type_refuses_the_file() {
+    assert!(matches!(
+        Config::parse_reporting(
+            "[dailies]
+days_shown = \"10\"
+"
+        ),
+        Err(ConfigError::Toml(_))
+    ));
+}
+
+#[test]
+fn days_shown_write_keeps_comments_and_unknown_keys() {
+    let dir = root_with(Some(
+        "[dailies]
+# how many
+days_shown = 5
+other = 1
+",
+    ));
+    let d = DailiesSettings {
+        days_shown: 7,
+        ..DailiesSettings::default()
+    };
+    Config::write_dailies(dir.path(), Expect::Any, &d).unwrap();
+    assert_eq!(
+        on_disk(&dir),
+        "[dailies]
+# how many
+days_shown = 7
+other = 1
+"
+    );
+}
+
+#[test]
+fn days_shown_write_appends_only_a_change() {
+    let text = "[dailies]
+reset = \"00:00\"
+";
+    let dir = root_with(Some(text));
+    Config::write_dailies(dir.path(), Expect::Any, &DailiesSettings::default()).unwrap();
+    assert_eq!(on_disk(&dir), text);
+    let d = DailiesSettings {
+        days_shown: 5,
+        ..DailiesSettings::default()
+    };
+    Config::write_dailies(dir.path(), Expect::Any, &d).unwrap();
+    assert_eq!(
+        on_disk(&dir),
+        "[dailies]
+reset = \"00:00\"
+days_shown = 5
+"
     );
 }

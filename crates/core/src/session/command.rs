@@ -179,9 +179,13 @@ pub enum Command {
         auto_archive: Option<bool>,
         version: u64,
     },
-    /// Sets `[dailies] reset` in `config.toml`; answers with `config`.
+    /// Sets `[dailies] reset` and `days_shown` in `config.toml`; answers with `config`.
     #[serde(rename = "config.setDailies")]
-    ConfigSetDailies { reset: String, version: u64 },
+    ConfigSetDailies {
+        reset: String,
+        days_shown: u32,
+        version: u64,
+    },
     #[serde(rename = "pages.list")]
     PagesList,
     /// The dailies in `breccia/dailies.md`, read again first; answers in `dailies`.

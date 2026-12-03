@@ -268,6 +268,8 @@ pub struct ConfigView {
     pub git: GitSettingsView,
     /// `[dailies] reset`, `HH:MM`.
     pub dailies_reset: String,
+    /// `[dailies] days_shown`, 0 to 31.
+    pub dailies_days_shown: u32,
     /// The keys whose value in the file is refused and read as the default (`"[dailies] reset"`): writing the
     /// value in use puts the file right.
     pub replaced: Vec<String>,
@@ -570,6 +572,7 @@ impl ConfigView {
                 pull_interval_minutes: cfg.git.pull_interval_minutes,
             },
             dailies_reset: cfg.dailies.reset.clone(),
+            dailies_days_shown: cfg.dailies.days_shown,
             replaced,
             version,
         }
