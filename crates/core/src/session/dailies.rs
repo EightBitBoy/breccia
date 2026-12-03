@@ -43,7 +43,7 @@ pub struct DailyView {
     /// Pieces of the line that are not days are not listed.
     pub done: Vec<DoneRun>,
     /// Text the view does not show is written under it: child blocks, continuation lines or properties other than
-    /// `checked::` (deleting the daily deletes them too).
+    /// `checked::` and `done::` (deleting the daily deletes them too).
     pub nested: bool,
 }
 
@@ -79,7 +79,7 @@ fn done_runs(text: &str, reset: NaiveTime) -> Vec<DoneRun> {
 }
 
 /// Whether the top-level daily `id` has text the view does not show: a child block, or lines after the first
-/// other than `checked::`.
+/// other than the `checked::` and `done::` property lines.
 pub(super) fn has_nested(doc: &Document, id: BlockId) -> bool {
     let blocks = doc.blocks();
     blocks
@@ -92,12 +92,15 @@ fn nested_at(blocks: &[crate::outline::Block], i: usize) -> bool {
     blocks.get(i + 1).is_some_and(|n| n.depth() > 0) || has_hidden_lines(blocks[i].text())
 }
 
-/// Whether the lines after the first hold anything but `checked::` and `done::`, which the view shows.
+/// Whether the lines after the first hold anything but the `checked::` and `done::` property lines (those
+/// directly after the first line, as `inline::properties` reads them), which the view shows.
 fn has_hidden_lines(text: &str) -> bool {
-    text.lines().skip(1).any(|l| {
-        let l = l.trim_start();
-        !(l.starts_with("checked::") || l.starts_with("done::"))
-    })
+    let after = text.lines().skip(1);
+    let props: Vec<(String, String)> = after.clone().map_while(crate::inline::property).collect();
+    props.len() < after.count()
+        || props
+            .iter()
+            .any(|(k, _)| k != "checked" && k != crate::dailies::DONE_KEY)
 }
 
 fn changed_elsewhere() -> CommandError {

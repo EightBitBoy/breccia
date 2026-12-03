@@ -17,7 +17,7 @@ pub const PALETTE: [&str; 8] = [
 /// default (the file is not changed).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Replaced {
-    /// `"[git] commit_delay_minutes"`, `"[git] pull_interval_minutes"`, `"[board] archive_after_days"` or
+    /// `"[git] commit_delay_minutes"`, `"[git] pull_interval_minutes"`, `"[board] archive_after_days"`,
     /// `"[dailies] reset"` or `"[dailies] days_shown"`.
     pub key: &'static str,
     /// The value as written in TOML (`5000`, `"24:00"`).

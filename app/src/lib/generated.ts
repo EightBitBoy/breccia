@@ -190,7 +190,7 @@ checked: string | null,
 done: Array<DoneRun>,
 /**
  * Text the view does not show is written under it: child blocks, continuation lines or properties other than
- * `checked::` (deleting the daily deletes them too).
+ * `checked::` and `done::` (deleting the daily deletes them too).
  */
 nested: boolean, };
 

@@ -415,8 +415,7 @@ impl Session {
                 done,
             } => self.dailies_change(Some((id, &shown)), |d, _| {
                 // Looked up first: an unknown daily is `unknownDaily`, whatever the day.
-                let day = chrono::NaiveDate::parse_from_str(&day, "%Y-%m-%d")
-                    .map_err(|_| EditError::DayNotPast)?;
+                let day = crate::dailies::plain_day(&day).ok_or(EditError::DayNotPast)?;
                 d.set_daily_day(id, day, done, now, rule)
             }),
             Command::DailiesDelete { id, shown, nested } => {

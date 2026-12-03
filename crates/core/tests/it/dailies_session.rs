@@ -555,7 +555,16 @@ fn set_day_refuses_today_and_bad_days() {
     let src = "- a\n  done:: 2026-10-27\n";
     let (t, mut s) = folder(&[(FILE, src)]);
     let id = list(&mut s)[0].0;
-    for bad in ["2026-10-29", "2026-10-30", "30.11.", "", "2026-13-01"] {
+    for bad in [
+        "2026-10-29",
+        "2026-10-30",
+        "30.11.",
+        "",
+        "2026-13-01",
+        "2026-10-1",
+        " 2026-10-27",
+        "+2026-10-27",
+    ] {
         assert_eq!(
             err_code(&mut s, set_day(id, "a", bad, true)),
             ErrorCode::InvalidDay,
@@ -659,4 +668,25 @@ fn the_done_line_is_not_nested() {
     let v = list_views(&mut s);
     assert!(!v[0].nested);
     assert!(v[1].nested);
+}
+
+#[test]
+fn only_real_property_lines_are_shown() {
+    // `done::soon` is no property line, and a `done::` or `checked::` line after a note line is text the view
+    // does not show.
+    let (_t, mut s) = folder(&[(
+        FILE,
+        "- a
+  done::soon
+- b
+  note
+  done:: 2026-10-28
+- c
+  checked::later
+- d
+  done::
+",
+    )]);
+    let flags: Vec<bool> = list_views(&mut s).iter().map(|v| v.nested).collect();
+    assert_eq!(flags, [true, true, true, false]);
 }
