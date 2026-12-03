@@ -249,8 +249,11 @@
                 {/if}
                 {#if strip}
                   <!-- Oldest day on the left, today on the right; a short row clips the oldest dots (the strip is
-                       right-aligned). The dots are out of the Tab order: today's day is the checkbox. -->
-                  <span class="daily-dots" data-testid="daily-dots">
+                       right-aligned). A click marks the day done or not done (today's dot is the tick); the dots are out of
+                       the Tab order, as today's day is the checkbox. -->
+                  <!-- `draggable` makes the strip the drag source of a press on it, and cancelling that drag keeps a
+                       dot click from dragging the row (the row's drag only starts from the row itself). -->
+                  <span class="daily-dots" data-testid="daily-dots" draggable="true" ondragstart={(ev) => ev.preventDefault()}>
                     {#each strip.dots as dot (dot.day)}
                       <button
                         class="daily-dot"
@@ -264,6 +267,7 @@
                         aria-pressed={dot.done}
                         aria-label={dotLabel(dot)}
                         title={dotLabel(dot)}
+                        onclick={() => void dailies.toggleDay(d, dot)}
                       ></button>
                     {/each}
                   </span>
