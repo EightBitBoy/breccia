@@ -199,6 +199,19 @@ pub fn done_days(text: &str, reset: NaiveTime) -> DoneDays {
     seed
 }
 
+/// [`done_days`] for a write: a seed (the text has no `done::` line) never lies after `today`, so
+/// a plain date read after midnight and before the reset counts as today's day.
+fn done_days_on(text: &str, reset: NaiveTime, today: NaiveDate) -> DoneDays {
+    let mut done = done_days(text, reset);
+    if !inline::has_property(text, DONE_KEY) {
+        for run in &mut done.runs {
+            let day = run.0.min(today);
+            *run = (day, day);
+        }
+    }
+    done
+}
+
 /// `text` with its `done::` line holding `done`: one line in the place of the first. An empty
 /// value is written `done::` while a `checked::` line is there (else the seed would bring the old
 /// tick back as a day), and the line goes otherwise (R2).
@@ -340,8 +353,8 @@ impl Document {
         rule: DayRule,
     ) -> Result<(), EditError> {
         self.rewrite_daily(id, |old| {
-            let mut done = done_days(old, rule.reset);
             let today = period_day(now, rule.reset);
+            let mut done = done_days_on(old, rule.reset, today);
             done.change(today, true, today, rule.days);
             let value = now.format(CHECKED_FORMAT).to_string();
             let text = inline::with_property(old, "checked", Some(&value));
@@ -357,8 +370,8 @@ impl Document {
         rule: DayRule,
     ) -> Result<(), EditError> {
         self.rewrite_daily(id, |old| {
-            let mut done = done_days(old, rule.reset);
             let today = period_day(now, rule.reset);
+            let mut done = done_days_on(old, rule.reset, today);
             done.change(today, false, today, rule.days);
             let text = inline::with_property(old, "checked", None);
             Ok(with_done(&text, &done))
@@ -379,7 +392,7 @@ impl Document {
             return Err(EditError::DayNotPast);
         }
         self.rewrite_daily(id, |old| {
-            let mut days = done_days(old, rule.reset);
+            let mut days = done_days_on(old, rule.reset, today);
             days.change(day, done, today, rule.days);
             Ok(with_done(old, &days))
         })

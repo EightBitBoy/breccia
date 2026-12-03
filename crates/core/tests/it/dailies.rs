@@ -467,8 +467,8 @@ fn uncheck_removes_today() {
 #[test]
 fn clearing_the_seed_leaves_an_empty_line() {
     let r = rule_at(NaiveTime::MIN, 10);
-    let out = run_text("- a\n  checked:: 2026-11-29 07:00\n", |d, a| {
-        d.set_daily_day(a, d_(2026, 11, 29), false, now(9, 0), r)
+    let out = run_text("- a\n  checked:: 2026-11-29 07:00\n", |doc, a| {
+        doc.set_daily_day(a, d(2026, 11, 29), false, now(9, 0), r)
             .unwrap()
     });
     assert_eq!(out, "- a\n  checked:: 2026-11-29 07:00\n  done::\n");
@@ -481,10 +481,6 @@ done::",
         )
         .is_empty()
     );
-}
-
-fn d_(y: i32, m: u32, day: u32) -> NaiveDate {
-    d(y, m, day)
 }
 
 #[test]
@@ -526,16 +522,22 @@ fn unread_text_survives_every_write() {
     let r = rule_at(NaiveTime::MIN, 10);
     let src = "- a\n  done:: soon, 2026-11-01\n";
     let outs = [
-        run_text(src, |d, a| d.check_daily(a, now(9, 0), r).unwrap()),
-        run_text(src, |d, a| d.uncheck_daily(a, now(9, 0), r).unwrap()),
-        run_text(src, |d, a| {
-            d.set_daily_day(a, d_(2026, 12, 1), true, now(9, 0), r)
+        run_text(src, |doc, a| doc.check_daily(a, now(9, 0), r).unwrap()),
+        run_text(src, |doc, a| doc.uncheck_daily(a, now(9, 0), r).unwrap()),
+        run_text(src, |doc, a| {
+            doc.set_daily_day(a, d(2026, 12, 1), true, now(9, 0), r)
                 .unwrap()
         }),
-        run_text(src, |d, a| d.edit_daily(a, "b", now(9, 0), r).unwrap()),
+        run_text(src, |doc, a| doc.edit_daily(a, "b", now(9, 0), r).unwrap()),
     ];
-    for o in outs {
-        assert!(o.contains("soon"), "{o:?}");
+    let want = [
+        "- a\n  done:: 2026-12-02, soon\n  checked:: 2026-12-02 09:00\n",
+        "- a\n  done:: soon\n",
+        "- a\n  done:: 2026-12-01, soon\n",
+        "- b\n  done:: soon\n",
+    ];
+    for (o, w) in outs.iter().zip(want) {
+        assert_eq!(o, w);
     }
 }
 
@@ -634,4 +636,28 @@ fn a_plain_checked_date_seeds_that_day() {
     // A time before the reset still counts for the day before.
     let p = done_days("a\nchecked:: 2026-11-30 00:00", t(4, 0));
     assert_eq!(p.runs, vec![(d(2026, 11, 29), d(2026, 11, 29))]);
+}
+
+#[test]
+fn a_plain_checked_date_after_today_seeds_today_on_a_write() {
+    let r = rule_at(t(4, 0), 10);
+    let src = "- a\n  checked:: 2026-12-02\n";
+    assert_eq!(
+        run_text(src, |doc, a| doc.uncheck_daily(a, now(1, 0), r).unwrap()),
+        "- a\n"
+    );
+    assert_eq!(
+        run_text(src, |doc, a| doc.check_daily(a, now(1, 0), r).unwrap()),
+        "- a\n  checked:: 2026-12-02 01:00\n  done:: 2026-12-01\n"
+    );
+}
+
+#[test]
+fn a_click_before_the_window_on_a_seed_only_daily_writes_the_seed() {
+    // R10: the clicked day goes at once; the seed is written as the record.
+    let src = "- a\n  checked:: 2026-11-30 07:00\n";
+    assert_eq!(
+        set_day(src, d(2026, 11, 15), true),
+        "- a\n  checked:: 2026-11-30 07:00\n  done:: 2026-11-30\n"
+    );
 }
