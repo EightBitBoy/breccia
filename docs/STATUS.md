@@ -1,6 +1,6 @@
 # Breccia status
 
-Last updated: 2026-11-26. Keep this file current: update it when a plan starts, after each task while a plan is in
+Last updated: 2026-12-03. Keep this file current: update it when a plan starts, after each task while a plan is in
 progress, and when a plan finishes.
 
 ## Where the project stands
@@ -42,6 +42,7 @@ on 2026-11-06 (https://github.com/EightBitBoy/breccia/releases/tag/v1.0.0), and 
 | 17 | Due date follow-ups | done 2026-11-24 | `docs/plans/2026-11-24-17-due-date-follow-ups.md` | `docs/plans/2026-11-24-17-due-date-follow-ups-followups.md` |
 | 18 | Performance at 5,000 pages | done 2026-11-26 | `docs/plans/2026-11-25-18-performance-at-5000-pages.md` | `docs/plans/2026-11-25-18-performance-at-5000-pages-followups.md` |
 | 19 | The frontend controller | done 2026-11-26 | `docs/plans/2026-11-26-19-the-frontend-controller.md` | `docs/plans/2026-11-26-19-the-frontend-controller-followups.md` |
+| 20 | Dailies streaks | done 2026-12-03 | `docs/plans/2026-12-02-20-dailies-streaks.md` | `docs/plans/2026-12-02-20-dailies-streaks-followups.md` |
 
 Plan 2's design is `docs/superpowers/specs/2026-11-07-custom-page-colors-design.md` (ledger
 `.superpowers/sdd/2026-11-07-02-custom-page-colors/progress.md`). Plan 1's design is `docs/superpowers/specs/2026-11-07-page-colors-design.md`; the owner's decisions are in the design
@@ -267,6 +268,16 @@ Windows shutdown or sign-out Breccia starts no Git (the closing commit and push 
 the first sync after the next start commits what was left (spec §7.9, review item 164). e2e passed (290 PASS lines)
 before the release.
 
+Plan 20 (Dailies streaks) is done (2026-12-03; owner decisions and pre-flight rulings in the plan, ledger
+`.superpowers/sdd/2026-12-02-20-dailies-streaks/progress.md`), not yet released. In Dailies each daily shows a row of small
+day dots right of its text, the newest on the right, and a streak number: how many days in a row it was done. A click on
+an earlier dot marks that day done or not done; a click inside a streak keeps the rest of the run, so clicking again
+gives it back if nothing else was changed first. Settings > Dailies has "Days shown" (0 to 31, default 10; 0 hides the
+dots and the streak). Every tick now also writes the day into a `done::` line in `breccia/dailies.md` (format version
+11), tidied to the days shown plus the kept run; a daily ticked before has its last tick as a seed. The owner checks
+review items 165 to 171 (170 and 171 are open questions: narrow windows, dot size for touch). Follow-ups:
+`docs/plans/2026-12-02-20-dailies-streaks-followups.md`. e2e passed with 295 PASS lines.
+
 Candidates for the plan after it, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
@@ -281,7 +292,7 @@ Candidates for the plan after it, to settle with the owner:
 
 - `just test`: Vitest (1505 tests) and cargo tests (core: lib 53, integration 936 with 3 ignored; shell 102) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
-- `just e2e`: 290 PASS lines, the highest step is 168 (`expectFile` prints its own PASS lines besides a step's). e2e uses its own WebView2
+- `just e2e`: 295 PASS lines, the highest step is 173 (`expectFile` prints its own PASS lines besides a step's). e2e uses its own WebView2
   folder, so an open Breccia does not disturb it. The app window starts off-screen and unfocused
   (`BRECCIA_OFFSCREEN=1`, set by `smoke.mjs`). `BRECCIA_TRACE=1 just e2e` prints the timing summary; it reports
   12 unparsed lines, the `trace git state=…` lines, which predate plan 6.
