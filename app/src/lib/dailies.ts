@@ -109,14 +109,25 @@ export function dotLabel(dot: DayDot): string {
   return `${wd} ${d} ${MONTHS[m - 1]}: ${state}`
 }
 
-/** The dot a key moves the focus to in a row of `count` dots, or null for a key the dots leave alone (Space and Enter
- *  click the focused dot; Alt ↑ / Alt ↓ move the row). */
-export function dotKey(key: string, index: number, count: number): number | null {
-  if (key === 'ArrowLeft') return Math.max(index - 1, 0)
+/** The dot a key moves the focus to in a row of `count` dots whose first `first` dots are clipped, or null for a key
+ *  the dots leave alone (Space and Enter click the focused dot; Alt ↑ / Alt ↓ move the row). Space or Enter on a
+ *  clipped dot moves the focus to the first dot that shows instead of clicking, also with a modifier held; with a
+ *  modifier (`modified`) the other keys are left to other shortcuts. */
+export function dotKey(key: string, index: number, count: number, first = 0, modified = false): number | null {
+  if (key === ' ' || key === 'Enter') return index < first ? first : null
+  if (modified) return null
+  if (key === 'ArrowLeft') return Math.max(index - 1, first)
   if (key === 'ArrowRight') return Math.min(index + 1, count - 1)
-  if (key === 'Home') return 0
+  if (key === 'Home') return first
   if (key === 'End') return count - 1
   return null
+}
+
+/** The index of the first dot that shows whole in a strip whose left edge is at `stripLeft` (a short row clips the
+ *  oldest dots): the first whose left edge is at least `stripLeft - 0.5`, else the last (today's dot always shows). */
+export function firstDotShown(stripLeft: number, dotLefts: readonly number[]): number {
+  const i = dotLefts.findIndex((left) => left >= stripLeft - 0.5)
+  return i < 0 ? dotLefts.length - 1 : i
 }
 
 /** The row's one Tab stop among its dots: the dot last used while it still exists, else yesterday's. */

@@ -669,10 +669,13 @@ notes; the format is `docs/format.md` §15.
   unticks the daily. A click on an earlier dot of the window marks that day done or not done (a daily missed yesterday
   can be marked afterwards); a click on a dot neither starts a drag nor opens the edit field. The dots also show on
   ticked rows in "Done (N)". The dots of a row are one `Tab` stop, a toolbar named "Days of ‹daily›": `Tab` lands on
-  yesterday's dot, later on the dot last used in that row while the view stays open; `←`/`→` move between the days,
-  `Home` and `End` go to the oldest day and to today, and `Space` or `Enter` acts as a click on the focused dot. In a
-  narrow window the oldest dots drop off at the left first; the text keeps room for about six letters, and when even
-  that does not fit, the row's dots and streak hide (the checkbox still shows today).
+  yesterday's dot, or today's when only one dot shows, later on the place last used in that row while the view stays
+  open (after a reset or a change of "Days shown" that place may hold another day); `←`/`→` move between the days,
+  `Home` and `End` go to the oldest day that shows and to today, and `Space` or `Enter` acts as a click on the focused
+  dot. In a narrow window the oldest dots drop off at the left first; the text keeps room for about six letters, and
+  when even that does not fit, the row's dots and streak hide (the checkbox still shows today). When a short row clips
+  its oldest dots, the keyboard stops at the first dot that shows whole, as the mouse does: `Tab` never lands on a
+  clipped dot, and `Space` or `Enter` never marks a day that does not show.
 - **Days shown.** Settings > Dailies has "Days shown", a whole number from 0 to 31, default 10 (`[dailies] days_shown`
   in `breccia/config.toml`, shared; a value out of range in the file is read as 10 with a notice, §6). It is the number
   of dots, today included. `0` hides the dots and the streak. A change writes nothing to `breccia/dailies.md` by itself.

@@ -552,10 +552,20 @@ PASS); the items are what to look at by eye.
    digits can stick out by a few px just above that width. Covered by e2e step 175. By hand: open the sidebar, set
    125 % zoom, shrink the window and watch a long daily, in light and dark themes.
 173. [ ] **The keyboard reaches the dots:** a row's dots are one `Tab` stop. `Tab` from the daily's text lands on
-   yesterday's dot (an accent ring shows it), later on the dot you last used in that row while the view stays open;
-   `←`/`→` move between the days, `Home` and `End` go to the oldest day and to today, and `Space` or `Enter` marks the
-   day like a click. On today's dot they tick and untick the daily, and the focus stays on that dot when the row moves
-   to "Done (N)" or back; with "Done (N)" closed the ticked row is not shown, and the focus goes to the "Done (N)"
-   header (Enter opens it). A screen reader hears "Days of ‹daily›, toolbar" and each dot's name. `Alt ↑`/`Alt ↓` still
-   move the row, and a row too narrow for its dots has no hidden `Tab` stop. Covered by e2e step 176. By hand: `Tab` to
-   a row's dots, use the arrows and `Space`, and look at the focus ring in light and dark themes.
+   yesterday's dot, or today's when only one dot shows (an accent ring shows it), later on the place you last used in
+   that row while the view stays open; `←`/`→` move between the days, `Home` and `End` go to the oldest day that shows
+   and to today, and `Space` or `Enter` marks the day like a click. On today's dot they tick and untick the daily, and
+   the focus stays on that dot when the row moves to "Done (N)" or back; with "Done (N)" closed the ticked row is not
+   shown, and the focus goes to the "Done (N)" header (Enter opens it). A screen reader hears "Days of ‹daily›,
+   toolbar" and each dot's name. `Alt ↑`/`Alt ↓` still move the row, and a row too narrow for its dots has no hidden
+   `Tab` stop. Covered by e2e steps 176 and 177. By hand: `Tab` to a row's dots, use the arrows and `Space`, and look
+   at the focus ring in light and dark themes.
+
+## Dailies streaks polish (plan 22)
+
+Small fixes to the day dots beside each daily, left open by plan 21.
+
+174. [ ] **Short rows and the keyboard:** in a row too short for all its dots, `←` and `Home` stop at the oldest dot
+   you can see and `Tab` never lands on a cut-off dot; `Space` or `Enter` on a dot that got cut off while it had the
+   focus moves the focus to the oldest dot you can see instead of marking a day. Covered by e2e steps 175 and 177. By hand: narrow the window until a few dots drop off, `Tab` to
+   the dots, press `Home` and `Space`.

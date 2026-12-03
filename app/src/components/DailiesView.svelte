@@ -13,6 +13,7 @@
     dotRefocus,
     dotStop,
     dotStrip,
+    firstDotShown,
     editOutcome,
     doneLabel,
     dropPlace,
@@ -126,17 +127,37 @@
   /** Per daily, the dot last focused while the view is open: the row's one Tab stop among its dots. */
   let lastDot = $state(new Map<BlockId, number>())
 
-  function dotFocus(id: BlockId, i: number) {
+  /** The strip's dots and the index of the first one that shows whole (a short row clips the oldest dots). */
+  function shownFrom(strip: HTMLElement): { dots: HTMLElement[]; first: number } {
+    const dots = [...strip.querySelectorAll<HTMLElement>('.daily-dot')]
+    const first = firstDotShown(
+      strip.getBoundingClientRect().left,
+      dots.map((dot) => dot.getBoundingClientRect().left),
+    )
+    return { dots, first }
+  }
+
+  /** A focus that lands on a clipped dot (the remembered Tab stop, after the row got shorter) moves on to the first dot
+   *  that shows; that focus stores its own index. */
+  function dotFocus(e: FocusEvent, id: BlockId, i: number) {
+    const strip = (e.currentTarget as HTMLElement).closest<HTMLElement>('.daily-dots')
+    if (strip) {
+      const { dots, first } = shownFrom(strip)
+      if (i < first) {
+        dots[first]?.focus()
+        return
+      }
+    }
     if (lastDot.get(id) !== i) lastDot = new Map(lastDot).set(id, i)
   }
 
-  /** Arrows, Home and End move between the days; with a modifier held the key is left to other shortcuts. */
+  /** Arrows, Home and End move between the days that show; with a modifier held they are left to other shortcuts.
+   *  Space or Enter on a clipped dot (even with a modifier) moves the focus to the first dot that shows, no click. */
   function dotsKey(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-    const dots = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.daily-dot')]
+    const { dots, first } = shownFrom(e.currentTarget as HTMLElement)
     const index = dots.indexOf(e.target as HTMLElement)
     if (index < 0) return
-    const to = dotKey(e.key, index, dots.length)
+    const to = dotKey(e.key, index, dots.length, first, e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
     if (to === null) return
     e.preventDefault()
     dots[to].focus()
@@ -300,7 +321,8 @@
                   <!-- Oldest day on the left, today on the right; a short row clips the oldest dots (the strip is
                        right-aligned). A click marks the day done or not done (today's dot is the tick). The strip is one
                        Tab stop (yesterday's dot, then the dot last used); the arrows, Home and End move between the days,
-                       Space and Enter click. A strip hidden in a narrow row (display: none) has no Tab stop. -->
+                       Space and Enter click. The keyboard stops at the first dot that shows. A strip hidden in a
+                       narrow row (display: none) has no Tab stop. -->
                   <!-- `draggable` makes the strip the drag source of a press on it, and cancelling that drag keeps a
                        dot click from dragging the row (the row's drag only starts from the row itself). -->
                   {@const stop = dotStop(strip.dots.length, lastDot.get(d.id) ?? null)}
@@ -328,7 +350,7 @@
                         aria-pressed={dot.done}
                         aria-label={dotLabel(dot)}
                         title={dotLabel(dot)}
-                        onfocus={() => dotFocus(d.id, i)}
+                        onfocus={(ev) => dotFocus(ev, d.id, i)}
                         onclick={(ev) => void dotClick(ev, d, dot)}
                       ></button>
                     {/each}

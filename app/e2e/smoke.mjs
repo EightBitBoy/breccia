@@ -4885,6 +4885,80 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 176 the keyboard reaches a daily\'s dots as one Tab stop; arrows move between days, Space and Enter mark the day')
 
+  // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows, as the mouse does: Tab
+  // never lands on a clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden
+  // day (also when the row got short while a clipped dot had the focus).
+  /** The index of the first dot of the row whose left edge is inside the strip (the rule of `firstDotShown`). */
+  const first177 = () =>
+    page.evaluate(() => {
+      const strip = document.querySelector('[data-testid="daily-dots"]')
+      if (!strip) return -1
+      const left = strip.getBoundingClientRect().left
+      return [...strip.querySelectorAll('[data-testid="daily-dot"]')].findIndex((d) => d.getBoundingClientRect().left >= left - 0.5)
+    })
+  const onText177 = () => page.evaluate(() => document.activeElement?.dataset?.testid === 'daily-text')
+  const bytes177 = mark169
+  const one177 = `- Check emails\n  done:: ${ymd(-6)}, ${ymd(-3)}..${ymd(-1)}\n`
+  writeOutside169(bytes177)
+  await openDailies()
+  await waitFor('177 ten dots', () => dots169('Check emails').count(), 10)
+  await setWidth175('360px')
+  await waitFor('177 at 360 px every dot shows', first177, 0)
+  await dRow('Check emails').locator('[data-testid="daily-text"]').focus()
+  await kb.press('Tab')
+  await waitFor('177 Tab lands on yesterday', focused176, dot176(-1))
+  await kb.press('Home')
+  await waitFor('177 Home moves to the oldest day', focused176, dot176(-9))
+  await kb.press('Shift+Tab')
+  await waitFor('177 Shift+Tab goes back to the text', onText177, true)
+  // Step down 4 px at a time (a 4 px step never skips a 14 px dot) until three dots are clipped; the dots must not hide
+  let narrow177 = 360
+  while ((await first177()) < 3) {
+    assert(narrow177 > 40, '177 three dots never clipped')
+    narrow177 -= 4
+    await setWidth175(`${narrow177}px`)
+    await frames()
+    assert(await dots169('Check emails').last().isVisible(), `177 the dots hid at ${narrow177} px before three were clipped`)
+  }
+  assert((await first177()) === 3, `177 at ${narrow177} px the first dot that shows is ${await first177()}, not 3`)
+  await kb.press('Tab')
+  await waitFor('177 Tab lands on the first dot that shows, not the clipped dot last used', focused176, dot176(-6))
+  await kb.press('ArrowLeft')
+  await waitFor('177 ArrowLeft stops at the first dot that shows', focused176, dot176(-6))
+  await kb.press('Home')
+  await waitFor('177 Home stops at the first dot that shows', focused176, dot176(-6))
+  await kb.press('ArrowRight')
+  await waitFor('177 ArrowRight moves to the next day', focused176, dot176(-5))
+  await kb.press('ArrowLeft')
+  await waitFor('177 ArrowLeft moves back', focused176, dot176(-6))
+  await kb.press('Space')
+  await waitFor('177 Space marks the first day that shows', () => readAt(dailiesFile), one177)
+  await waitFor('177 the focus stays on the day after Space', focused176, dot176(-6))
+  await kb.press('Space')
+  await waitFor('177 Space clears it again', () => readAt(dailiesFile), bytes177)
+  await waitFor('177 the focus stays on the day after the second Space', focused176, dot176(-6))
+  // The row gets short while a dot that is then clipped has the focus: Space moves the focus and marks nothing
+  await setWidth175('360px')
+  await waitFor('177 at 360 px again every dot shows', first177, 0)
+  await kb.press('Home')
+  await waitFor('177 Home at 360 px moves to the oldest day', focused176, dot176(-9))
+  await setWidth175(`${narrow177}px`)
+  await waitFor(`177 at ${narrow177} px again three dots are clipped`, first177, 3)
+  await kb.press('Space')
+  await waitFor('177 Space on a clipped dot moves to the first dot that shows', focused176, dot176(-6))
+  await kb.press('Space')
+  // The barrier: had the first Space marked the clipped day, the file would hold it
+  await waitFor('177 Space then marks the first day that shows, and only it', () => readAt(dailiesFile), one177)
+  await kb.press('Space')
+  await waitFor('177 Space clears it', () => readAt(dailiesFile), bytes177)
+  await setWidth175('')
+  await waitFor('177 ten dots after the reset', async () => (await dots169('Check emails').count()) === 10 && (await dots169('Check emails').last().isVisible()), true)
+  writeOutside169('')
+  await waitFor('177 no dailies', () => dRows.count(), 0)
+  await page.locator('[data-testid="nav-journal"]').click()
+  await dView.waitFor({ state: 'detached' })
+  console.log('PASS 177 in a short row the keyboard stops at the first dot that shows; Space never marks a hidden day')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay

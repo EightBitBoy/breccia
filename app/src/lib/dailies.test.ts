@@ -9,6 +9,7 @@ import {
   dotRefocus,
   dotStop,
   dotStrip,
+  firstDotShown,
   periodDay,
   streak,
   streakLabel,
@@ -409,6 +410,38 @@ describe('dotKey', () => {
     expect(dotKey('ArrowUp', 2, 10)).toBeNull()
     expect(dotKey(' ', 2, 10)).toBeNull()
     expect(dotKey('Enter', 2, 10)).toBeNull()
+  })
+  it('stops at the first dot that shows in a short row', () => {
+    expect(dotKey('ArrowLeft', 3, 10, 3)).toBe(3)
+    expect(dotKey('ArrowLeft', 5, 10, 3)).toBe(4)
+    expect(dotKey('Home', 7, 10, 3)).toBe(3)
+    expect(dotKey('ArrowLeft', 1, 10, 3)).toBe(3)
+    expect(dotKey('End', 4, 10, 3)).toBe(9)
+    expect(dotKey('Home', 0, 1, 0)).toBe(0)
+    expect(dotKey('ArrowLeft', 0, 1, 0)).toBe(0)
+  })
+  it('moves Space and Enter on a hidden dot to the first dot that shows, and leaves them alone on a dot that shows', () => {
+    expect(dotKey(' ', 1, 10, 3)).toBe(3)
+    expect(dotKey('Enter', 0, 10, 3)).toBe(3)
+    expect(dotKey(' ', 4, 10, 3)).toBeNull()
+    expect(dotKey('Enter', 3, 10, 3)).toBeNull()
+  })
+  it('with a modifier held moves only Space and Enter off a hidden dot', () => {
+    expect(dotKey(' ', 1, 10, 3, true)).toBe(3)
+    expect(dotKey('Enter', 2, 10, 3, true)).toBe(3)
+    expect(dotKey(' ', 4, 10, 3, true)).toBeNull()
+    expect(dotKey('ArrowLeft', 5, 10, 3, true)).toBeNull()
+    expect(dotKey('Home', 5, 10, 3, true)).toBeNull()
+    expect(dotKey('End', 5, 10, 3, true)).toBeNull()
+  })
+})
+
+describe('firstDotShown', () => {
+  it('is the first dot whose left edge is inside the strip, with half a pixel of slack', () => {
+    expect(firstDotShown(100, [58, 72, 86, 100, 114])).toBe(3)
+    expect(firstDotShown(100, [97, 111])).toBe(1)
+    expect(firstDotShown(100, [99.6, 113.6])).toBe(0)
+    expect(firstDotShown(100, [50])).toBe(0)
   })
 })
 
