@@ -60,6 +60,10 @@
   const dailiesReset = $derived(app.dailies.reset)
   /** The file's `[dailies] reset` is no time (read as 00:00): saving any time writes it. */
   const dailiesResetInvalid = $derived(config.dailiesResetInvalid)
+  /** `[dailies] days_shown`. */
+  const dailiesDaysShown = $derived(config.dailiesDaysShown)
+  /** The file's `[dailies] days_shown` is refused (read as the default): saving any number writes it. */
+  const dailiesDaysShownInvalid = $derived(config.dailiesDaysShownInvalid)
   /** The running program's version (not the config's `version`); null until known or if it is not. */
   const appVersion = $derived(app.appVersion)
   /** Whether the git command exists on this computer; null while not yet known. */
@@ -81,6 +85,7 @@
   const ongit = (patch: Partial<GitSettings>) => config.setGit(patch)
   /** Settles once answered. */
   const ondailiesreset = (reset: string) => config.setDailies({ reset })
+  const ondailiesdays = (daysShown: number) => config.setDailies({ daysShown })
   /** The Keyboard section's link to the F1 list. */
   const onhelp = () => app.toggleHelp()
   const ontheme = (c: ThemeChoice) => app.chooseTheme(c)
@@ -155,7 +160,14 @@
   </section>
   <section data-section="dailies">
     <h2>Dailies</h2>
-    <DailiesSection reset={dailiesReset} invalid={dailiesResetInvalid} onreset={ondailiesreset} />
+    <DailiesSection
+      reset={dailiesReset}
+      invalid={dailiesResetInvalid}
+      onreset={ondailiesreset}
+      daysShown={dailiesDaysShown}
+      daysShownInvalid={dailiesDaysShownInvalid}
+      ondaysshown={ondailiesdays}
+    />
   </section>
   <section data-section="themes">
     <h2>Themes</h2>
