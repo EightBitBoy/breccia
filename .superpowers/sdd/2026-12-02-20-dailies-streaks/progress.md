@@ -101,3 +101,8 @@ Task 6: dispatched (opus), BASE e2f7e7e
 Task 6: complete (commits e2f7e7e..d4a69a1, review clean; 3 minor). Missing RED accepted by reviewer (view copies archive-days field; logic already unit-tested).
   Ruling: hint text becomes "0 hides the dots and the streak" (owner decision 2) — brief text was incomplete — cost if wrong: one string. → Task 7.
   Carried to Task 7: dailies-days step asserts config.toml bytes and that 0 hides dots and streak.
+Task 7: dispatched (sonnet), BASE e1bab80
+Task 7: review → 1 Important (step 170 drag-from-dots check has no positive control). Fix round 1 dispatched (resume implementer), FIX_BASE 6a3b84c.
+Task 7: minor (deferred): 172 uses add/delete barrier instead of reopen (F13); @DAY@ false fail across midnight; config.toml gains days_shown line after 173; 169 no-write check lacks a wait; showRow169 loose first wait. (Comments for midnight/config asked in round 1.)
+Task 7: fix round 1/5 (1 addressed, 0 open — step 170 positive control + RED; commits 6a3b84c..ceb0f07)
+Task 7: complete (commits e1bab80..ceb0f07, review clean after round 1). e2e 295 PASS (implementer).
