@@ -80,10 +80,11 @@ export class Dailies {
     this.daysShown = n
   }
 
-  /** A click on a day dot: today is the tick, an earlier day is written as a done day. */
-  async toggleDay(d: DailyView, dot: DayDot): Promise<void> {
-    if (dot.today) await (dot.done ? this.uncheck(d) : this.check(d))
-    else await this.send({ type: 'dailies.setDay', id: d.id, shown: d.text, day: dot.day, done: !dot.done })
+  /** A click on a day dot: today is the tick, an earlier day is written as a done day. True when a command was sent
+   *  and accepted. */
+  async toggleDay(d: DailyView, dot: DayDot): Promise<boolean> {
+    if (dot.today) return dot.done ? this.uncheck(d) : this.check(d)
+    return this.send({ type: 'dailies.setDay', id: d.id, shown: d.text, day: dot.day, done: !dot.done })
   }
 
   async open(): Promise<void> {
@@ -109,14 +110,15 @@ export class Dailies {
   // command when the file now gives that daily another text (an outside change taken while a confirm or a field was
   // open).
 
-  async check(d: DailyView): Promise<void> {
+  /** True when a command was sent and accepted; false when it was refused or nothing was sent (already ticked). */
+  async check(d: DailyView): Promise<boolean> {
     const now = this.list?.find((x) => x.id === d.id)
-    if (now && isChecked(now.checked, this.env.now(), this.reset)) return
-    await this.send({ type: 'dailies.check', id: d.id, shown: d.text })
+    if (now && isChecked(now.checked, this.env.now(), this.reset)) return false
+    return this.send({ type: 'dailies.check', id: d.id, shown: d.text })
   }
 
-  async uncheck(d: DailyView): Promise<void> {
-    await this.send({ type: 'dailies.uncheck', id: d.id, shown: d.text })
+  async uncheck(d: DailyView): Promise<boolean> {
+    return this.send({ type: 'dailies.uncheck', id: d.id, shown: d.text })
   }
 
   /** Resolves false when the core refused it (the field then keeps the text). */

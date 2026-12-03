@@ -140,19 +140,21 @@ export function dotStop(count: number, last: number | null): number {
  * After a focused dot was clicked (or Space / Enter), on each redraw of the list: where the focus goes. `changed`: the
  * list is not the one the dot was clicked on (the answer's redraw came); `focus`: on that day's dot, lost (the page
  * body, as when the redraw moved or dropped the row) or elsewhere (the user moved on). `wait` keeps watching; `dot`
- * and `fold` (the Done header, when the row went into the closed Done section) move the focus there; `done` stops.
+ * and `fold` (the Done header, when the row went into the closed Done section; only when `ticked`, the daily is in the list's ticked group, so a row that left the list ends
+ * with `done`) move the focus there; `done` stops.
  */
 export function dotRefocus(
   changed: boolean,
   focus: 'dot' | 'lost' | 'elsewhere',
   dotShown: boolean,
   foldShown: boolean,
+  ticked: boolean,
 ): 'wait' | 'dot' | 'fold' | 'done' {
   if (focus === 'elsewhere') return 'done'
   if (focus === 'dot') return changed ? 'done' : 'wait'
   if (dotShown) return 'dot'
   if (!changed) return 'wait'
-  return foldShown ? 'fold' : 'done'
+  return ticked && foldShown ? 'fold' : 'done'
 }
 
 export function streakLabel(n: number): string {

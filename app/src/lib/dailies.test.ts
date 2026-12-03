@@ -456,20 +456,21 @@ describe('dotStop', () => {
 
 describe('dotRefocus', () => {
   it('waits for the answer while the dot keeps the focus or has lost it with the list unchanged and the dot gone', () => {
-    expect(dotRefocus(false, 'dot', true, false)).toBe('wait')
-    expect(dotRefocus(false, 'lost', false, false)).toBe('wait')
+    expect(dotRefocus(false, 'dot', true, false, false)).toBe('wait')
+    expect(dotRefocus(false, 'lost', false, false, false)).toBe('wait')
   })
   it('gives the focus back to the dot when the redrawn list dropped it', () => {
-    expect(dotRefocus(true, 'lost', true, true)).toBe('dot')
-    expect(dotRefocus(false, 'lost', true, false)).toBe('dot')
+    expect(dotRefocus(true, 'lost', true, true, true)).toBe('dot')
+    expect(dotRefocus(false, 'lost', true, false, false)).toBe('dot')
   })
   it('falls back to the Done header when the row went into the closed Done section', () => {
-    expect(dotRefocus(true, 'lost', false, true)).toBe('fold')
+    expect(dotRefocus(true, 'lost', false, true, true)).toBe('fold')
   })
   it('is done when the dot kept the focus through the answer, the focus went elsewhere, or nothing is left', () => {
-    expect(dotRefocus(true, 'dot', true, false)).toBe('done')
-    expect(dotRefocus(false, 'elsewhere', true, true)).toBe('done')
-    expect(dotRefocus(true, 'elsewhere', true, true)).toBe('done')
-    expect(dotRefocus(true, 'lost', false, false)).toBe('done')
+    expect(dotRefocus(true, 'dot', true, false, false)).toBe('done')
+    expect(dotRefocus(false, 'elsewhere', true, true, false)).toBe('done')
+    expect(dotRefocus(true, 'elsewhere', true, true, false)).toBe('done')
+    expect(dotRefocus(true, 'lost', false, false, false)).toBe('done')
+    expect(dotRefocus(true, 'lost', false, true, false)).toBe('done')
   })
 })

@@ -233,6 +233,20 @@ test('toggleDay on today sends check or uncheck', async () => {
   ])
 })
 
+test('toggleDay answers whether a command was sent and accepted', async () => {
+  const a = setup(at(8))
+  const open = daily(1)
+  a.d.apply([open])
+  expect(await a.d.toggleDay(open, { day: '2026-11-09', done: false, today: false })).toBe(true)
+  expect(await a.d.toggleDay(open, { day: '2026-11-10', done: false, today: true })).toBe(true)
+  // today's dot on a daily the list already shows ticked sends nothing (a stale dot)
+  const b = setup(at(8))
+  const ticked = daily(2, '2026-11-10 07:00')
+  b.d.apply([ticked])
+  expect(await b.d.toggleDay(ticked, { day: '2026-11-10', done: false, today: true })).toBe(false)
+  expect(b.sent).toEqual([])
+})
+
 test('toggleDay on an earlier day sends setDay with the opposite state', async () => {
   const { d, sent } = setup(at(8))
   const x = daily(1)
@@ -249,7 +263,7 @@ test('a refused toggleDay is one notice and one quiet reload', async () => {
   const { d, sent, notices } = setup(at(8), true)
   const x = daily(1)
   d.apply([x])
-  await d.toggleDay(x, { day: '2026-11-09', done: false, today: false })
+  expect(await d.toggleDay(x, { day: '2026-11-09', done: false, today: false })).toBe(false)
   expect(notices.length).toBe(1)
   expect(sent.map((c) => c.type)).toEqual(['dailies.setDay', 'dailies.list'])
 })

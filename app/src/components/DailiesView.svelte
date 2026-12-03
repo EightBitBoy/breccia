@@ -166,14 +166,18 @@
   /** A focused dot that was clicked (or Space or Enter), with the list it was clicked on; see `dotRefocus`. */
   let refocus: { id: BlockId; day: string; list: DailyView[] | null } | null = null
 
-  function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
-    if (document.activeElement === e.currentTarget) refocus = { id: d.id, day: dot.day, list: dailies.list }
-    void dailies.toggleDay(d, dot)
+  async function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
+    const mine =
+      document.activeElement === e.currentTarget ? { id: d.id, day: dot.day, list: dailies.list } : null
+    if (mine) refocus = mine
+    const sent = await dailies.toggleDay(d, dot)
+    if (!sent && mine && refocus === mine) refocus = null
   }
 
   // After each redraw: the answer (a `dailies:changed` event, which may come after the command's answer) can move the
   // row (a tick moves it to the Done section), which drops the focus; it goes back to the same day's dot, or to the
-  // Done header when the row went into the closed Done section.
+  // Done header when the row went into the closed Done section. A refused or empty click drops the refocus; a row that
+  // left the list sends the focus nowhere.
   $effect(() => {
     void entries
     const r = refocus
@@ -182,7 +186,7 @@
     const fold = listEl.querySelector<HTMLElement>('[data-testid="dailies-fold"]')
     const a = document.activeElement
     const focus = a === null || a === document.body ? 'lost' : a === dot ? 'dot' : 'elsewhere'
-    const to = dotRefocus(dailies.list !== r.list, focus, dot !== null, fold !== null)
+    const to = dotRefocus(dailies.list !== r.list, focus, dot !== null, fold !== null, groupOf(r.id) === 'checked')
     if (to === 'wait') return
     refocus = null
     if (to === 'dot') dot?.focus()
