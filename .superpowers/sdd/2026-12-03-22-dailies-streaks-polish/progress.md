@@ -44,3 +44,4 @@ Final review (opus, 535c8d9..54db065): ready to merge, 0 Critical, 0 Important, 
 - Ruling: Minors 1 and 3 (mouse click on a half-cut dot; refocus kept after an accepted no-op command) plus Task 1 Minor 3 and Task 3 Minor 1 go to the plan 22 follow-ups doc — none loses data — cost if wrong: small keyboard/focus edges until a later plan.
 - Ruling: Minor 4 (4374ee4 also rewrapped review item 135, words unchanged) accepted — cost if wrong: none.
 
+Finish: just test (Vitest 1556, cargo 980/102/53 passed), just lint clean, just e2e exit 0 with 299 PASS; steps 122 and 115 passed. Follow-ups doc written, STATUS updated, spec 'as the mouse does' removed. Workspace scratch deleted.

@@ -674,8 +674,8 @@ notes; the format is `docs/format.md` §15.
   `Home` and `End` go to the oldest day that shows and to today, and `Space` or `Enter` acts as a click on the focused
   dot. In a narrow window the oldest dots drop off at the left first; the text keeps room for about six letters, and
   when even that does not fit, the row's dots and streak hide (the checkbox still shows today). When a short row clips
-  its oldest dots, the keyboard stops at the first dot that shows whole, as the mouse does: `Tab` never lands on a
-  clipped dot, and `Space` or `Enter` never marks a day that does not show.
+  its oldest dots, the keyboard stops at the first dot that shows whole: `Tab` never lands on a clipped
+  dot, and `Space` or `Enter` never marks a day that does not show.
 - **Days shown.** Settings > Dailies has "Days shown", a whole number from 0 to 31, default 10 (`[dailies] days_shown`
   in `breccia/config.toml`, shared; a value out of range in the file is read as 10 with a notice, §6). It is the number
   of dots, today included. `0` hides the dots and the streak. A change writes nothing to `breccia/dailies.md` by itself.
