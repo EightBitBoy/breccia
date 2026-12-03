@@ -28,3 +28,9 @@ Task 1: complete (commits 563e01b..350e7a1, review clean; opus review: spec ✅,
 Task 2: complete (commits f606d45..1e0e6e1, review clean; sonnet review: spec ✅, F10 clear path read by hand and correct, 1 Minor). Controller e2e: exit 0, 299 PASS.
 - Ruling: Minor (dailies.ts:143 doc line at 173 chars) goes to Task 4 with the other long lines — cost if wrong: one long line.
 
+## Task 3
+Task 3: complete (commits 91a5e04..35dc19a, review clean; opus review: spec ✅, 0 Critical, 0 Important, 3 Minor). e2e 299 PASS (implementer); RED from the content-box check; the new show bound shown to fail with the query at 6em + 120px.
+- Ruling: Minor 1 (dailyRow.test.ts misses a property overridden rather than removed; step 175's measured check still catches it in the real layout) goes to the follow-ups — cost if wrong: a CSS override only e2e catches.
+- Ruling: Minor 2 (app.css:638 at 123 chars) accepted: the 120 limit is for docs and app.css has longer lines — cost if wrong: none.
+- Ruling: Minor 3 (step 175 fails if four digits render wider than 28px) accepted as the right outcome — cost if wrong: none.
+
