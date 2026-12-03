@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  daysBetween,
   dayDots,
   dotLabel,
   dotStrip,
@@ -311,6 +312,15 @@ describe('periodDay', () => {
   }
 })
 
+describe('daysBetween', () => {
+  it('counts whole days', () => {
+    expect(daysBetween('2026-12-01', '2026-12-02')).toBe(1)
+    expect(daysBetween('2026-12-02', '2026-12-02')).toBe(0)
+    expect(daysBetween('2025-12-31', '2026-01-01')).toBe(1)
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2)
+  })
+})
+
 describe('addDays', () => {
   it('adds and subtracts days', () => {
     expect(addDays('2026-12-01', 1)).toBe('2026-12-02')
@@ -346,6 +356,10 @@ describe('dayDots', () => {
 
 describe('streak', () => {
   const now = dt('2026-12-02 09:00')
+  it('counts a very long run from the run itself', () => {
+    expect(streak(dailyOf(null, [run('2000-01-01', '2026-12-01')]), now, '00:00')).toBe(9832)
+    expect(streak(dailyOf('2026-12-02 08:00', [run('2000-01-01', '2026-12-01')]), now, '00:00')).toBe(9833)
+  })
   const r = [run('2026-11-26', '2026-12-01')]
   it('counts from yesterday when not ticked', () => expect(streak(dailyOf(null, r), now, '00:00')).toBe(6))
   it('counts today when ticked', () => expect(streak(dailyOf('2026-12-02 08:00', r), now, '00:00')).toBe(7))

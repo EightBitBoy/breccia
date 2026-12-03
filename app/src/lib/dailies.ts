@@ -78,17 +78,18 @@ export function dayDots(d: DailyView, now: Date, reset: string, days: number): D
   return dots
 }
 
-/** The days in a row, from today when it is ticked, else from yesterday; every done run counts, not only the shown days. */
+/** Whole days from `from` to `to` (`YYYY-MM-DD`); computed in UTC, so summer time cannot skew it. */
+export function daysBetween(from: string, to: string): number {
+  const [fy, fm, fd] = from.split('-').map(Number)
+  const [ty, tm, td] = to.split('-').map(Number)
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000)
+}
+
+/** The days in a row, from today when it is ticked, else from yesterday; the run holding yesterday counts whole, not only the shown days. */
 export function streak(d: DailyView, now: Date, reset: string): number {
-  const today = periodDay(now, reset)
-  let n = 0
-  if (isChecked(d.checked, now, reset)) n = 1
-  let day = addDays(today, -1)
-  while (inRuns(d, day)) {
-    n++
-    day = addDays(day, -1)
-  }
-  return n
+  const yesterday = addDays(periodDay(now, reset), -1)
+  const run = d.done.find((r) => r.from <= yesterday && yesterday <= r.to)
+  return (isChecked(d.checked, now, reset) ? 1 : 0) + (run ? daysBetween(run.from, yesterday) + 1 : 0)
 }
 
 /** A row's dots (oldest first) and its streak; null when "Days shown" is 0, which hides both. */
