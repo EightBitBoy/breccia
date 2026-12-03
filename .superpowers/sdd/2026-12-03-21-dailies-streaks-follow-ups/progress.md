@@ -72,3 +72,6 @@ Task 1: dispatched (sonnet), BASE 08f6c48
 Task 1: review → 1 Important (docs lines over 120 cols). Fix round 1 dispatched (resume), FIX_BASE 584d475. Minor (deferred): a_day_before_the_window_is_still_tidied_away case 2 now a no-op unmark; no separate e2e RED for step 174.
 Task 1: fix round 1/5 (1 addressed, 0 open — docs wrap; commits 584d475..b24e6d8)
 Task 1: complete (commits 08f6c48..b24e6d8, review clean after round 1). e2e 296 PASS (implementer).
+Task 2: dispatched (sonnet), BASE 7ea44c2
+Task 2: complete (commits 7ea44c2..be1cbb1, review clean; 1 minor). Mutation evidence in task-2-report (days.change→days.set failed 3 tests; one byte changed failed the exact-bytes test).
+  Ruling: accept the S3 edge — a hand-written future plain checked:: date read between midnight and the reset shows no dot until a write clamps it to today, so a past-day click also makes today's dot appear — the window never shows a dot a write removes, and the case needs a hand edit at night — cost if wrong: one extra sentence in review item 169 or a read-side clamp.
