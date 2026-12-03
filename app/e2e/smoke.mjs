@@ -4814,51 +4814,66 @@ try {
   console.log('PASS 175 a narrow daily keeps about six letters of text; narrower, its dots and streak hide; nothing is written')
 
   // 176: a daily's dots are one Tab stop (yesterday's dot first, then the dot last used); the arrows, Home and End move
-  // between the days, Space and Enter mark the focused day like a click, and the focus stays on that day's dot
-  /** The day of the focused dot, or 'other' when the focus is not on a dot. */
-  const focusedDay176 = () =>
+  // between the days, Space and Enter mark the focused day like a click. The focus stays on that day's dot when a tick
+  // or an untick moves the row past two others; with the Done section closed it goes to the Done header.
+  /** Where the focus is: `‹daily›:‹day›` on a dot, `check:‹daily›` on a checkbox, `fold` on the Done header, or 'other'. */
+  const focused176 = () =>
     page.evaluate(() => {
       const a = document.activeElement
-      return a instanceof HTMLElement && a.dataset.testid === 'daily-dot' ? a.dataset.day : 'other'
+      if (!(a instanceof HTMLElement)) return 'other'
+      const row = a.closest('[data-testid="daily-row"]')?.querySelector('[data-testid="daily-text"]')?.textContent ?? ''
+      if (a.dataset.testid === 'daily-dot') return `${row}:${a.dataset.day}`
+      if (a.dataset.testid === 'daily-check') return `check:${row}`
+      if (a.dataset.testid === 'dailies-fold') return 'fold'
+      return 'other'
     })
-  // A ticked daily shows the Done header: open it, so the row a tick moves there stays drawn
-  writeOutside169(`- Ticked\n  checked:: ${ymd(0)} 23:59\n`)
+  const dot176 = (n) => `Check emails:${ymd(n)}`
+  const rest176 = `- Second\n- Third\n- Ticked\n  checked:: ${ymd(0)} 23:59\n`
+  const bytes176 = mark169 + rest176
+  const ticked176 = `- Check emails\n  done:: ${ymd(-3)}..${ymd(0)}\n  checked:: @STAMP@\n${rest176}`
+  writeOutside169(bytes176)
   await openDailies()
   await waitFor('176 the Done header shows', () => dFold.count(), 1)
   if ((await dFold.getAttribute('aria-expanded')) === 'false') await dFold.click()
-  await waitFor('176 the Done section is open', () => dFold.getAttribute('aria-expanded'), 'true')
-  writeOutside169(mark169)
-  await waitFor('176 the view follows the file', dTexts, ['Check emails'])
+  await waitFor('176 the view follows the file', dTexts, ['Check emails', 'Second', 'Third', 'Ticked'])
   await waitFor('176 ten dots', () => dots169('Check emails').count(), 10)
   await dRow('Check emails').locator('[data-testid="daily-text"]').focus()
   await kb.press('Tab')
-  await waitFor('176 Tab lands on yesterday', focusedDay176, ymd(-1))
+  await waitFor('176 Tab lands on yesterday', focused176, dot176(-1))
   await kb.press('ArrowLeft')
-  await waitFor('176 ArrowLeft moves to the day before', focusedDay176, ymd(-2))
+  await waitFor('176 ArrowLeft moves to the day before', focused176, dot176(-2))
   await kb.press('Space')
-  await waitFor('176 Space clears the day', () => readAt(dailiesFile), `- Check emails\n  done:: ${ymd(-3)}, ${ymd(-1)}\n`)
-  await waitFor('176 the focus stays on the day after Space', focusedDay176, ymd(-2))
+  await waitFor('176 Space clears the day', () => readAt(dailiesFile), `- Check emails\n  done:: ${ymd(-3)}, ${ymd(-1)}\n${rest176}`)
+  await waitFor('176 the focus stays on the day after Space', focused176, dot176(-2))
   await kb.press('Enter')
-  await waitFor('176 Enter marks the day again', () => readAt(dailiesFile), mark169)
-  await waitFor('176 the focus stays on the day after Enter', focusedDay176, ymd(-2))
+  await waitFor('176 Enter marks the day again', () => readAt(dailiesFile), bytes176)
+  await waitFor('176 the focus stays on the day after Enter', focused176, dot176(-2))
   await kb.press('Home')
-  await waitFor('176 Home moves to the oldest day', focusedDay176, ymd(-9))
+  await waitFor('176 Home moves to the oldest day', focused176, dot176(-9))
   await kb.press('End')
-  await waitFor('176 End moves to today', focusedDay176, ymd(0))
+  await waitFor('176 End moves to today', focused176, dot176(0))
   await kb.press('Space')
-  await waitDailies('176 Space on today ticks', `- Check emails\n  done:: ${ymd(-3)}..${ymd(0)}\n  checked:: @STAMP@\n`)
-  await waitFor('176 the ticked row is in the Done section', () => dRow('Check emails').getAttribute('data-checked'), 'true')
-  await waitFor('176 the focus stays on today after the tick', focusedDay176, ymd(0))
+  await waitDailies('176 Space on today ticks', ticked176)
+  await waitFor('176 the ticked row moved below the open ones', dTexts, ['Second', 'Third', 'Check emails', 'Ticked'])
+  await waitFor('176 the focus stays on today after the tick', focused176, dot176(0))
   await kb.press('Space')
-  await waitFor('176 Space on today unticks', () => readAt(dailiesFile), mark169)
-  await waitFor('176 the unticked row is open again', () => dRow('Check emails').getAttribute('data-checked'), 'false')
-  await waitFor('176 the focus stays on today after the untick', focusedDay176, ymd(0))
+  await waitFor('176 Space on today unticks', () => readAt(dailiesFile), bytes176)
+  await waitFor('176 the unticked row is first again', dTexts, ['Check emails', 'Second', 'Third', 'Ticked'])
+  await waitFor('176 the focus stays on today after the untick', focused176, dot176(0))
   await kb.press('Tab')
-  await waitFor('176 Tab leaves the dots', focusedDay176, 'other')
+  await waitFor("176 Tab leaves the dots for the next daily's checkbox", focused176, 'check:Second')
   await kb.press('Shift+Tab')
-  await waitFor('176 Shift+Tab comes back to the dot last used', focusedDay176, ymd(0))
-  await frames()
-  assert(readAt(dailiesFile) === mark169, `176 moving the focus wrote the file: ${JSON.stringify(readAt(dailiesFile))}`)
+  await waitFor('176 Shift+Tab comes back to the dot last used', focused176, dot176(0))
+  // With the Done section closed the ticked row is not drawn: the focus goes to the Done header
+  await dFold.click()
+  await waitFor('176 the Done section is closed', dTexts, ['Check emails', 'Second', 'Third'])
+  await dRow('Check emails').locator('[data-testid="daily-text"]').focus()
+  await kb.press('Tab')
+  await waitFor('176 Tab lands on the dot last used', focused176, dot176(0))
+  await kb.press('Space')
+  await waitDailies('176 Space on today ticks into the closed Done section', ticked176)
+  await waitFor('176 the ticked row is hidden', dTexts, ['Second', 'Third'])
+  await waitFor('176 the focus goes to the Done header', focused176, 'fold')
   writeOutside169('')
   await waitFor('176 no dailies', () => dRows.count(), 0)
   await page.locator('[data-testid="nav-journal"]').click()

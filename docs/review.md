@@ -554,6 +554,7 @@ PASS); the items are what to look at by eye.
    yesterday's dot (an accent ring shows it), later on the dot you last used in that row while the view stays open;
    `←`/`→` move between the days, `Home` and `End` go to the oldest day and to today, and `Space` or `Enter` marks the
    day like a click. On today's dot they tick and untick the daily, and the focus stays on that dot when the row moves
-   to "Done (N)" or back. A screen reader hears "Days of ‹daily›, toolbar" and each dot's name. `Alt ↑`/`Alt ↓` still
+   to "Done (N)" or back; with "Done (N)" closed the ticked row is not shown, and the focus goes to the "Done (N)"
+   header (Enter opens it). A screen reader hears "Days of ‹daily›, toolbar" and each dot's name. `Alt ↑`/`Alt ↓` still
    move the row, and a row too narrow for its dots has no hidden `Tab` stop. Covered by e2e step 176. By hand: `Tab` to
    a row's dots, use the arrows and `Space`, and look at the focus ring in light and dark themes.

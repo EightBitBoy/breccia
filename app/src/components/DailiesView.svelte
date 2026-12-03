@@ -10,6 +10,7 @@
     deleteQuestion,
     dotKey,
     dotLabel,
+    dotRefocus,
     dotStop,
     dotStrip,
     editOutcome,
@@ -141,17 +142,31 @@
     dots[to].focus()
   }
 
-  /** A click (or Space or Enter) on a dot; a focused dot keeps the focus when the answer moves or redraws its row. */
-  async function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
-    const el = e.currentTarget as HTMLElement
-    const had = document.activeElement === el
-    await dailies.toggleDay(d, dot)
-    await tick()
-    if (!had) return
-    const now = document.activeElement
-    if (now !== null && now !== document.body && now !== el) return
-    listEl?.querySelector<HTMLElement>(`[data-daily="${d.id}"] .daily-dot[data-day="${dot.day}"]`)?.focus()
+  /** A focused dot that was clicked (or Space or Enter), with the list it was clicked on; see `dotRefocus`. */
+  let refocus: { id: BlockId; day: string; list: DailyView[] | null } | null = null
+
+  function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
+    if (document.activeElement === e.currentTarget) refocus = { id: d.id, day: dot.day, list: dailies.list }
+    void dailies.toggleDay(d, dot)
   }
+
+  // After each redraw: the answer (a `dailies:changed` event, which may come after the command's answer) can move the
+  // row (a tick moves it to the Done section), which drops the focus; it goes back to the same day's dot, or to the
+  // Done header when the row went into the closed Done section.
+  $effect(() => {
+    void entries
+    const r = refocus
+    if (r === null || !listEl) return
+    const dot = listEl.querySelector<HTMLElement>(`[data-daily="${r.id}"] .daily-dot[data-day="${r.day}"]`)
+    const fold = listEl.querySelector<HTMLElement>('[data-testid="dailies-fold"]')
+    const a = document.activeElement
+    const focus = a === null || a === document.body ? 'lost' : a === dot ? 'dot' : 'elsewhere'
+    const to = dotRefocus(dailies.list !== r.list, focus, dot !== null, fold !== null)
+    if (to === 'wait') return
+    refocus = null
+    if (to === 'dot') dot?.focus()
+    if (to === 'fold') fold?.focus()
+  })
 
   let addText = $state('')
   /** The + beside the title opened the field (or it took the focus while there were no dailies). */
