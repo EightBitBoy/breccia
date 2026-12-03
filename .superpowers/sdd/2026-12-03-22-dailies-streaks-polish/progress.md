@@ -34,3 +34,7 @@ Task 3: complete (commits 91a5e04..35dc19a, review clean; opus review: spec ✅,
 - Ruling: Minor 2 (app.css:638 at 123 chars) accepted: the 120 limit is for docs and app.css has longer lines — cost if wrong: none.
 - Ruling: Minor 3 (step 175 fails if four digits render wider than 28px) accepted as the right outcome — cost if wrong: none.
 
+## Task 4
+Task 4: complete (commits 1be857f..4374ee4, review clean; sonnet review: spec ✅, 0 Critical, 0 Important, 2 Minor). Two mutations each failed the new pinning test (implementer).
+- Ruling: Minors (streak==1 assertion not hit by mutation 1; other pre-existing long code lines in dailies.ts) accepted — code files already have many lines over 120; the dot assertion is the pinned behaviour — cost if wrong: none.
+
