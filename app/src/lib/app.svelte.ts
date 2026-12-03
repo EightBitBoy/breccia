@@ -1358,7 +1358,6 @@ export class AppController {
     this.host.setKeywords(this.config.states.map((s) => s.keyword))
     this.dailies.setReset(this.config.dailiesReset)
     this.dailies.setDaysShown(this.config.dailiesDaysShown)
-    this.dailies.setDaysShown(this.config.dailiesDaysShown)
     // Task states and board columns are computed when a view is built: what is shown loads again.
     if (shift.tasks) this.refreshTasks()
     if (shift.board && this.area.is('board')) this.boards.refresh()

@@ -91,7 +91,12 @@ export function streak(d: DailyView, now: Date, reset: string): number {
   return n
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+/** A row's dots (oldest first) and its streak; null when "Days shown" is 0, which hides both. */
+export function dotStrip(d: DailyView, now: Date, reset: string, days: number): { dots: DayDot[]; streak: number } | null {
+  return days > 0 ? { dots: dayDots(d, now, reset, days), streak: streak(d, now, reset) } : null
+}
+
+const WEEKDAYS =['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** `Mon 30 Nov: done`, `Tue 1 Dec: missed`, `Today: done`. */

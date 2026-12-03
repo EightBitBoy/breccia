@@ -4,6 +4,7 @@ import {
   addDays,
   dayDots,
   dotLabel,
+  dotStrip,
   periodDay,
   streak,
   streakLabel,
@@ -352,6 +353,18 @@ describe('streak', () => {
   it('is 1 with only today', () => expect(streak(dailyOf('2026-12-02 08:00', []), now, '00:00')).toBe(1))
   it('uses runs beyond the shown days', () =>
     expect(streak(dailyOf(null, [run('2026-10-23', '2026-12-01')]), now, '00:00')).toBe(40))
+})
+
+describe('dotStrip', () => {
+  const now = dt('2026-12-02 09:00')
+  const r = [run('2026-11-26', '2026-12-01')]
+  it('is null when no days are shown, whatever the streak', () =>
+    expect(dotStrip(dailyOf(null, r), now, '00:00', 0)).toBeNull())
+  it('holds the dots and the streak', () => {
+    const s = dotStrip(dailyOf(null, r), now, '00:00', 3)
+    expect(s?.dots.map((x) => x.day)).toEqual(['2026-11-30', '2026-12-01', '2026-12-02'])
+    expect(s?.streak).toBe(6)
+  })
 })
 
 describe('labels', () => {

@@ -608,6 +608,21 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
   text-align: left; cursor: text; overflow-wrap: anywhere;
 }
 .daily.checked .daily-text { color: var(--muted); text-decoration: line-through; }
+/* A short row clips its oldest dots on the left first (the strip shrinks a thousand times faster than the text, which
+   keeps about 8em); today's dot and the streak always show, and only then does the text get narrower. */
+.daily .daily-text, .daily .daily-edit { flex: 1 1 8em; }
+.daily-dots { flex: 0 1000 auto; min-width: 14px; display: flex; justify-content: flex-end; overflow: hidden; }
+.daily-dot {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 14px; height: 20px; padding: 0;
+  border: 0; background: none; cursor: pointer;
+}
+.daily-dot::before {
+  content: ''; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted);
+}
+.daily-dot.today::before { width: 11px; height: 11px; }
+.daily-dot.done::before { background: var(--accent); border-color: var(--accent); }
+.daily-dot:not(.done):hover::before { border-color: var(--text); }
+.daily-streak-slot { flex: none; min-width: 3ch; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .daily-edit, .daily-add {
   flex: 1; min-width: 0; padding: 2px 4px; font: inherit; color: var(--text);
   background: var(--card); border: 1px solid var(--line); border-radius: 6px;

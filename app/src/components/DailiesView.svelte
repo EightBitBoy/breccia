@@ -4,7 +4,20 @@
   import { onMount, tick } from 'svelte'
   import { flip } from 'svelte/animate'
   import { ContextMenu } from 'bits-ui'
-  import { addShown, dailyEntries, deleteQuestion, editOutcome, doneLabel, dropPlace, moveTarget, stepTarget, tickedTip } from '../lib/dailies'
+  import {
+    addShown,
+    dailyEntries,
+    deleteQuestion,
+    dotLabel,
+    dotStrip,
+    editOutcome,
+    doneLabel,
+    dropPlace,
+    moveTarget,
+    stepTarget,
+    streakLabel,
+    tickedTip,
+  } from '../lib/dailies'
   import type { Dailies } from '../lib/dailies.svelte'
   import { dailyDrag, dailyDrop, watchDailyDrops } from '../lib/dnd'
   import type { BlockId, DailyView } from '../lib/types'
@@ -193,6 +206,7 @@
             {:else if 'd' in e}
               {@const d = e.d}
               {@const group = e.group}
+              {@const strip = dotStrip(d, dailies.now, dailies.reset, dailies.daysShown)}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <div
                 class="daily"
@@ -232,6 +246,34 @@
                   />
                 {:else}
                   <button class="daily-text" data-testid="daily-text" onclick={() => startEdit(d)}>{d.text}</button>
+                {/if}
+                {#if strip}
+                  <!-- Oldest day on the left, today on the right; a short row clips the oldest dots (the strip is
+                       right-aligned). The dots are out of the Tab order: today's day is the checkbox. -->
+                  <span class="daily-dots" data-testid="daily-dots">
+                    {#each strip.dots as dot (dot.day)}
+                      <button
+                        class="daily-dot"
+                        class:done={dot.done}
+                        class:today={dot.today}
+                        data-testid="daily-dot"
+                        data-day={dot.day}
+                        data-done={dot.done}
+                        data-today={dot.today}
+                        tabindex="-1"
+                        aria-pressed={dot.done}
+                        aria-label={dotLabel(dot)}
+                        title={dotLabel(dot)}
+                      ></button>
+                    {/each}
+                  </span>
+                  <span class="daily-streak-slot">
+                    {#if strip.streak > 0}
+                      <span class="daily-streak" data-testid="daily-streak" role="img" aria-label={streakLabel(strip.streak)} title={streakLabel(strip.streak)}
+                        >{strip.streak}</span
+                      >
+                    {/if}
+                  </span>
                 {/if}
               </div>
             {/if}
