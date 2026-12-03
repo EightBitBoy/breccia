@@ -1,4 +1,4 @@
-# Breccia notes format, version 10
+# Breccia notes format, version 11
 
 ## 1. About this document
 
@@ -807,7 +807,8 @@ journal name (`done:: [[2026-10-29]]`). Breccia writes the time after the link, 
 `done:: [[2026-10-29]] 14:05:09` (local time; the link keeps the task in that day's linked references). The time is
 read when the rest of the value after the link is exactly `HH:MM:SS`; a value without one (as Breccia wrote it before
 version 4) counts as the start of that day. A `done::` line that is not among the property lines (like the last line
-above) is plain text: it is not read as the done date, and Breccia does not add, change or remove it.
+above) is plain text: it is not read as the done date, and Breccia does not add, change or remove it. In
+`breccia/dailies.md`, `done::` means something else, a list of days (section 15).
 
 **`archived::`.** A task is **archived** when its properties hold an `archived::` line, whatever its value. An archived
 task keeps its state; boards leave it out (section 10), and Breccia's Archive view lists it. Breccia writes the line as
@@ -1062,7 +1063,8 @@ commit_delay_minutes = 5
 pull_interval_minutes = 5
 ```
 
-The numbers below have a range: 0 to 1440 for the Git minutes, 1 to 3650 for `archive_after_days`. A whole number
+The numbers below have a range: 0 to 1440 for the Git minutes, 1 to 3650 for `archive_after_days`, 0 to 31 for
+`[dailies] days_shown`. A whole number
 outside it (a negative one too) is read as the key's default, with a notice naming the key; Breccia does not change
 the file when it reads it (a later Settings save of that section writes the default).
 
@@ -1082,6 +1084,7 @@ the file when it reads it (a later Settings save of that section writes the defa
 | `[git] commit_delay_minutes` | integer, 0 to 1440 | `5` | commit after this many minutes without changes; `0` turns off the timed commit, and changes are still committed before each pull, when the Git item is clicked and when Breccia closes |
 | `[git] pull_interval_minutes` | integer, 0 to 1440 | `5` | pull this often; `0` pulls only once, at start |
 | `[dailies] reset` | string `HH:MM` | `"00:00"` | the time of day, on this computer's clock, when every daily starts afresh (section 15) |
+| `[dailies] days_shown` | integer, 0 to 31 | `10` | how many days the day dots of the Dailies view show, today and the days before it; `0` hides the dots and the streak (section 15) |
 
 The colour names:
 
@@ -1134,7 +1137,7 @@ To work well with Breccia on the same folder:
   and keep Breccia's alias block (or the `aliases` entry that names the page).
 - Keep a page's `color::` line; write one only with a name, `hue <h>` or `hue <h> vivid <v>` from section 8.
 - Leave the comments and unknown keys in `breccia/config.toml` alone.
-- Keep `checked::` values you do not write, in `breccia/dailies.md` as well (section 15).
+- Keep `checked::` and `done::` values you do not write, in `breccia/dailies.md` as well (section 15).
 - Write files atomically (write a temporary file, then rename it), so Breccia never reads half a file.
 
 ## 14. Format history
@@ -1183,6 +1186,10 @@ To work well with Breccia on the same folder:
 - **Version 10**: a `due::` property gives a task its due date (sections 8 and 9). Before, `due::` was a plain
   property.
 
+- **Version 11**: a `done::` property line under a daily in `breccia/dailies.md` lists the days the daily was done, and
+  a daily with a `checked::` line and no `done::` line counts that day as done (section 15); `[dailies] days_shown` is
+  read (section 11). Before, such a `done::` line was kept as text and nothing in the file but `checked::` was read.
+
 ## 15. Dailies
 
 `breccia/dailies.md` holds the dailies: things the user does every day, each ticked once a day. It is a plain outline
@@ -1197,6 +1204,36 @@ links, no tags, and no place in the graph.
   plain `YYYY-MM-DD` (that day, 00:00). Anything else (a `[[link]]`, a word) counts as not ticked and is kept as
   it is; ticking the daily replaces it. Only the first `checked::` line is read, and unticking removes every one. The
   value is not a link, so ticking a daily links nothing. `checked::` keeps its plain meaning in pages and journals.
+- **`done::`** is a property line with the days the daily was done, the record behind the day dots and the streak of the
+  Dailies view. Here it is a list of days; on a task in a page it is the time the task was finished (section 8).
+  The value is comma-separated pieces: a single day `YYYY-MM-DD`, or a run of days `YYYY-MM-DD..YYYY-MM-DD`, for
+  example `done:: 2026-11-24, 2026-11-26..2026-11-28, 2026-12-01`. Spaces around `,` and `..` are read. The days
+  are reset days: the day of a moment is its date when its time is at or after `[dailies] reset`, else the date before,
+  so with the reset at `04:00` a tick at 01:30 counts for the day before. Every `done::` line of a daily is read and
+  merged. A piece that is no day or run (`soon`, `2026-02-30`, a run written backwards such as
+  `2026-11-28..2026-11-26`) counts for nothing and is never dropped: Breccia writes it back unchanged, after the days,
+  in its order. Empty pieces (`,,`, a last comma) are not text and go.
+- **The seed.** A daily with no `done::` line counts the day of its `checked::` time as done, so a file from before
+  version 11 starts with its last tick. Once the daily has a `done::` line, the `checked::` line adds nothing. When
+  Breccia writes a daily and no day and no unread piece is left, it writes an empty `done::` line if a `checked::` line
+  is there (else the old tick would come back as a day), and no `done::` line otherwise.
+- **What writes the line.** Ticking a daily, unticking it, and a click on an earlier day's dot (the user marks that day
+  done or not done) write one `done::` line, sorted and merged: runs join when they overlap or touch
+  (`2026-11-24, 2026-11-25` is written `2026-11-24..2026-11-25`), a single day is `YYYY-MM-DD`, pieces are separated
+  by `, `, and the line takes the place of the first `done::` line (the others go). A first tick puts it after
+  `checked::`; an existing line keeps its position. Ticking adds today, unticking removes it, and a day inside a run
+  splits it. Today and later days cannot be marked from a dot (the tick and untick do that). A change to a daily's
+  text tidies an existing `done::` line and adds none. Moving and deleting a daily, opening a folder, reading the file
+  and changing "Days shown" write no `done::` line.
+- **Cleanup** runs only when Breccia writes the daily anyway. The window is today and the `days_shown - 1` days before
+  it. Days before the window go, except the run that holds today or yesterday (the streak): it stays whole, and is cut
+  back to the window once it no longer holds either day. A run that starts before the window and ends inside it is cut
+  to start at the window's first day. Days after today (another computer's clock) stay. With `days_shown` at `0` the
+  window is empty, so only the streak's run stays. A day before the window that a dot click marks is written and
+  tidied away at once.
+- **The streak** is the number of days in a row the daily was done, counted back from today, or from yesterday while
+  today's daily is still open. It is worked out from the days above; today's day counts as done when the daily is
+  ticked (its `checked::` time is in the current period), whatever `done::` says about today.
 - **Nothing is written at the reset time.** A daily counts as ticked when its `checked::` time is at or after the most
   recent reset moment (`[dailies] reset`, section 11, today's or yesterday's, whichever came last). With the reset at
   `04:00`, a tick at 01:30 counts for the day before. A `checked::` time later than now (the clock was set back, or
@@ -1204,7 +1241,7 @@ links, no tags, and no place in the graph.
 - **Order** is the file's order, which is the user's order. Showing ticked dailies after the open ones is display only.
 - **Everything else is kept.** A preamble, blocks nested under a daily, continuation lines, other properties and a BOM
   are text Breccia keeps as it is. Nested blocks are not shown as dailies; they move and are deleted with their
-  daily. A daily Breccia changes (ticked, unticked, edited) is written in Breccia's form (continuation lines get its
+  daily. A daily Breccia changes (ticked, unticked, a day marked from a dot, edited) is written in Breccia's form (continuation lines get its
   two-space indent); apart from that, dailies Breccia did not change keep their text. A file with CRLF line endings
   becomes LF in its whole text the first time Breccia writes it (section 3).
 - **Outside changes** are read at once. Before each change Breccia reads the file again and makes the change on what
@@ -1223,6 +1260,7 @@ The owner's example, and what Breccia reads from it:
 ```text dailies-reads
 daily "Check emails"
   checked 2026-11-18 07:42
+  done 2026-11-18
 daily "Do the time logging"
 ```
 
@@ -1244,7 +1282,45 @@ Everything I do every day.
 ```text dailies-reads
 daily "Water the plants"
   checked 2026-11-17 00:00
+  done 2026-11-17
 daily "Stretch"
   checked 2026-11-18 06:30
+  done 2026-11-18
 daily "Read"
 ```
+
+Done days: a `done::` line with single days and a run, a daily that has only a `checked::` line (its seed), a
+`done::` line with pieces that are no days (kept as text, listed after the days), an empty `done::` line that stops the
+seed, and a daily with nothing:
+
+```markdown dailies
+- Meditate
+  checked:: 2026-12-01 07:10
+  done:: 2026-11-24, 2026-11-26..2026-11-28, 2026-12-01
+- Floss
+  checked:: 2026-12-01 21:30
+- Run
+  checked:: 2026-12-01 08:00
+  done:: 2026-11-30, soon, 2026-11-28..2026-11-26
+- Journal
+  checked:: 2026-11-29 06:00
+  done::
+- Stretch
+```
+
+```text dailies-reads
+daily "Meditate"
+  checked 2026-12-01 07:10
+  done 2026-11-24, 2026-11-26..2026-11-28, 2026-12-01
+daily "Floss"
+  checked 2026-12-01 21:30
+  done 2026-12-01
+daily "Run"
+  checked 2026-12-01 08:00
+  done 2026-11-30, soon, 2026-11-28..2026-11-26
+daily "Journal"
+  checked 2026-11-29 06:00
+daily "Stretch"
+```
+
+The `done` line in these `reads` blocks is the days read from the daily, with the reset at `00:00`.

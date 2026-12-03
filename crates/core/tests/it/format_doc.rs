@@ -17,11 +17,12 @@ use breccia_core::color::{
     DEFAULT_VIVID, PAGE_COLORS, PageColor, page_color, parse_color, recolor,
 };
 use breccia_core::config::PALETTE;
-use breccia_core::dailies::{CHECKED_FORMAT, checked_at, daily_text};
+use breccia_core::dailies::{CHECKED_FORMAT, checked_at, daily_text, done_days};
 use breccia_core::inline::{LinkKind, links, properties, title_line};
 use breccia_core::naming::file_stem_for;
 use breccia_core::task::{created_at, done_date, done_time, due_date, priority, task_state};
 use breccia_core::{Config, IdGen, front_matter_len, parse};
+use chrono::NaiveTime;
 
 const DOC_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/format.md");
 
@@ -138,7 +139,8 @@ fn describe(src: &str) -> String {
 }
 
 /// What Breccia reads from a `breccia/dailies.md`: one line per top-level block, and
-/// indented its `checked` time when it has a readable one.
+/// indented its `checked` time when it has a readable one, and its `done` days (with the reset
+/// at 00:00) when it has days or text that is no day.
 fn describe_dailies(src: &str) -> String {
     let doc = parse(src, &mut IdGen::new());
     let mut out = String::new();
@@ -146,6 +148,10 @@ fn describe_dailies(src: &str) -> String {
         out += &format!("daily {:?}\n", daily_text(b.text()));
         if let Some(t) = checked_at(b.text()) {
             out += &format!("  checked {}\n", t.format(CHECKED_FORMAT));
+        }
+        let done = done_days(b.text(), NaiveTime::MIN);
+        if !done.is_empty() {
+            out += &format!("  done {}\n", done.render());
         }
     }
     out
@@ -213,7 +219,7 @@ fn format_doc_dailies_read_as_documented() {
 #[test]
 fn format_doc_dailies_fences_must_pair_and_read_right() {
     let ok = "```markdown dailies\n- A\n  checked:: 2026-11-18 07:42\n- B\n```\n\
-              ```text dailies-reads\ndaily \"A\"\n  checked 2026-11-18 07:42\ndaily \"B\"\n```\n";
+              ```text dailies-reads\ndaily \"A\"\n  checked 2026-11-18 07:42\n  done 2026-11-18\ndaily \"B\"\n```\n";
     assert_eq!(dailies_failures(&fences(ok)), (vec![], 1));
     let unpaired = "```markdown dailies\n- A\n```\n";
     assert_eq!(dailies_failures(&fences(unpaired)).0.len(), 1);

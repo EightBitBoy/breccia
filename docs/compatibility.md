@@ -3,7 +3,7 @@
 Breccia keeps notes as Markdown files in a folder, and so do Obsidian and Logseq. This page says how far the three
 agree, how to set Obsidian or Logseq up to open a Breccia folder, and what does not carry over.
 
-Breccia's side is described exactly in [the notes format](format.md) (format version 10); this page links to its sections
+Breccia's side is described exactly in [the notes format](format.md) (format version 11); this page links to its sections
 instead of repeating them. For the other two apps:
 
 - Statements about Obsidian were checked against Obsidian's help pages (obsidian.md/help) on 2026-10-31. The ones about

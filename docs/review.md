@@ -493,3 +493,44 @@ an internal error hits while it is open; delete it by hand (owner, Q5 a).
    down; what was not committed yet is committed and pushed with the first sync after the next start. By hand: change a
    page, shut down within the commit delay, and check that no error box shows; after the next start the change is in
    Git history. Covered by a core test (the shutdown itself only by hand).
+
+## Dailies streaks (plan 20)
+
+Each daily in the Dailies view got a row of day dots and a streak (backlog #93). The record is a new `done::` line under
+the daily in `breccia/dailies.md` (format version 11). Covered by unit and core tests and by e2e steps 169 to 173 (295
+PASS); the items are what to look at by eye.
+
+165. [ ] **Day dots and the streak:** in Dailies, each daily shows a row of small dots right of its text, the newest on
+   the right: filled for a day it was done, a hollow ring for a day it was missed, today's dot a little larger. A
+   number right of the dots is the streak (the days in a row, counted back from today, or from yesterday while today's
+   daily is still open); with a streak of 0 there is no number. Hovering a dot shows its day ("Mon 30 Nov: done",
+   "Today: missed"), hovering the number shows "12 days in a row". Today's dot follows the checkbox, and a click on it
+   ticks or unticks the daily. The dots also show on the ticked rows in "Done (N)". By hand: tick a daily and see
+   today's dot fill and the streak count; look at the dots in light and dark themes.
+166. [ ] **Clicking an earlier dot:** a click on an earlier dot marks that day done or not done, and the streak follows
+   (marking yesterday done after missing it joins the days; unmarking a day in the middle of a run cuts the streak
+   there). A click on a dot does not start a drag or open the edit field. The earlier dots are not in the `Tab` order
+   (the mouse and a screen reader reach them); there is no undo, click the dot again. By hand: click a dot, check the
+   file in an editor, click it again.
+167. [ ] **"Days shown" in Settings > Dailies:** a number from 0 to 31, default 10, how many dots each row shows (today
+   included). `0` hides the dots and the streak; the hint under the field says so. Changing it writes nothing to
+   `breccia/dailies.md` and nothing to `config.toml` until it differs from 10. By hand: set 3, 31 and 0 and watch the
+   rows; open `config.toml` and see `days_shown` under `[dailies]` with your comments kept.
+168. [ ] **The `done::` line in `breccia/dailies.md`, its cleanup and the kept streak run:** the first tick puts
+   `done:: 2026-12-01` after `checked::`; an existing `done::` line keeps its place. Days are written sorted, as runs
+   (`2026-11-26..2026-11-28`). When Breccia writes a daily it drops the days before the shown window, except the run that
+   holds today or yesterday, which stays whole until the streak breaks (then it is cut back to the window); with "Days
+   shown" at 0 only that run stays. Marking a day before the window is accepted and tidied away at once. A piece you
+   typed that is no day (`soon`) stays at the end of the line. The delete question does not count the `done::` line as
+   text under the daily. By hand: tick a daily, open the file, add `soon` to the line, tick and untick, and see it kept.
+169. [ ] **Dailies you ticked before this version:** a daily with a `checked::` line and no `done::` line counts the
+   day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. By hand:
+   open a folder from before with a daily ticked today, and look for the filled dot and a streak of 1; the file is
+   unchanged until you tick, untick or click a dot.
+170. [ ] **Open question: a very narrow window.** Today's dot and the streak always stay and the oldest dots drop off at
+   the left. At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in the
+   middle of a word. Option: the text keeps about 6 em, but then today's dot can be cut off at the right. Say which you
+   prefer, or that it is fine.
+171. [ ] **Open question: the dots are small for touch.** Each dot is 14 by 20 px: fine for a mouse, small for a
+   finger. Larger dots would take room from the text and the number of dots. Say whether touch matters for you, or
+   whether the size stays.

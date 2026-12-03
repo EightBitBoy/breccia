@@ -14,11 +14,13 @@ words today; the preferred word is a proposal until the owner confirms it (`docs
 | **journal day** | The page of one day, `journals/YYYY-MM-DD.md`. | "Journal" in the sidebar (the feed of days), the date picker, "Journals" in the page tree |
 | **folder** | A folder inside `pages/`, shown in the page tree. It is not part of the page name. The root is called the notes folder, not a folder. | Sidebar "Pages" |
 | **block** | One bullet of the outline with its children; the unit you edit, move and link to. | Page view, journal feed |
-| **property** | A `key:: value` line under a block (`created::`, `done::`, `archived::`, `priority::`, `due::`), or in a page's first lines (`title::`, `color::`). | The editor; `docs/format.md` §8 |
+| **property** | A `key:: value` line under a block (`created::`, `done::`, `archived::`, `priority::`, `due::`), or in a page's first lines (`title::`, `color::`). In `breccia/dailies.md`, `done::` under a daily lists its done days. | The editor; `docs/format.md` §8 |
 | **link** | `[[Page]]`, to a page or a journal day. A link through an alias or with `#Heading` counts for the page it goes to. | The editor, linked references, search |
 | **tag** | `#tag` or `#[[two words]]`; it links to the page of that name. | Sidebar "Tags", the editor |
 | **linked references** | The blocks in other pages that link to this page, listed under the page. | Page view, "Linked from" counts |
 | **daily** | One entry of the Dailies view: a thing you do every day, ticked once a day. One line of text in `breccia/dailies.md`, plain (no links). "Add a daily". It is not a task: it has no state and no board. | Dailies view, status bar |
+| **done days** | The days a daily was done, recorded in its `done::` line in `breccia/dailies.md`: days and runs of days such as `2026-11-26..2026-11-28`. The day dots show them. | Dailies view (day dots), `docs/format.md` §15 |
+| **streak** | The number of days in a row a daily was done, ending today or, while today is still open, yesterday. Shown as a number right of the day dots. | Dailies view |
 | **linked-only page** | A page that has no file yet: `[[links]]` point to it. It is listed in italics and gets a file once it is moved into a folder or given text. | Page tree, All pages |
 | **tag-only page** | A page without a file that is linked to only as `#tag`. | Graph filter, sidebar "Tags" |
 
@@ -42,7 +44,7 @@ words today; the preferred word is a proposal until the owner confirms it (`docs
 |---|---|---|
 | **sidebar** | The left column: search, Journal, Dailies, All pages, Boards, the page tree, Tags, Graph and Settings. | Left of the window |
 | **status bar** | The strip along the bottom: save and index state, Git, the Dailies count ("Dailies 3 open", "Dailies ✓"), the theme button, help. | Bottom of the window |
-| **Dailies** | The view of the things you do every day: a checkbox list, ticked ones hidden in the "Done" section at the bottom, starting afresh at the reset time set in Settings > Dailies. | Sidebar "Dailies", status bar |
+| **Dailies** | The view of the things you do every day: a checkbox list, ticked ones hidden in the "Done" section at the bottom, starting afresh at the reset time set in Settings > Dailies. Each daily has a row of day dots and its streak. | Sidebar "Dailies", status bar |
 | **view** | What the main area shows: the journal, a page, a board, Dailies, All pages, Archive, Git history, Graph, Settings. Back and Forward step through views. | The main area |
 
 ## Also said (the proposed word is the first one)

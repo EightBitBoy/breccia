@@ -594,7 +594,7 @@ by default, with a "Show journal pages" switch. Multi-select for delete/move is 
 ### 7.12 Settings
 
 One screen with sections: Notes folder (open/switch), States, Boards, Git, Journal (nothing yet beyond defaults),
-Dailies (the time they start afresh, §7.14), Themes, Appearance (how web addresses are shown), Keyboard (read-only list
+Dailies (the time they start afresh and "Days shown", §7.14), Themes, Appearance (how web addresses are shown), Keyboard (read-only list
 of shortcuts in the first version).
 
 Settings opens in the main area from the sidebar footer, with `Ctrl ,`, or by clicking the folder name; changes apply
@@ -639,8 +639,8 @@ notes; the format is `docs/format.md` §15.
   with Cut, Copy and Paste). **Delete** in the right-click menu of a row not being edited, or by emptying the text and
   leaving the field (Enter or a click elsewhere; Cancel keeps the daily with its old text). Breccia asks
   first ("Delete the daily '…'?"); when the daily has lines you cannot see in the view (blocks nested under it,
-  continuation text, a `note::` or any other property but `checked::`), the question says that the lines written under
-  it go too. There is no undo or redo in the Dailies view.
+  continuation text, a `note::` or any other property but `checked::` and `done::`), the question says that the lines written under
+  it go too. There is no undo or redo in the Dailies view (a click on a dot is its own undo: click it again).
 - **Tick** with the checkbox. A ticked daily moves into the section "Done (N)" below the open ones (no animation with
   reduced motion); unticking brings it back. The section is closed when Breccia starts, so ticked dailies are hidden; a
   click on its header opens it and shows them greyed and struck through, and a second click closes it. It stays open or
@@ -658,6 +658,30 @@ notes; the format is `docs/format.md` §15.
   the day before. Nothing is written at reset time: the window works it out and redraws at the next reset, also when the
   PC was asleep over it or the clock was changed (it re-checks on focus, when the window becomes visible, and once a
   minute). A tick from the future (the clock was set back) counts as ticked.
+- **Day dots and streak.** Right of each daily's text, a row of small dots shows the last days, the newest on the
+  right: a filled dot is a day the daily was done, a hollow ring a day it was missed, and today's dot is a little larger.
+  Days before the daily existed show as missed. Right of the dots, a muted number is the **streak**, the days in a row
+  the daily was done, counted back from today, or from yesterday while today's daily is still open ("12"; its hover text
+  and name say "12 days in a row", "1 day in a row"); nothing shows when the streak is 0. The streak can be longer than
+  the dots shown. Hovering a dot shows its day and state ("Mon 30 Nov: done"; today: "Today: missed"). There are no day
+  letters above the dots. Today's dot is the checkbox: it is filled when the daily is ticked, and a click on it ticks
+  or unticks the daily. A click on an earlier dot of the window marks that day done or not done (a daily missed
+  yesterday can be marked afterwards); a click on a dot neither starts a drag nor opens the edit field. The dots also
+  show on ticked rows in "Done (N)". The earlier dots are buttons that the mouse and a screen reader reach but not the
+  `Tab` key (ten stops a row would bury the list); today's day stays reachable through the checkbox. In a narrow
+  window the oldest dots drop off at the left; today's dot and the streak always stay.
+- **Days shown.** Settings > Dailies has "Days shown", a whole number from 0 to 31, default 10 (`[dailies] days_shown`
+  in `breccia/config.toml`, shared; a value out of range in the file is read as 10 with a notice, §6). It is the number
+  of dots, today included. `0` hides the dots and the streak. A change writes nothing to `breccia/dailies.md` by itself.
+- **The record.** The done days are a property line `done::` under the daily in `breccia/dailies.md`: single days and
+  runs of days, for example `done:: 2026-11-24, 2026-11-26..2026-11-28, 2026-12-01`, in days that start at the reset
+  time (the same rule as the tick). A daily with only a `checked::` line counts that day as done, so nothing starts
+  blank. Ticking adds today, unticking removes it, a click on an earlier dot adds or removes that day; Breccia writes
+  the line whenever it writes the daily for one of these, and after an edit of the text it tidies a line that is there.
+  Opening the folder, reading and changing "Days shown" write nothing. When Breccia writes the line it drops the days
+  before the window, except the run that holds today or yesterday (the streak), which stays whole until it breaks; with
+  "Days shown" at 0 only that run stays. A piece of the line that is no day is kept as it was written, after the days.
+  The format is `docs/format.md` §15.
 - **Status bar.** Left: "Dailies 3 open", or "Dailies ✓" when all are ticked; with no dailies it shows nothing. A
   click opens the view.
 - **Outside changes.** The file may be edited by hand or arrive with a Git pull: the view follows at once. A change
@@ -667,12 +691,13 @@ notes; the format is `docs/format.md` §15.
   refused when lines were written under the daily after its menu or its edit field was opened; asking again names
   them. A failed write keeps the list as it was and says so.
 - **What is kept.** A preamble, nested blocks, continuation lines, other properties, and a BOM stay as text. Nested
-  blocks are not shown; they move and are deleted with their daily. A daily Breccia changes (tick, untick, edit) is
+  blocks are not shown; they move and are deleted with their daily. A daily Breccia changes (tick, untick, a click on
+  a dot, edit) is
   written in Breccia's form; apart from that, dailies it did not change keep their text. A file with CRLF becomes LF the
   first time Breccia writes it (§4).
 - **Git.** A commit message names a change to this file "dailies" (§7.9). Two computers that tick the same daily
   between syncs can conflict like any file (§7.9).
-- Not in the first version: dailies on some weekdays only, a history or streaks, groups such as Morning / Evening
+- Not in the first version: dailies on some weekdays only, groups such as Morning / Evening
   (closed as not needed, `docs/backlogged.md` #92 to #94).
 
 ## 8. Scale and speed
