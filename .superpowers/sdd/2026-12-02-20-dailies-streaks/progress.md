@@ -85,3 +85,8 @@ Task 1: complete (commits 44a6b05..18229a8, review clean; 4 minor). Minor 3 (set
   Cannot-verify: e2e 290 PASS taken from implementer's report; re-run at finish.
 Task 2: dispatched (sonnet), BASE b91f7fd; F7 deferred to Task 4 (file ownership).
 Task 2: complete (commits b91f7fd..87d62c2, review clean; 4 minor). Cannot-verify resolved: config_set_dailies calls check() (settings.rs:109); format/review docs are Task 8. Minor 1 (range.rs hard-coded 10) and Minor 4 (reset_time/day_rule untested) → carried to Task 3.
+Task 3: dispatched (sonnet), BASE 0d18cb1
+Task 3: complete (commits 0d18cb1..f0ee284, review clean; 4 minor).
+  Ruling: a day before the window is accepted and tidied away (Ok, bytes unchanged) — the window only offers in-window dots, so it is unreachable from the UI — cost if wrong: one refusal branch and a test.
+  Ruling: done:: keeps its existing position relative to checked:: (a new done:: goes after checked::) — Breccia never reorders lines it did not need to change (anti-goal §2) — cost if wrong: a one-line ordering rule in rewrite_daily.
+  Cannot-verify (reset change must reload the list, seed depends on reset) = F7 → Task 4.
