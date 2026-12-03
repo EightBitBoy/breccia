@@ -80,3 +80,6 @@ contradicted. F1–F3 must be applied before T1 is dispatched, or T1's gate fail
 
 Controller: all proposed rulings F1–F15 accepted as written. F6 fixture is created in Task 1 (core test) and read in Task 4 (Vitest).
 
+Task 1: dispatched (sonnet), BASE 44a6b05
+Task 1: complete (commits 44a6b05..18229a8, review clean; 4 minor). Minor 3 (setDay before the window is dropped by tidy; DayNotPast checked before lookup) → carried to Task 3. Minor 4 (e2e @DAY@ within 36 h) → carried to Task 7. Minors 1-2 left for the final review.
+  Cannot-verify: e2e 290 PASS taken from implementer's report; re-run at finish.
