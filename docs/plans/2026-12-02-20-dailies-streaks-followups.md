@@ -8,9 +8,9 @@ points were fixed in the fix wave. The owner checks review items 165 to 171 (170
 
 1. Narrow windows (review item 170). Today's dot and the streak always stay and the oldest dots drop off at the left.
    At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in the middle
-   of a word. Why deferred: the owner chose "the newest dots and the streak always stay"; the extreme case needs his
-   word. Suggested fix: give the text a minimum width of about 6 em (one CSS rule), accepting that today's dot can then
-   be cut off at the right, or leave it.
+   of a word. Why deferred: the owner chose "the newest dots and the streak always stay"; the extreme case needs the
+   owner's word. Suggested fix: give the text a minimum width of about 6 em (one CSS rule), accepting that today's dot
+   can then be cut off at the right, or leave it.
 2. Dot size for touch (review item 171). Each dot is 14 by 20 px: fine for a mouse, small for a finger, and a small
    target makes a mis-click on yesterday's dot likely. Why deferred: larger dots take room from the text and from the
    number of dots, and the owner has not said whether touch matters. Suggested fix: if it does, a larger hit area
