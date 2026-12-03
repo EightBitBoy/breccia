@@ -4760,9 +4760,10 @@ try {
   console.log('PASS 174 a dot clicked by mistake is clicked back after a tick in between, and the whole run returns')
 
   // 175: a narrow row keeps about six letters of its text; narrower, the row's dots and streak hide (nothing is cut in
-  // half) and the checkbox stays. The width is set on the list from the page, so the window keeps its size.
+  // half) and the checkbox stays. The width is set on the list from the page, so the window keeps its size. The streak
+  // is 1200, so its four digits must fit too.
   const text175 = 'Supercalifragilisticexpialidocious'
-  const bytes175 = `- ${text175}\n  done:: ${ymd(-3)}..${ymd(-1)}\n`
+  const bytes175 = `- ${text175}\n  done:: ${ymd(-1200)}..${ymd(-1)}\n`
   writeOutside169(bytes175)
   await openDailies()
   await waitFor('175 ten dots', () => dots169(text175).count(), 10)
@@ -4770,13 +4771,15 @@ try {
     page.evaluate((w) => {
       document.querySelector('[data-testid="dailies"] .daily-list').style.width = w
     }, w)
-  /** The row's geometry: is the text (or the edit field) at least 6em wide, and are today's dot and the streak inside? */
+  /** The row's geometry: is the text (or the edit field) at least 6em wide, and are today's dot and the streak inside the
+   *  row's content box (its padding does not count, so a streak that sticks out a few px is caught)? */
   const measure175 = () =>
     page.evaluate(() => {
       const row = document.querySelector('[data-testid="daily-row"]')
       const field = row.querySelector('[data-testid="daily-text"], [data-testid="daily-edit"]')
       const em = parseFloat(getComputedStyle(field).fontSize)
-      const right = row.getBoundingClientRect().right
+      const rs = getComputedStyle(row)
+      const right = row.getBoundingClientRect().right - parseFloat(rs.borderRightWidth) - parseFloat(rs.paddingRight)
       const today = row.querySelector('[data-testid="daily-dot"][data-today="true"]')
       const streak = row.querySelector('[data-testid="daily-streak"]')
       const inside = (el) => el !== null && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right <= right + 0.5
@@ -4785,7 +4788,22 @@ try {
   const dotsBox175 = page.locator('[data-testid="daily-dots"]')
   await setWidth175('360px')
   await waitFor('175 at 360 px the dots show', async () => ((await dotsBox175.boundingBox())?.width ?? 0) > 0, true)
+  await waitFor('175 at 360 px the streak is 1200', () => streakText(text175), '1200')
   await waitFor('175 at 360 px', measure175, { sixEm: true, today: true, streak: true })
+  // The list width the row needs for its dots, from its parts: the list's width around the row's content box, the
+  // checkbox, three gaps, 6em of text, today's dot and the streak slot.
+  const need175 = await page.evaluate(() => {
+    const list = document.querySelector('[data-testid="dailies"] .daily-list')
+    const row = list.querySelector('[data-testid="daily-row"]')
+    const rs = getComputedStyle(row)
+    const content = row.clientWidth - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight)
+    const w = (sel) => row.querySelector(sel).getBoundingClientRect().width
+    const em = parseFloat(getComputedStyle(row.querySelector('[data-testid="daily-text"]')).fontSize)
+    return (
+      list.getBoundingClientRect().width - content + w('[data-testid="daily-check"]') + 3 * parseFloat(rs.columnGap) +
+      6 * em + w('[data-testid="daily-dot"][data-today="true"]') + w('.daily-streak-slot')
+    )
+  })
   // Step down 4 px at a time while today's dot shows; the narrowest such width still keeps 6em of text and the dot inside.
   let narrow175 = 360
   while (narrow175 > 40) {
@@ -4797,6 +4815,15 @@ try {
   await setWidth175(`${narrow175}px`)
   await waitFor(`175 today's dot shows at ${narrow175} px`, () => dots169(text175).last().isVisible(), true)
   await waitFor(`175 at ${narrow175} px, the narrowest with dots`, measure175, { sixEm: true, today: true, streak: true })
+  // Both sides of the hiding width, from the row's parts: a little wider than the row needs, the dots show; a little
+  // narrower, they hide. A hiding width set too large fails the first, or the bound on narrow175.
+  const wide175 = Math.ceil(need175) + 4
+  await setWidth175(`${wide175}px`)
+  await waitFor(`175 at ${wide175} px (needs ${need175.toFixed(1)}) the dots show`, () => dots169(text175).last().isVisible(), true)
+  const tight175 = Math.floor(need175) - 4
+  await setWidth175(`${tight175}px`)
+  await waitFor(`175 at ${tight175} px (needs ${need175.toFixed(1)}) the dots hide`, () => dotsBox175.isVisible(), false)
+  assert(narrow175 <= wide175, `175 the dots hide at ${narrow175 - 4} px, though the row needs only ${need175.toFixed(1)} px`)
   await setWidth175('120px')
   await waitFor('175 at 120 px the dots hide', () => dotsBox175.isVisible(), false)
   await waitFor('175 at 120 px the streak hides', () => streak169(text175).isVisible(), false)

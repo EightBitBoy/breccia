@@ -548,9 +548,9 @@ PASS); the items are what to look at by eye.
 172. [ ] **A narrow daily keeps about six letters of text:** when a row gets short, the oldest dots drop off at the left
    first, then the text gets narrower down to about six letters (6em). When even that does not fit beside the
    checkbox, today's dot and the streak, all of that row's dots and its streak hide, as with "Days shown" at 0; the
-   checkbox still shows today, and nothing is cut in half. The edit field keeps the same width. A streak of four
-   digits can stick out by a few px just above that width. Covered by e2e step 175. By hand: open the sidebar, set
-   125 % zoom, shrink the window and watch a long daily, in light and dark themes.
+   checkbox still shows today, and nothing is cut in half. The edit field keeps the same width. The streak has room
+   for four digits. Covered by e2e step 175. By hand: open the sidebar, set 125 % zoom, shrink the window and watch a
+   long daily, in light and dark themes.
 173. [ ] **The keyboard reaches the dots:** a row's dots are one `Tab` stop. `Tab` from the daily's text lands on
    yesterday's dot, or today's when only one dot shows (an accent ring shows it), later on the place you last used in
    that row while the view stays open; `←`/`→` move between the days, `Home` and `End` go to the oldest day that shows
@@ -565,7 +565,11 @@ PASS); the items are what to look at by eye.
 
 Small fixes to the day dots beside each daily, left open by plan 21.
 
-174. [ ] **Short rows and the keyboard:** in a row too short for all its dots, `←` and `Home` stop at the oldest dot
-   you can see and `Tab` never lands on a cut-off dot; `Space` or `Enter` on a dot that got cut off while it had the
-   focus moves the focus to the oldest dot you can see instead of marking a day. Covered by e2e steps 175 and 177. By hand: narrow the window until a few dots drop off, `Tab` to
-   the dots, press `Home` and `Space`.
+174. [ ] **Short rows: four-digit streaks and the keyboard:** a streak of four digits (1000 days or more) fits in its
+   row at every width; just before it would stick out, the row's dots and streak hide. In a row too short for all its
+   dots, `←` and `Home` stop at the oldest dot you can see and `Tab` never lands on a cut-off dot; `Space` or `Enter`
+   on a dot that got cut off while it had the focus moves the focus to the oldest dot you can see instead of marking
+   a day. Covered by e2e step 175 (the four-digit streak) and step 177 (the keyboard). By hand: give a daily a
+   `done::` range of over 1000 days ending yesterday, narrow the window slowly and check that its streak never sticks
+   out past the row, in light and dark themes; then narrow the window until a few dots drop off, `Tab` to the dots,
+   press `Home` and `Space`.

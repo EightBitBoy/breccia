@@ -590,7 +590,8 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily-zone { display: block; }
 .daily-list { display: flex; flex-direction: column; }
 .daily {
-  position: relative; display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px;
+  --daily-gap: 8px; --daily-check: 13px; --daily-text-min: 6em; --daily-dot-w: 14px; --daily-streak-w: 28px;
+  position: relative; display: flex; align-items: center; gap: var(--daily-gap); padding: 3px 6px; border-radius: 6px;
   container: daily / inline-size;
 }
 .daily:hover { background: var(--hover); }
@@ -603,7 +604,9 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily.dragging .daily-grip { cursor: grabbing; }
 .daily-grip:hover { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .daily-grip { transition: none; } }
-.daily input[type='checkbox'] { flex: none; margin: 0; cursor: pointer; }
+.daily input[type='checkbox'] {
+  flex: none; width: var(--daily-check); height: var(--daily-check); margin: 0; cursor: pointer;
+}
 .daily-text {
   flex: 1; min-width: 0; padding: 2px 4px; border: none; background: none; color: var(--text); font: inherit;
   text-align: left; cursor: text; overflow-wrap: anywhere;
@@ -612,13 +615,16 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 /* A short row clips its oldest dots on the left first (the strip shrinks a thousand times faster than the text, which
    starts at 8em); the text then gets narrower down to 6em, about six letters. A row too narrow for 6em of text, the
    checkbox, today's dot and the streak hides all its dots and the streak instead (as Days shown 0 does), so nothing is
-   cut in half. The query's width is the row's content box: checkbox 13px + three 8px gaps + 6em + today's dot 14px +
-   the streak slot's 3ch at 12px (about 20px, written as 22px, because `ch` in the query is the row's font). A streak
-   of four digits is wider than 3ch and can overflow by a few px just above the threshold. */
-.daily .daily-text, .daily .daily-edit { flex: 1 1 8em; min-width: 6em; }
-.daily-dots { flex: 0 1000 auto; min-width: 14px; display: flex; justify-content: flex-end; overflow: hidden; }
+   cut in half. The row's parts are the properties on `.daily`, and the streak slot holds four digits. A container
+   query cannot read them, so its width is their sum written out (6em + checkbox 13px + three 8px gaps + today's dot
+   14px + streak 28px = 6em + 79px, the row's content box); `dailyRow.test.ts` fails when the two disagree. */
+.daily .daily-text, .daily .daily-edit { flex: 1 1 8em; min-width: var(--daily-text-min); }
+.daily-dots {
+  flex: 0 1000 auto; min-width: var(--daily-dot-w); display: flex; justify-content: flex-end; overflow: hidden;
+}
 .daily-dot {
-  flex: none; display: flex; align-items: center; justify-content: center; width: 14px; height: 20px; padding: 0;
+  flex: none; display: flex; align-items: center; justify-content: center; width: var(--daily-dot-w); height: 20px;
+  padding: 0;
   border: 0; background: none; cursor: pointer;
 }
 .daily-dot::before {
@@ -628,9 +634,11 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily-dot.done::before { background: var(--accent); border-color: var(--accent); }
 .daily-dot:not(.done):hover::before { border-color: var(--text); }
 .daily-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 3px; }
-.daily-streak-slot { flex: none; min-width: 3ch; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.daily-streak-slot {
+  flex: none; min-width: var(--daily-streak-w); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums;
+}
 /* After the rules above, which it overrides (see the comment above `.daily .daily-text`). */
-@container daily (width < calc(6em + 73px)) {
+@container daily (width < calc(6em + 79px)) {
   .daily-dots, .daily-streak-slot { display: none; }
 }
 .daily-edit, .daily-add {
