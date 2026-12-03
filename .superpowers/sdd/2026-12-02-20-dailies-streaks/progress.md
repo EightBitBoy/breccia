@@ -90,3 +90,4 @@ Task 3: complete (commits 0d18cb1..f0ee284, review clean; 4 minor).
   Ruling: a day before the window is accepted and tidied away (Ok, bytes unchanged) — the window only offers in-window dots, so it is unreachable from the UI — cost if wrong: one refusal branch and a test.
   Ruling: done:: keeps its existing position relative to checked:: (a new done:: goes after checked::) — Breccia never reorders lines it did not need to change (anti-goal §2) — cost if wrong: a one-line ordering rule in rewrite_daily.
   Cannot-verify (reset change must reload the list, seed depends on reset) = F7 → Task 4.
+Task 4: dispatched (sonnet), BASE 1dde29b
