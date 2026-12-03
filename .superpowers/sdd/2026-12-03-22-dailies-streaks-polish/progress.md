@@ -38,3 +38,9 @@ Task 3: complete (commits 91a5e04..35dc19a, review clean; opus review: spec ✅,
 Task 4: complete (commits 1be857f..4374ee4, review clean; sonnet review: spec ✅, 0 Critical, 0 Important, 2 Minor). Two mutations each failed the new pinning test (implementer).
 - Ruling: Minors (streak==1 assertion not hit by mutation 1; other pre-existing long code lines in dailies.ts) accepted — code files already have many lines over 120; the dot assertion is the pinned behaviour — cost if wrong: none.
 
+## Final review
+Final review (opus, 535c8d9..54db065): ready to merge, 0 Critical, 0 Important, 4 Minor, nothing to fix now. No fix wave.
+- Ruling: Minor 2 (spec §7.14 "as the mouse does" overstates: the mouse can click a half-cut dot) fixed at finish by dropping those words — cost if wrong: one phrase.
+- Ruling: Minors 1 and 3 (mouse click on a half-cut dot; refocus kept after an accepted no-op command) plus Task 1 Minor 3 and Task 3 Minor 1 go to the plan 22 follow-ups doc — none loses data — cost if wrong: small keyboard/focus edges until a later plan.
+- Ruling: Minor 4 (4374ee4 also rewrapped review item 135, words unchanged) accepted — cost if wrong: none.
+
