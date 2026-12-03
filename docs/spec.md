@@ -680,7 +680,8 @@ notes; the format is `docs/format.md` §15.
   the line whenever it writes the daily for one of these, and after an edit of the text it tidies a line that is there.
   Opening the folder, reading and changing "Days shown" write nothing. When Breccia writes the line it drops the days
   before the window, except the run that holds today or yesterday (the streak), which stays whole until it breaks; with
-  "Days shown" at 0 only that run stays. A piece of the line that is no day is kept as it was written, after the days.
+  "Days shown" at 0 only that run stays. A dot click that splits the streak's run keeps all its pieces, so the next
+  click on the same dot gives the whole run back; a day before the window that a click marks goes again at once. A piece of the line that is no day is kept as it was written, after the days.
   The format is `docs/format.md` §15.
 - **Status bar.** Left: "Dailies 3 open", or "Dailies ✓" when all are ticked; with no dailies it shows nothing. A
   click opens the view.

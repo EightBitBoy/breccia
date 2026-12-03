@@ -1214,7 +1214,7 @@ links, no tags, and no place in the graph.
   `2026-11-28..2026-11-26`) counts for nothing and is never dropped: Breccia writes it back unchanged, after the days,
   in its order. Empty pieces (`,,`, a last comma) are not text and go.
 - **The seed.** A daily with no `done::` line counts the day of its `checked::` time as done, so a file from before
-  version 11 starts with its last tick. Once the daily has a `done::` line, the `checked::` line adds nothing. When
+  version 11 starts with its last tick. A plain date (`checked:: 2026-11-30`) counts as that day, whatever the reset. Once the daily has a `done::` line, the `checked::` line adds nothing. When
   Breccia writes a daily and no day and no unread piece is left, it writes an empty `done::` line if a `checked::` line
   is there (else the old tick would come back as a day), and no `done::` line otherwise.
 - **What writes the line.** Ticking a daily, unticking it, and a click on an earlier day's dot (the user marks that day
@@ -1227,8 +1227,9 @@ links, no tags, and no place in the graph.
   and changing "Days shown" write no `done::` line.
 - **Cleanup** runs only when Breccia writes the daily anyway. The window is today and the `days_shown - 1` days before
   it. Days before the window go, except the run that holds today or yesterday (the streak): it stays whole, and is cut
-  back to the window once it no longer holds either day. A run that starts before the window and ends inside it is cut
-  to start at the window's first day. Days after today (another computer's clock) stay. With `days_shown` at `0` the
+  back to the window once it no longer holds either day. The streak run is the one before the write: when the write
+  splits it (a day inside it marked not done), every piece stays whole, so marking the day done again gives back the
+  whole run. A run that starts before the window and ends inside it is cut to start at the window's first day. Days after today (another computer's clock) stay. With `days_shown` at `0` the
   window is empty, so only the streak's run stays. A day before the window that a dot click marks is written and
   tidied away at once.
 - **The streak** is the number of days in a row the daily was done, counted back from today, or from yesterday while

@@ -510,8 +510,9 @@ PASS); the items are what to look at by eye.
 166. [ ] **Clicking an earlier dot:** a click on an earlier dot marks that day done or not done, and the streak follows
    (marking yesterday done after missing it joins the days; unmarking a day in the middle of a run cuts the streak
    there). A click on a dot does not start a drag or open the edit field. The earlier dots are not in the `Tab` order
-   (the mouse and a screen reader reach them); there is no undo, click the dot again. By hand: click a dot, check the
-   file in an editor, click it again.
+   (the mouse and a screen reader reach them); there is no undo, click the dot again: that gives back the whole run,
+   also a streak longer than the dots (unmarking a day keeps the older days of the streak's run in the file). By hand:
+   click a dot, check the file in an editor, click it again.
 167. [ ] **"Days shown" in Settings > Dailies:** a number from 0 to 31, default 10, how many dots each row shows (today
    included). `0` hides the dots and the streak; the hint under the field says so. Changing it writes nothing to
    `breccia/dailies.md` and nothing to `config.toml` until it differs from 10. By hand: set 3, 31 and 0 and watch the
@@ -524,7 +525,8 @@ PASS); the items are what to look at by eye.
    typed that is no day (`soon`) stays at the end of the line. The delete question does not count the `done::` line as
    text under the daily. By hand: tick a daily, open the file, add `soon` to the line, tick and untick, and see it kept.
 169. [ ] **Dailies you ticked before this version:** a daily with a `checked::` line and no `done::` line counts the
-   day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. By hand:
+   day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. A
+   hand-written plain date (`checked:: 2026-11-30`) counts as that day, also with the reset after midnight. By hand:
    open a folder from before with a daily ticked today, and look for the filled dot and a streak of 1; the file is
    unchanged until you tick, untick or click a dot.
 170. [ ] **Open question: a very narrow window.** Today's dot and the streak always stay and the oldest dots drop off at

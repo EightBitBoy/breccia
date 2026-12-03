@@ -305,7 +305,7 @@ const dailyOf = (checked: string | null, done: { from: string; to: string }[]) =
 const run = (from: string, to: string) => ({ from, to })
 
 describe('periodDay', () => {
-  it('has rows', () => expect(cases.length).toBe(5))
+  it('has rows', () => expect(cases.length).toBe(8))
   for (const c of cases) {
     it(`${c.at} with reset ${c.reset} is ${c.day}`, () => expect(periodDay(dt(c.at), c.reset)).toBe(c.day))
   }

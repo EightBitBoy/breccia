@@ -280,7 +280,7 @@ fn period_day_follows_the_reset() {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("period_day_cases.json")).unwrap();
     let cases = cases.as_array().unwrap();
-    assert_eq!(cases.len(), 5);
+    assert_eq!(cases.len(), 8);
     for c in cases {
         let at =
             NaiveDateTime::parse_from_str(c["at"].as_str().unwrap(), "%Y-%m-%d %H:%M").unwrap();
@@ -510,4 +510,78 @@ fn unread_text_survives_every_write() {
     for o in outs {
         assert!(o.contains("soon"), "{o:?}");
     }
+}
+
+/// A 21-day run that ends today (2026-12-02), ticked today; "Days shown" is 10.
+const LONG: &str = "- a\n  checked:: 2026-12-02 07:00\n  done:: 2026-11-12..2026-12-02\n";
+
+fn set_day(src: &str, day: NaiveDate, done: bool) -> String {
+    let r = rule_at(NaiveTime::MIN, 10);
+    run_text(src, |doc, a| {
+        doc.set_daily_day(a, day, done, now(9, 0), r).unwrap()
+    })
+}
+
+#[test]
+fn a_dot_click_inside_the_streak_is_undone_by_the_next_click() {
+    // Yesterday off: the older part of the run stays whole, and the next click puts all 21 days back.
+    let off = set_day(LONG, d(2026, 12, 1), false);
+    assert_eq!(
+        off,
+        "- a\n  checked:: 2026-12-02 07:00\n  done:: 2026-11-12..2026-11-30, 2026-12-02\n"
+    );
+    assert_eq!(set_day(&off, d(2026, 12, 1), true), LONG);
+    // A day in the middle of the run, inside the window.
+    let off = set_day(LONG, d(2026, 11, 29), false);
+    assert_eq!(
+        off,
+        "- a\n  checked:: 2026-12-02 07:00\n  done:: 2026-11-12..2026-11-28, 2026-11-30..2026-12-02\n"
+    );
+    assert_eq!(set_day(&off, d(2026, 11, 29), true), LONG);
+    // A day of the run before the window.
+    let off = set_day(LONG, d(2026, 11, 15), false);
+    assert_eq!(
+        off,
+        "- a\n  checked:: 2026-12-02 07:00\n  done:: 2026-11-12..2026-11-14, 2026-11-16..2026-12-02\n"
+    );
+    assert_eq!(set_day(&off, d(2026, 11, 15), true), LONG);
+    // Without today's tick the run ending yesterday is the streak run, and the same holds.
+    let open = "- a\n  done:: 2026-11-12..2026-12-01\n";
+    let off = set_day(open, d(2026, 11, 30), false);
+    assert_eq!(off, "- a\n  done:: 2026-11-12..2026-11-29, 2026-12-01\n");
+    assert_eq!(set_day(&off, d(2026, 11, 30), true), open);
+}
+
+#[test]
+fn a_day_before_the_window_is_still_tidied_away() {
+    let src = "- a\n  done:: 2026-11-30..2026-12-01\n";
+    assert_eq!(set_day(src, d(2026, 11, 15), true), src);
+    // A run before the window that is not the streak run is still cut to the window.
+    let src = "- a\n  done:: 2026-11-12..2026-11-29, 2026-12-01\n";
+    assert_eq!(
+        set_day(src, d(2026, 11, 30), false),
+        "- a\n  done:: 2026-11-23..2026-11-29, 2026-12-01\n"
+    );
+}
+
+#[test]
+fn untick_and_tick_inside_a_long_run_keep_it_whole() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    let unticked = run_text(LONG, |d, a| d.uncheck_daily(a, now(9, 0), r).unwrap());
+    assert_eq!(unticked, "- a\n  done:: 2026-11-12..2026-12-01\n");
+    let ticked = run_text(&unticked, |d, a| d.check_daily(a, now(9, 5), r).unwrap());
+    assert_eq!(
+        ticked,
+        "- a\n  done:: 2026-11-12..2026-12-02\n  checked:: 2026-12-02 09:05\n"
+    );
+}
+
+#[test]
+fn a_plain_checked_date_seeds_that_day() {
+    // A hand-written date means that day, also when the reset is after 00:00.
+    let p = done_days("a\nchecked:: 2026-11-30", t(4, 0));
+    assert_eq!(p.runs, vec![(d(2026, 11, 30), d(2026, 11, 30))]);
+    // A time before the reset still counts for the day before.
+    let p = done_days("a\nchecked:: 2026-11-30 00:00", t(4, 0));
+    assert_eq!(p.runs, vec![(d(2026, 11, 29), d(2026, 11, 29))]);
 }

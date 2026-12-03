@@ -119,10 +119,33 @@ impl DoneDays {
         self.merge();
     }
 
+    /// The streak run: the run holding today or yesterday.
+    pub fn streak_run(&self, today: NaiveDate) -> Option<(NaiveDate, NaiveDate)> {
+        let yesterday = today.pred_opt().unwrap_or(today);
+        self.runs
+            .iter()
+            .copied()
+            .find(|&(a, b)| (a <= today && today <= b) || (a <= yesterday && yesterday <= b))
+    }
+
     /// R4: drops what lies before the window of `days` days ending today, except the streak run
     /// (the run holding today or yesterday), and cuts a run that starts before the window.
     /// Runs after today stay. Unread pieces stay.
     pub fn tidy(&mut self, today: NaiveDate, days: u32) {
+        self.tidy_keeping(today, days, None);
+    }
+
+    /// Marks `day` done or not done, then tidies, keeping whole every piece of the run that was
+    /// the streak run before the change: a click inside the streak is undone by the next click on
+    /// the same day, even when the run reaches back before the window.
+    pub fn change(&mut self, day: NaiveDate, done: bool, today: NaiveDate, days: u32) {
+        let keep = self.streak_run(today);
+        self.set(day, done);
+        self.tidy_keeping(today, days, keep);
+    }
+
+    /// [`DoneDays::tidy`], also keeping whole every run that lies inside `keep`.
+    fn tidy_keeping(&mut self, today: NaiveDate, days: u32, keep: Option<(NaiveDate, NaiveDate)>) {
         let first = match days {
             0 => today.succ_opt().unwrap_or(today),
             n => today
@@ -133,7 +156,8 @@ impl DoneDays {
         let mut out = Vec::with_capacity(self.runs.len());
         for &(a, b) in &self.runs {
             let streak = (a <= today && today <= b) || (a <= yesterday && yesterday <= b);
-            if streak || a > today {
+            let kept = keep.is_some_and(|(ka, kb)| ka <= a && b <= kb);
+            if streak || kept || a > today {
                 out.push((a, b));
             } else if b >= first {
                 out.push((a.max(first), b));
@@ -148,7 +172,7 @@ impl DoneDays {
 }
 
 /// The days a daily was done: every `done::` property line merged. A daily with none reads its
-/// `checked::` day as done (the seed, R2).
+/// `checked::` day as done (the seed, R2): the reset day of its time, or a plain date as it is.
 pub fn done_days(text: &str, reset: NaiveTime) -> DoneDays {
     let props = inline::properties(text);
     let values: Vec<&str> = props
@@ -161,7 +185,16 @@ pub fn done_days(text: &str, reset: NaiveTime) -> DoneDays {
     }
     let mut seed = DoneDays::default();
     if let Some(at) = checked_at(text) {
-        let day = period_day(at, reset);
+        // A plain date (`checked:: 2026-11-30`) means that day, whatever the reset.
+        let plain = props
+            .iter()
+            .find(|(k, _)| k == "checked")
+            .is_some_and(|(_, v)| v.trim().len() == 10);
+        let day = if plain {
+            at.date()
+        } else {
+            period_day(at, reset)
+        };
         seed.runs.push((day, day));
     }
     seed
@@ -310,8 +343,7 @@ impl Document {
         self.rewrite_daily(id, |old| {
             let mut done = done_days(old, rule.reset);
             let today = period_day(now, rule.reset);
-            done.set(today, true);
-            done.tidy(today, rule.days);
+            done.change(today, true, today, rule.days);
             let value = now.format(CHECKED_FORMAT).to_string();
             let text = inline::with_property(old, "checked", Some(&value));
             Ok(with_done(&text, &done))
@@ -328,8 +360,7 @@ impl Document {
         self.rewrite_daily(id, |old| {
             let mut done = done_days(old, rule.reset);
             let today = period_day(now, rule.reset);
-            done.set(today, false);
-            done.tidy(today, rule.days);
+            done.change(today, false, today, rule.days);
             let text = inline::with_property(old, "checked", None);
             Ok(with_done(&text, &done))
         })
@@ -350,8 +381,7 @@ impl Document {
         }
         self.rewrite_daily(id, |old| {
             let mut days = done_days(old, rule.reset);
-            days.set(day, done);
-            days.tidy(today, rule.days);
+            days.change(day, done, today, rule.days);
             Ok(with_done(old, &days))
         })
     }
