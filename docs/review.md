@@ -511,19 +511,22 @@ PASS); the items are what to look at by eye.
    (marking yesterday done after missing it joins the days; unmarking a day in the middle of a run cuts the streak
    there). A click on a dot does not start a drag or open the edit field. The earlier dots are not in the `Tab` order
    (the mouse and a screen reader reach them); there is no undo, click the dot again: that gives back the whole run,
-   also a streak longer than the dots (unmarking a day keeps the older days of the streak's run in the file). By hand:
-   click a dot, check the file in an editor, click it again.
+   also after you ticked or changed the daily in between, and also a streak longer than the dots (unmarking a day keeps
+   the older days of the streak's run in the file). By hand: click a dot, check the file in an editor, click it again.
 167. [ ] **"Days shown" in Settings > Dailies:** a number from 0 to 31, default 10, how many dots each row shows (today
    included). `0` hides the dots and the streak; the hint under the field says so. Changing it writes nothing to
    `breccia/dailies.md` and nothing to `config.toml` until it differs from 10. By hand: set 3, 31 and 0 and watch the
    rows; open `config.toml` and see `days_shown` under `[dailies]` with your comments kept.
 168. [ ] **The `done::` line in `breccia/dailies.md`, its cleanup and the kept streak run:** the first tick puts
    `done:: 2026-12-01` after `checked::`; an existing `done::` line keeps its place. Days are written sorted, as runs
-   (`2026-11-26..2026-11-28`). When Breccia writes a daily it drops the days before the shown window, except the run that
-   holds today or yesterday, which stays whole until the streak breaks (then it is cut back to the window); with "Days
-   shown" at 0 only that run stays. Marking a day before the window is accepted and tidied away at once. A piece you
+   (`2026-11-26..2026-11-28`). When Breccia writes a daily it keeps whole every run that has a day in the shown window
+   or ends the day before it, the run that holds today or yesterday (the streak), and days after today; it drops the
+   other runs and cuts none, so the run before a gap stays until the gap leaves the window. With "Days shown" at 0 only
+   the streak's run stays. A day further back that you mark goes again at once, unless it joins a kept run. A piece you
    typed that is no day (`soon`) stays at the end of the line. The delete question does not count the `done::` line as
-   text under the daily. By hand: tick a daily, open the file, add `soon` to the line, tick and untick, and see it kept.
+   text under the daily. By hand: tick a daily, open the file, add `soon` to the line, tick and untick, and see it
+   kept; unmark a day in the middle of a long streak, tick and untick today, click the day again: the whole run is
+   back.
 169. [ ] **Dailies you ticked before this version:** a daily with a `checked::` line and no `done::` line counts the
    day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. A
    hand-written plain date (`checked:: 2026-11-30`) counts as that day, also with the reset after midnight. By hand:

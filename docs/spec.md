@@ -639,8 +639,8 @@ notes; the format is `docs/format.md` §15.
   with Cut, Copy and Paste). **Delete** in the right-click menu of a row not being edited, or by emptying the text and
   leaving the field (Enter or a click elsewhere; Cancel keeps the daily with its old text). Breccia asks
   first ("Delete the daily '…'?"); when the daily has lines you cannot see in the view (blocks nested under it,
-  continuation text, a `note::` or any other property but `checked::` and `done::`), the question says that the lines written under
-  it go too. There is no undo or redo in the Dailies view (a click on a dot is its own undo: click it again).
+  continuation text, a `note::` or any other property but `checked::` and `done::`), the question says that the lines
+  written under it go too. There is no undo or redo in the Dailies view (a click on a dot is its own undo: click it again).
 - **Tick** with the checkbox. A ticked daily moves into the section "Done (N)" below the open ones (no animation with
   reduced motion); unticking brings it back. The section is closed when Breccia starts, so ticked dailies are hidden; a
   click on its header opens it and shows them greyed and struck through, and a second click closes it. It stays open or
@@ -678,10 +678,12 @@ notes; the format is `docs/format.md` §15.
   time (the same rule as the tick). A daily with only a `checked::` line counts that day as done, so nothing starts
   blank. Ticking adds today, unticking removes it, a click on an earlier dot adds or removes that day; Breccia writes
   the line whenever it writes the daily for one of these, and after an edit of the text it tidies a line that is there.
-  Opening the folder, reading and changing "Days shown" write nothing. When Breccia writes the line it drops the days
-  before the window, except the run that holds today or yesterday (the streak), which stays whole until it breaks; with
-  "Days shown" at 0 only that run stays. A dot click that splits the streak's run keeps all its pieces, so the next
-  click on the same dot gives the whole run back; a day before the window that a click marks goes again at once. A piece of the line that is no day is kept as it was written, after the days.
+  Opening the folder, reading and changing "Days shown" write nothing. When Breccia writes the line it keeps whole
+  every run that has a day in the window or ends the day before it, the run that holds today or yesterday (the
+  streak), and days after today; it drops the other runs and cuts none. So a dot clicked by mistake can always be
+  clicked back, also after other changes to that daily: the run before the gap stays until the gap leaves the window.
+  With "Days shown" at 0 only the streak's run stays. A day further back that a click marks goes again at once, unless
+  it joins a kept run. A piece of the line that is no day is kept as it was written, after the days.
   The format is `docs/format.md` §15.
 - **Status bar.** Left: "Dailies 3 open", or "Dailies ✓" when all are ticked; with no dailies it shows nothing. A
   click opens the view.

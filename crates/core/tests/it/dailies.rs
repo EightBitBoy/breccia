@@ -362,7 +362,7 @@ fn tidy_keeps_the_streak_run() {
             "2026-11-01..2026-11-10, 2026-11-20..2026-11-25, 2026-11-30..2026-12-01",
             10
         ),
-        "2026-11-23..2026-11-25, 2026-11-30..2026-12-01"
+        "2026-11-20..2026-11-25, 2026-11-30..2026-12-01"
     );
     assert_eq!(
         tidied("2026-10-01..2026-12-02", 10),
@@ -372,10 +372,10 @@ fn tidy_keeps_the_streak_run() {
 }
 
 #[test]
-fn tidy_cuts_a_broken_run() {
+fn tidy_keeps_a_broken_run_while_its_gap_is_shown() {
     assert_eq!(
         tidied("2026-10-01..2026-11-29", 10),
-        "2026-11-23..2026-11-29"
+        "2026-10-01..2026-11-29"
     );
     assert_eq!(
         tidied("2026-11-20..2026-11-25, 2026-11-30..2026-12-01", 0),
@@ -385,7 +385,34 @@ fn tidy_cuts_a_broken_run() {
     assert_eq!(tidied("soon, 2026-11-20..2026-11-25", 0), "soon");
     assert_eq!(
         tidied("soon, 2026-10-01..2026-11-29", 10),
-        "2026-11-23..2026-11-29, soon"
+        "2026-10-01..2026-11-29, soon"
+    );
+}
+
+#[test]
+fn tidy_keeps_a_run_before_a_gap_in_the_window() {
+    // Ends the day before the window's first day: kept whole.
+    assert_eq!(
+        tidied("2026-11-01..2026-11-22", 10),
+        "2026-11-01..2026-11-22"
+    );
+    // Ends one day earlier: the gap has left the window, the run goes.
+    assert_eq!(tidied("2026-11-01..2026-11-21", 10), "");
+    // A future run next to a kept run: both stay.
+    assert_eq!(
+        tidied("2026-11-01..2026-11-25, 2026-12-05", 10),
+        "2026-11-01..2026-11-25, 2026-12-05"
+    );
+    // 1 day shown: a run ending yesterday stays only as the streak run; one ending before it goes.
+    assert_eq!(
+        tidied("2026-11-01..2026-12-01", 1),
+        "2026-11-01..2026-12-01"
+    );
+    assert_eq!(tidied("2026-11-01..2026-11-30", 1), "");
+    // 0 days shown: only the streak run.
+    assert_eq!(
+        tidied("2026-11-01..2026-11-29, 2026-12-01", 0),
+        "2026-12-01"
     );
 }
 
@@ -556,11 +583,34 @@ fn a_dot_click_inside_the_streak_is_undone_by_the_next_click() {
 fn a_day_before_the_window_is_still_tidied_away() {
     let src = "- a\n  done:: 2026-11-30..2026-12-01\n";
     assert_eq!(set_day(src, d(2026, 11, 15), true), src);
-    // A run before the window that is not the streak run is still cut to the window.
+    // A run before the window that is not the streak run stays whole: the gap 11-30 is shown.
     let src = "- a\n  done:: 2026-11-12..2026-11-29, 2026-12-01\n";
+    assert_eq!(set_day(src, d(2026, 11, 30), false), src);
+}
+
+#[test]
+fn a_dot_click_is_undone_by_the_same_dot_after_other_writes() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    let off = set_day(LONG, d(2026, 11, 29), false);
+    // Another write first: untick today. The older part stays whole.
+    let unticked = run_text(&off, |doc, a| doc.uncheck_daily(a, now(9, 0), r).unwrap());
     assert_eq!(
-        set_day(src, d(2026, 11, 30), false),
-        "- a\n  done:: 2026-11-23..2026-11-29, 2026-12-01\n"
+        unticked,
+        "- a\n  done:: 2026-11-12..2026-11-28, 2026-11-30..2026-12-01\n"
+    );
+    assert_eq!(
+        set_day(&unticked, d(2026, 11, 29), true),
+        "- a\n  done:: 2026-11-12..2026-12-01\n"
+    );
+}
+
+#[test]
+fn a_click_on_the_day_before_the_window_stays() {
+    // 11-22 is the day before the window's first day.
+    let src = "- a\n  done:: 2026-12-01\n";
+    assert_eq!(
+        set_day(src, d(2026, 11, 22), true),
+        "- a\n  done:: 2026-11-22, 2026-12-01\n"
     );
 }
 

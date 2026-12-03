@@ -1214,8 +1214,8 @@ links, no tags, and no place in the graph.
   `2026-11-28..2026-11-26`) counts for nothing and is never dropped: Breccia writes it back unchanged, after the days,
   in its order. Empty pieces (`,,`, a last comma) are not text and go.
 - **The seed.** A daily with no `done::` line counts the day of its `checked::` time as done, so a file from before
-  version 11 starts with its last tick. A plain date (`checked:: 2026-11-30`) counts as that day, whatever the reset. Once the daily has a `done::` line, the `checked::` line adds nothing. When
-  Breccia writes a daily and no day and no unread piece is left, it writes an empty `done::` line if a `checked::` line
+  version 11 starts with its last tick. A plain date (`checked:: 2026-11-30`) counts as that day, whatever the reset. Once the daily has a `done::`
+  line, the `checked::` line adds nothing. When Breccia writes a daily and no day and no unread piece is left, it writes an empty `done::` line if a `checked::` line
   is there (else the old tick would come back as a day), and no `done::` line otherwise.
 - **What writes the line.** Ticking a daily, unticking it, and a click on an earlier day's dot (the user marks that day
   done or not done) write one `done::` line, sorted and merged: runs join when they overlap or touch
@@ -1226,12 +1226,13 @@ links, no tags, and no place in the graph.
   text tidies an existing `done::` line and adds none. Moving and deleting a daily, opening a folder, reading the file
   and changing "Days shown" write no `done::` line.
 - **Cleanup** runs only when Breccia writes the daily anyway. The window is today and the `days_shown - 1` days before
-  it. Days before the window go, except the run that holds today or yesterday (the streak): it stays whole, and is cut
-  back to the window once it no longer holds either day. The streak run is the one before the write: when the write
-  splits it (a day inside it marked not done), every piece stays whole, so marking the day done again gives back the
-  whole run. A run that starts before the window and ends inside it is cut to start at the window's first day. Days after today (another computer's clock) stay. With `days_shown` at `0` the
-  window is empty, so only the streak's run stays. A day before the window that a dot click marks is written and
-  tidied away at once.
+  it. Breccia keeps whole every run that has a day in the window or ends the day before it, the run that holds today
+  or yesterday (the streak), and days after today (another computer's clock); it drops the other runs and cuts none.
+  The run before a gap in the window therefore stays until the gap leaves the window, so a day marked not done by
+  mistake can be marked again, also after other writes to that daily. The streak run is the one before the write: when
+  the write splits it (a day inside it marked not done), every piece stays whole, even a piece that ends earlier than
+  the day before the window. With `days_shown` at `0` the window is empty, so only the streak's run stays. A day
+  further back that a dot click marks is written and tidied away at once, unless it joins a kept run.
 - **The streak** is the number of days in a row the daily was done, counted back from today, or from yesterday while
   today's daily is still open. It is worked out from the days above; today's day counts as done when the daily is
   ticked (its `checked::` time is in the current period), whatever `done::` says about today.
@@ -1242,8 +1243,8 @@ links, no tags, and no place in the graph.
 - **Order** is the file's order, which is the user's order. Showing ticked dailies after the open ones is display only.
 - **Everything else is kept.** A preamble, blocks nested under a daily, continuation lines, other properties and a BOM
   are text Breccia keeps as it is. Nested blocks are not shown as dailies; they move and are deleted with their
-  daily. A daily Breccia changes (ticked, unticked, a day marked from a dot, edited) is written in Breccia's form (continuation lines get its
-  two-space indent); apart from that, dailies Breccia did not change keep their text. A file with CRLF line endings
+  daily. A daily Breccia changes (ticked, unticked, a day marked from a dot, edited) is written in Breccia's form
+  (continuation lines get its two-space indent); apart from that, dailies Breccia did not change keep their text. A file with CRLF line endings
   becomes LF in its whole text the first time Breccia writes it (section 3).
 - **Outside changes** are read at once. Before each change Breccia reads the file again and makes the change on what
   is there; if the daily is gone, or its text there differs from the text Breccia showed when the user acted (also

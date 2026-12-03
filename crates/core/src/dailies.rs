@@ -128,16 +128,16 @@ impl DoneDays {
             .find(|&(a, b)| (a <= today && today <= b) || (a <= yesterday && yesterday <= b))
     }
 
-    /// R4: drops what lies before the window of `days` days ending today, except the streak run
-    /// (the run holding today or yesterday), and cuts a run that starts before the window.
-    /// Runs after today stay. Unread pieces stay.
+    /// R4: keeps whole every run that has a day in the window of `days` days ending today or ends
+    /// the day before it, the streak run (the run holding today or yesterday) and every run after
+    /// today; drops the other runs and cuts none. Unread pieces stay.
     pub fn tidy(&mut self, today: NaiveDate, days: u32) {
         self.tidy_keeping(today, days, None);
     }
 
     /// Marks `day` done or not done, then tidies, keeping whole every piece of the run that was
     /// the streak run before the change: a click inside the streak is undone by the next click on
-    /// the same day, even when the run reaches back before the window.
+    /// the same day, even when a piece ends before the day before the window.
     pub fn change(&mut self, day: NaiveDate, done: bool, today: NaiveDate, days: u32) {
         let keep = self.streak_run(today);
         self.set(day, done);
@@ -153,14 +153,13 @@ impl DoneDays {
                 .unwrap_or(NaiveDate::MIN),
         };
         let yesterday = today.pred_opt().unwrap_or(today);
+        let before_first = first.pred_opt().unwrap_or(first);
         let mut out = Vec::with_capacity(self.runs.len());
         for &(a, b) in &self.runs {
             let streak = (a <= today && today <= b) || (a <= yesterday && yesterday <= b);
             let kept = keep.is_some_and(|(ka, kb)| ka <= a && b <= kb);
-            if streak || kept || a > today {
+            if streak || kept || a > today || b >= before_first {
                 out.push((a, b));
-            } else if b >= first {
-                out.push((a.max(first), b));
             }
         }
         self.runs = out;

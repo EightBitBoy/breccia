@@ -4733,6 +4733,27 @@ try {
   // later steps read config.toml again, so they see it.
   console.log('PASS 173 Settings > Dailies Days shown writes days_shown; 5 shows five dots, 0 hides the dots and the streak, 10 restores them')
 
+  // 174: a dot clicked by mistake in a long streak is clicked back after another write (a tick) in between; the whole
+  // run returns, because a run that ends the day before the window stays whole while the gap is shown
+  const long174 = (done) => `- Long\n  done:: ${done}\n`
+  writeOutside169(long174(`${ymd(-20)}..${ymd(-1)}`))
+  await openDailies()
+  await waitFor('174 the view follows the file', dTexts, ['Long'])
+  await waitFor('174 the streak is 20', () => streakText('Long'), '20')
+  await dots169('Long').nth(7).click() // ymd(-2)
+  await waitFor('174 the day is cleared', () => readAt(dailiesFile), long174(`${ymd(-20)}..${ymd(-3)}, ${ymd(-1)}`))
+  await dRow('Long').locator('[data-testid="daily-check"]').click()
+  await waitDailies('174 ticked, the older part whole', `- Long\n  done:: ${ymd(-20)}..${ymd(-3)}, ${ymd(-1)}..${ymd(0)}\n  checked:: @STAMP@\n`)
+  await showRow169('Long')
+  await dots169('Long').nth(7).click()
+  await waitDailies('174 the whole run is back', `- Long\n  done:: ${ymd(-20)}..${ymd(0)}\n  checked:: @STAMP@\n`)
+  await waitFor('174 the streak is 21', () => streakText('Long'), '21')
+  writeOutside169('')
+  await waitFor('174 no dailies', () => dRows.count(), 0)
+  await page.locator('[data-testid="nav-journal"]').click()
+  await dView.waitFor({ state: 'detached' })
+  console.log('PASS 174 a dot clicked by mistake is clicked back after a tick in between, and the whole run returns')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay
