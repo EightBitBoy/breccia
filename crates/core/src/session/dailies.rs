@@ -8,7 +8,9 @@ use std::io;
 
 use serde::Serialize;
 
-use crate::dailies::{CHECKED_FORMAT, checked_at, daily_text};
+use chrono::NaiveTime;
+
+use crate::dailies::{CHECKED_FORMAT, checked_at, daily_text, done_days};
 use crate::error::EditError;
 use crate::fsio::write_atomic;
 use crate::layout::{DAILIES_REL, dailies_path};
@@ -18,6 +20,14 @@ use crate::workspace::Workspace;
 use super::Session;
 use super::error::{CommandError, ErrorCode};
 use super::view::Output;
+
+/// A run of days a daily was done, `YYYY-MM-DD` each; `from == to` for a single day.
+#[derive(Clone, Debug, Serialize, PartialEq)]
+#[cfg_attr(feature = "wire-types", derive(ts_rs::TS))]
+pub struct DoneRun {
+    pub from: String,
+    pub to: String,
+}
 
 /// One daily as the Dailies view shows it.
 #[derive(Clone, Debug, Serialize)]
@@ -29,6 +39,9 @@ pub struct DailyView {
     pub text: String,
     /// When it was checked, `YYYY-MM-DD HH:MM`; `None`: not checked.
     pub checked: Option<String>,
+    /// The days it was done (the `done::` line; a daily without one reads its `checked::` day), as runs, sorted.
+    /// Pieces of the line that are not days are not listed.
+    pub done: Vec<DoneRun>,
     /// Text the view does not show is written under it: child blocks, continuation lines or properties other than
     /// `checked::` (deleting the daily deletes them too).
     pub nested: bool,
@@ -36,7 +49,7 @@ pub struct DailyView {
 
 impl DailyView {
     /// The top-level blocks of `doc`, in file order.
-    pub fn list(doc: &Document) -> Vec<DailyView> {
+    pub fn list(doc: &Document, reset: NaiveTime) -> Vec<DailyView> {
         let blocks = doc.blocks();
         blocks
             .iter()
@@ -46,10 +59,23 @@ impl DailyView {
                 id: b.id(),
                 text: daily_text(b.text()).to_string(),
                 checked: checked_at(b.text()).map(|t| t.format(CHECKED_FORMAT).to_string()),
+                done: done_runs(b.text(), reset),
                 nested: nested_at(blocks, i),
             })
             .collect()
     }
+}
+
+fn done_runs(text: &str, reset: NaiveTime) -> Vec<DoneRun> {
+    let fmt = |d: chrono::NaiveDate| d.format("%Y-%m-%d").to_string();
+    done_days(text, reset)
+        .runs
+        .into_iter()
+        .map(|(a, b)| DoneRun {
+            from: fmt(a),
+            to: fmt(b),
+        })
+        .collect()
 }
 
 /// Whether the top-level daily `id` has text the view does not show: a child block, or lines after the first
@@ -66,11 +92,12 @@ fn nested_at(blocks: &[crate::outline::Block], i: usize) -> bool {
     blocks.get(i + 1).is_some_and(|n| n.depth() > 0) || has_hidden_lines(blocks[i].text())
 }
 
-/// Whether the lines after the first hold anything but `checked::`, which the view shows as a state.
+/// Whether the lines after the first hold anything but `checked::` and `done::`, which the view shows.
 fn has_hidden_lines(text: &str) -> bool {
-    text.lines()
-        .skip(1)
-        .any(|l| !l.trim_start().starts_with("checked::"))
+    text.lines().skip(1).any(|l| {
+        let l = l.trim_start();
+        !(l.starts_with("checked::") || l.starts_with("done::"))
+    })
 }
 
 fn changed_elsewhere() -> CommandError {
@@ -120,7 +147,10 @@ impl Workspace {
 impl Session {
     fn dailies_output(&self) -> Result<Output, CommandError> {
         Ok(Output {
-            dailies: Some(DailyView::list(&self.ws()?.dailies.doc)),
+            dailies: Some({
+                let ws = self.ws()?;
+                DailyView::list(&ws.dailies.doc, ws.config.dailies.reset_time())
+            }),
             ..Output::default()
         })
     }
@@ -132,7 +162,8 @@ impl Session {
         let ws = self.ws.as_mut()?;
         let before = ws.dailies.on_disk.clone();
         ws.sync_dailies().ok()?;
-        (ws.dailies.on_disk != before).then(|| DailyView::list(&ws.dailies.doc))
+        (ws.dailies.on_disk != before)
+            .then(|| DailyView::list(&ws.dailies.doc, ws.config.dailies.reset_time()))
     }
 
     /// The list, as the file is now. A file that cannot be read keeps the list as it was.

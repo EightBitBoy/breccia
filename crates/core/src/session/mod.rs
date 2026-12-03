@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 pub use crate::workspace::TagEntry;
 pub use board::{ArchivedView, BoardView, CardView, ColumnView};
 pub use command::{Clock, Command, CommandKind, Request, StateInput, StateRename};
-pub use dailies::DailyView;
+pub use dailies::{DailyView, DoneRun};
 pub use error::{CommandError, ErrorCode};
 pub use folder::Recovery;
 pub use graph::{GraphNode, GraphView, NodePosition, layout_file_name};
@@ -315,17 +315,9 @@ impl Session {
         }
         let today = clock.today;
         let now = clock.now();
-        // Task 3 of plan 20 swaps this for the setting's `day_rule()`.
-        let rule = self.ws.as_ref().map_or(
-            crate::dailies::DayRule {
-                reset: chrono::NaiveTime::MIN,
-                days: 10,
-            },
-            |ws| crate::dailies::DayRule {
-                reset: chrono::NaiveTime::parse_from_str(&ws.config.dailies.reset, "%H:%M")
-                    .unwrap_or(chrono::NaiveTime::MIN),
-                days: 10,
-            },
+        let rule = self.ws.as_ref().map_or_else(
+            || DailiesSettings::default().day_rule(),
+            |ws| ws.config.dailies.day_rule(),
         );
         match req.command {
             Command::FolderOpen { path } => self.folder_open(&path),
@@ -416,6 +408,17 @@ impl Session {
                 .dailies_change(Some((id, &shown)), |d, _| {
                     d.edit_daily(id, &text, now, rule)
                 }),
+            Command::DailiesSetDay {
+                id,
+                shown,
+                day,
+                done,
+            } => self.dailies_change(Some((id, &shown)), |d, _| {
+                // Looked up first: an unknown daily is `unknownDaily`, whatever the day.
+                let day = chrono::NaiveDate::parse_from_str(&day, "%Y-%m-%d")
+                    .map_err(|_| EditError::DayNotPast)?;
+                d.set_daily_day(id, day, done, now, rule)
+            }),
             Command::DailiesDelete { id, shown, nested } => {
                 self.dailies_change(Some((id, &shown)), |d, _| {
                     // Lines written under the daily since the question was asked: refuse, as when it is gone.

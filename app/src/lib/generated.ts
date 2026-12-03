@@ -125,7 +125,7 @@ export type Command = { "type": "folder.open", path: string, } | { "type": "fold
  * The name is a link target: `Page#Heading` opens `Page` when
  * that page (or alias) exists.
  */
-link?: boolean, } | { "type": "page.create", name: string, folder: string, } | { "type": "dir.create", path: string, } | { "type": "page.rename", key: string, name: string, } | { "type": "page.setColor", key: string, color: string | null, } | { "type": "page.move", key: string, folder: string, } | { "type": "page.delete", key: string, } | { "type": "dir.rename", path: string, to: string, } | { "type": "dir.delete", path: string, } | { "type": "page.get", key: string, } | { "type": "journal.feed" } | { "type": "pages.table" } | { "type": "graph.get" } | { "type": "graph.saveLayout", positions: Array<NodePosition>, } | { "type": "pages.get", keys: Array<string>, } | { "type": "page.reload", key: string, } | { "type": "page.overwrite", key: string, } | { "type": "page.refs", key: string, } | { "type": "page.renameReach", key: string, name: string, } | { "type": "board.get", index: number, } | { "type": "board.place", id: BlockId, keyword: string, before?: BlockId | null, } | { "type": "archive.list" } | { "type": "journal.append", text: string, } | { "type": "board.archive", keyword: string, } | { "type": "boards.set", boards: Array<Board>, version: number, } | { "type": "states.usage" } | { "type": "states.set", states: Array<StateInput>, renames: Array<StateRename>, version: number, } | { "type": "config.setGit", enabled: boolean, commitDelayMinutes: number, pullIntervalMinutes: number, version: number, } | { "type": "config.setBoard", archiveAfterDays: number, autoArchive?: boolean, version: number, } | { "type": "config.setDailies", reset: string, daysShown: number, version: number, } | { "type": "pages.list" } | { "type": "dailies.list" } | { "type": "dailies.add", text: string, } | { "type": "dailies.check", id: BlockId, shown: string, } | { "type": "dailies.uncheck", id: BlockId, shown: string, } | { "type": "dailies.edit", id: BlockId, text: string, shown: string, } | { "type": "dailies.delete", id: BlockId, shown: string, nested: boolean, } | { "type": "dailies.move", id: BlockId, before?: BlockId | null, shown: string, } | { "type": "block.insert", page: string, after: BlockId | null, text: string, } | { "type": "block.setText", id: BlockId, text: string, } | { "type": "block.split", id: BlockId, at: number,
+link?: boolean, } | { "type": "page.create", name: string, folder: string, } | { "type": "dir.create", path: string, } | { "type": "page.rename", key: string, name: string, } | { "type": "page.setColor", key: string, color: string | null, } | { "type": "page.move", key: string, folder: string, } | { "type": "page.delete", key: string, } | { "type": "dir.rename", path: string, to: string, } | { "type": "dir.delete", path: string, } | { "type": "page.get", key: string, } | { "type": "journal.feed" } | { "type": "pages.table" } | { "type": "graph.get" } | { "type": "graph.saveLayout", positions: Array<NodePosition>, } | { "type": "pages.get", keys: Array<string>, } | { "type": "page.reload", key: string, } | { "type": "page.overwrite", key: string, } | { "type": "page.refs", key: string, } | { "type": "page.renameReach", key: string, name: string, } | { "type": "board.get", index: number, } | { "type": "board.place", id: BlockId, keyword: string, before?: BlockId | null, } | { "type": "archive.list" } | { "type": "journal.append", text: string, } | { "type": "board.archive", keyword: string, } | { "type": "boards.set", boards: Array<Board>, version: number, } | { "type": "states.usage" } | { "type": "states.set", states: Array<StateInput>, renames: Array<StateRename>, version: number, } | { "type": "config.setGit", enabled: boolean, commitDelayMinutes: number, pullIntervalMinutes: number, version: number, } | { "type": "config.setBoard", archiveAfterDays: number, autoArchive?: boolean, version: number, } | { "type": "config.setDailies", reset: string, daysShown: number, version: number, } | { "type": "pages.list" } | { "type": "dailies.list" } | { "type": "dailies.add", text: string, } | { "type": "dailies.check", id: BlockId, shown: string, } | { "type": "dailies.uncheck", id: BlockId, shown: string, } | { "type": "dailies.setDay", id: BlockId, shown: string, day: string, done: boolean, } | { "type": "dailies.edit", id: BlockId, text: string, shown: string, } | { "type": "dailies.delete", id: BlockId, shown: string, nested: boolean, } | { "type": "dailies.move", id: BlockId, before?: BlockId | null, shown: string, } | { "type": "block.insert", page: string, after: BlockId | null, text: string, } | { "type": "block.setText", id: BlockId, text: string, } | { "type": "block.split", id: BlockId, at: number,
 /**
  * The new block becomes the block's first child, also when it has
  * none yet (Enter on the task of an open card, §7.6).
@@ -184,6 +184,11 @@ text: string,
  */
 checked: string | null,
 /**
+ * The days it was done (the `done::` line; a daily without one reads its `checked::` day), as runs, sorted.
+ * Pieces of the line that are not days are not listed.
+ */
+done: Array<DoneRun>,
+/**
  * Text the view does not show is written under it: child blocks, continuation lines or properties other than
  * `checked::` (deleting the daily deletes them too).
  */
@@ -199,6 +204,11 @@ export type DirtyView = { key: string,
  * The long date for a journal, else the name.
  */
 title: string, };
+
+/**
+ * A run of days a daily was done, `YYYY-MM-DD` each; `from == to` for a single day.
+ */
+export type DoneRun = { from: string, to: string, };
 
 /**
  * Why a command did not run: the stable, camelCase code of a `CommandError`.

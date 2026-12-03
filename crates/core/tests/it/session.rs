@@ -57,6 +57,7 @@ fn command_names_deserialize() {
         json!({"type": "dailies.check", "id": 1, "shown": "x"}),
         json!({"type": "dailies.uncheck", "id": 1, "shown": "x"}),
         json!({"type": "dailies.edit", "id": 1, "text": "x", "shown": "x"}),
+        json!({"type": "dailies.setDay", "id": 1, "shown": "x", "day": "2020-01-01", "done": true}),
         json!({"type": "dailies.delete", "id": 1, "shown": "x", "nested": false}),
         json!({"type": "dailies.move", "id": 1, "before": null, "shown": "x"}),
         json!({"type": "page.show", "key": "p"}),
@@ -180,6 +181,11 @@ fn every_command() -> Vec<(Value, bool, bool)> {
         ),
         (
             json!({"type": "dailies.edit", "id": 1, "text": "x", "shown": "x"}),
+            false,
+            false,
+        ),
+        (
+            json!({"type": "dailies.setDay", "id": 1, "shown": "x", "day": "2020-01-01", "done": true}),
             false,
             false,
         ),

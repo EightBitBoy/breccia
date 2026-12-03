@@ -3,7 +3,7 @@ import { Dailies, type DailiesEnv } from './dailies.svelte'
 import { MainArea } from './mainArea.svelte'
 import type { Command, DailyView, Notice, Output } from './types'
 
-const daily = (id: number, checked: string | null = null): DailyView => ({ id, text: `d${id}`, checked, nested: false })
+const daily = (id: number, checked: string | null = null): DailyView => ({ id, text: `d${id}`, checked, done: [], nested: false })
 const at = (h: number, m = 0, s = 0, day = 10) => new Date(2026, 10, day, h, m, s)
 
 // `refuse`: the core refuses every command but `dailies.list`; 'all': `dailies.list` fails too.

@@ -38,6 +38,7 @@ const EXPECTED: [Command['type'], Kind, boolean][] = [
   ['dailies.check', 'other', true],
   ['dailies.delete', 'other', true],
   ['dailies.edit', 'other', true],
+  ['dailies.setDay', 'other', true],
   ['dailies.list', 'other', true],
   ['dailies.move', 'other', true],
   ['dailies.uncheck', 'other', true],

@@ -23,7 +23,7 @@ import {
 import type { DailyView } from './types'
 
 const d = (day: number, h: number, m: number, month = 10) => new Date(2026, month, day, h, m)
-const daily = (id: number, checked: string | null = null): DailyView => ({ id, text: `d${id}`, checked, nested: false })
+const daily = (id: number, checked: string | null = null): DailyView => ({ id, text: `d${id}`, checked, done: [], nested: false })
 
 describe('lastReset', () => {
   it('midnight', () => {
@@ -245,10 +245,10 @@ describe('tickedTip', () => {
 
 describe('deleteQuestion', () => {
   it('names the daily, and the lines under it when there are some', () => {
-    expect(deleteQuestion({ id: 1, text: 'Check emails', checked: null, nested: false })).toBe(
+    expect(deleteQuestion({ id: 1, text: 'Check emails', checked: null, done: [], nested: false })).toBe(
       "Delete the daily 'Check emails'?",
     )
-    expect(deleteQuestion({ id: 1, text: 'Check emails', checked: null, nested: true })).toBe(
+    expect(deleteQuestion({ id: 1, text: 'Check emails', checked: null, done: [], nested: true })).toBe(
       "Delete the daily 'Check emails' and the lines written under it?",
     )
   })

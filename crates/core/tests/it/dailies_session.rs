@@ -455,3 +455,208 @@ fn a_daily_with_hidden_lines_is_flagged() {
         .map(|(t, n)| (t.to_string(), n))
     );
 }
+
+fn runs(v: &breccia_core::session::DailyView) -> Vec<(String, String)> {
+    v.done
+        .iter()
+        .map(|r| (r.from.clone(), r.to.clone()))
+        .collect()
+}
+
+fn views(s: &mut Session, cmd: Value) -> Vec<breccia_core::session::DailyView> {
+    support::ok(s, cmd, clock())
+        .dailies
+        .expect("the answer holds dailies")
+}
+
+fn day(d: &str) -> (String, String) {
+    (d.to_string(), d.to_string())
+}
+
+fn set_day(id: BlockId, shown: &str, day: &str, done: bool) -> Value {
+    json!({"type": "dailies.setDay", "id": id, "shown": shown, "day": day, "done": done})
+}
+
+#[test]
+fn check_and_uncheck_write_the_done_line() {
+    let (t, mut s) = folder(&[(FILE, "- a\n")]);
+    let id = list(&mut s)[0].0;
+    let v = views(
+        &mut s,
+        json!({"type": "dailies.check", "id": id, "shown": "a"}),
+    );
+    assert_eq!(
+        read(&t),
+        "- a\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-29\n"
+    );
+    assert_eq!(runs(&v[0]), [day("2026-10-29")]);
+    let v = views(
+        &mut s,
+        json!({"type": "dailies.uncheck", "id": id, "shown": "a"}),
+    );
+    assert_eq!(read(&t), "- a\n");
+    assert!(v[0].done.is_empty());
+}
+
+#[test]
+fn the_reset_decides_the_day() {
+    let (t, mut s) = folder(&[
+        (FILE, "- a\n"),
+        ("breccia/config.toml", "[dailies]\nreset = \"04:00\"\n"),
+    ]);
+    let early = Clock {
+        time: chrono::NaiveTime::from_hms_opt(1, 30, 0).unwrap(),
+        ..clock()
+    };
+    let id = list(&mut s)[0].0;
+    support::ok(
+        &mut s,
+        json!({"type": "dailies.check", "id": id, "shown": "a"}),
+        early,
+    );
+    assert_eq!(
+        read(&t),
+        "- a\n  checked:: 2026-10-29 01:30\n  done:: 2026-10-28\n"
+    );
+}
+
+#[test]
+fn set_day_marks_and_clears_an_earlier_day() {
+    let src = "- a\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-29\n";
+    let (t, mut s) = folder(&[(FILE, src)]);
+    let id = list(&mut s)[0].0;
+    let v = views(&mut s, set_day(id, "a", "2026-10-27", true));
+    assert_eq!(
+        read(&t),
+        "- a\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-27, 2026-10-29\n"
+    );
+    assert_eq!(runs(&v[0]), [day("2026-10-27"), day("2026-10-29")]);
+    let v = views(&mut s, set_day(id, "a", "2026-10-27", false));
+    assert_eq!(read(&t), src);
+    assert_eq!(runs(&v[0]), [day("2026-10-29")]);
+}
+
+#[test]
+fn set_day_off_the_seed_stays_off() {
+    let (_t, mut s) = folder(&[(FILE, "- a\n  checked:: 2026-10-26 09:00\n")]);
+    let v = list_views(&mut s);
+    assert_eq!(runs(&v[0]), [day("2026-10-26")]);
+    let id = v[0].id;
+    views(&mut s, set_day(id, "a", "2026-10-26", false));
+    assert!(list_views(&mut s)[0].done.is_empty());
+}
+
+fn list_views(s: &mut Session) -> Vec<breccia_core::session::DailyView> {
+    views(s, json!({"type": "dailies.list"}))
+}
+
+#[test]
+fn set_day_refuses_today_and_bad_days() {
+    let src = "- a\n  done:: 2026-10-27\n";
+    let (t, mut s) = folder(&[(FILE, src)]);
+    let id = list(&mut s)[0].0;
+    for bad in ["2026-10-29", "2026-10-30", "30.11.", "", "2026-13-01"] {
+        assert_eq!(
+            err_code(&mut s, set_day(id, "a", bad, true)),
+            ErrorCode::InvalidDay,
+            "{bad}"
+        );
+        assert_eq!(read(&t), src, "{bad}");
+    }
+}
+
+#[test]
+fn set_day_looks_the_daily_up_first() {
+    let (_t, mut s) = folder(&[(FILE, "- a\n")]);
+    assert_eq!(
+        err_code(&mut s, set_day(BlockId(9999), "a", "2026-10-30", true)),
+        ErrorCode::UnknownDaily
+    );
+}
+
+#[test]
+fn set_day_before_the_window_changes_nothing() {
+    let src = "- a\n";
+    let (t, mut s) = folder(&[(FILE, src)]);
+    let id = list(&mut s)[0].0;
+    views(&mut s, set_day(id, "a", "2026-09-01", true));
+    assert_eq!(read(&t), src);
+}
+
+#[test]
+fn set_day_checks_the_shown_text() {
+    let (t, mut s) = folder(&[(FILE, "- a\n- b\n")]);
+    let l = list(&mut s);
+    fs::write(t.path().join(FILE), "- a\n- other\n").unwrap();
+    assert_eq!(
+        err_code(&mut s, set_day(l[1].0, "b", "2026-10-27", true)),
+        ErrorCode::UnknownDaily
+    );
+    assert_eq!(read(&t), "- a\n- other\n");
+}
+
+#[test]
+fn days_shown_rules_the_cleanup() {
+    let (t, mut s) = folder(&[
+        (FILE, "- a\n  done:: 2026-10-24\n"),
+        ("breccia/config.toml", "[dailies]\ndays_shown = 3\n"),
+    ]);
+    let id = list(&mut s)[0].0;
+    views(
+        &mut s,
+        json!({"type": "dailies.check", "id": id, "shown": "a"}),
+    );
+    assert_eq!(
+        read(&t),
+        "- a
+  done:: 2026-10-29
+  checked:: 2026-10-29 14:05
+"
+    );
+}
+
+#[test]
+fn list_never_writes() {
+    let src = "- a\n  checked:: 2026-10-01 09:00\n  done:: 2026-09-01\n- b\n  checked:: 2026-10-20 09:00\n";
+    let (t, mut s) = folder(&[(FILE, src)]);
+    let v = list_views(&mut s);
+    assert_eq!(runs(&v[0]), [day("2026-09-01")]);
+    assert_eq!(runs(&v[1]), [day("2026-10-20")]);
+    assert_eq!(read(&t), src);
+    let mut s2 = support::open_at(t.path(), clock());
+    list_views(&mut s2);
+    support::ok(
+        &mut s2,
+        json!({"type": "files.changed", "paths": [FILE]}),
+        clock(),
+    );
+    assert_eq!(read(&t), src);
+}
+
+#[test]
+fn move_and_delete_keep_the_done_line() {
+    let a = "- a\n  checked:: 2026-10-28 09:00\n  done:: 2026-09-01, 2026-10-28\n";
+    let (t, mut s) = folder(&[(FILE, &format!("{a}- b\n"))]);
+    let l = list(&mut s);
+    ok(
+        &mut s,
+        json!({"type": "dailies.move", "id": l[0].0, "before": null, "shown": "a"}),
+    );
+    assert_eq!(read(&t), format!("- b\n{a}"));
+    ok(
+        &mut s,
+        json!({"type": "dailies.delete", "id": l[1].0, "shown": "b", "nested": false}),
+    );
+    assert_eq!(read(&t), a);
+}
+
+#[test]
+fn the_done_line_is_not_nested() {
+    let (_t, mut s) = folder(&[(
+        FILE,
+        "- a\n  checked:: 2026-10-28 09:00\n  done:: 2026-10-28\n- b\n  done:: 2026-10-28\n  note:: x\n",
+    )]);
+    let v = list_views(&mut s);
+    assert!(!v[0].nested);
+    assert!(v[1].nested);
+}

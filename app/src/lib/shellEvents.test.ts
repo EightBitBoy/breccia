@@ -59,7 +59,7 @@ describe('listenShell', () => {
       gitChanged: noop, pageRenamed: noop, configChanged: noop, dailiesChanged: (l) => seen.push(l), pagesSaved: noop, trayExit: noop, closeRequested: async () => {}, recovered: noop,
     })
     expect(DAILIES_CHANGED).toBe('dailies:changed')
-    const list = [{ id: 1, text: 'a', checked: null, nested: false }]
+    const list = [{ id: 1, text: 'a', checked: null, done: [], nested: false }]
     handlers.get(DAILIES_CHANGED)!({ payload: list })
     expect(seen).toEqual([list])
   })

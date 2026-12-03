@@ -201,6 +201,15 @@ pub enum Command {
     DailiesCheck { id: BlockId, shown: String },
     #[serde(rename = "dailies.uncheck")]
     DailiesUncheck { id: BlockId, shown: String },
+    /// Marks `day` (`YYYY-MM-DD`, before today by the reset) done or not done in the `done::` line. Any other day is
+    /// refused with `invalidDay`; a day before the days shown is dropped by the cleanup.
+    #[serde(rename = "dailies.setDay")]
+    DailiesSetDay {
+        id: BlockId,
+        shown: String,
+        day: String,
+        done: bool,
+    },
     /// Changes the daily's first line to `text`.
     #[serde(rename = "dailies.edit")]
     DailiesEdit {
@@ -392,6 +401,7 @@ impl Command {
             | Command::DailiesCheck { .. }
             | Command::DailiesUncheck { .. }
             | Command::DailiesEdit { .. }
+            | Command::DailiesSetDay { .. }
             | Command::DailiesDelete { .. }
             | Command::DailiesMove { .. }
             | Command::BlockInsert { .. }
@@ -480,6 +490,16 @@ mod tests {
             Command::DailiesCheck {
                 id: BlockId(1),
                 shown: String::new()
+            }
+            .kind(),
+            CommandKind::Edit
+        );
+        assert_eq!(
+            Command::DailiesSetDay {
+                id: BlockId(1),
+                shown: String::new(),
+                day: String::new(),
+                done: true
             }
             .kind(),
             CommandKind::Edit

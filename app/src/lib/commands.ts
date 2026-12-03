@@ -60,6 +60,7 @@ export const COMMANDS = {
   'dailies.check': { editor: 'other', holdsEvents: true },
   'dailies.delete': { editor: 'other', holdsEvents: true },
   'dailies.edit': { editor: 'other', holdsEvents: true },
+  'dailies.setDay': { editor: 'other', holdsEvents: true },
   'dailies.list': { editor: 'other', holdsEvents: true },
   'dailies.move': { editor: 'other', holdsEvents: true },
   'dailies.uncheck': { editor: 'other', holdsEvents: true },

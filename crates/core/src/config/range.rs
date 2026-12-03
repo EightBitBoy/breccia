@@ -30,6 +30,7 @@ fn bounded() -> [(
 ); 4] {
     let git = GitSettings::default();
     let board = BoardSettings::default();
+    let dailies = DailiesSettings::default();
     [
         bounded_key!(
             "git",
@@ -49,7 +50,12 @@ fn bounded() -> [(
             BoardSettings::DAYS,
             board.archive_after_days
         ),
-        bounded_key!("dailies", "days_shown", DailiesSettings::DAYS_SHOWN, 10),
+        bounded_key!(
+            "dailies",
+            "days_shown",
+            DailiesSettings::DAYS_SHOWN,
+            dailies.days_shown
+        ),
     ]
 }
 
