@@ -83,3 +83,5 @@ Controller: all proposed rulings F1–F15 accepted as written. F6 fixture is cre
 Task 1: dispatched (sonnet), BASE 44a6b05
 Task 1: complete (commits 44a6b05..18229a8, review clean; 4 minor). Minor 3 (setDay before the window is dropped by tidy; DayNotPast checked before lookup) → carried to Task 3. Minor 4 (e2e @DAY@ within 36 h) → carried to Task 7. Minors 1-2 left for the final review.
   Cannot-verify: e2e 290 PASS taken from implementer's report; re-run at finish.
+Task 2: dispatched (sonnet), BASE b91f7fd; F7 deferred to Task 4 (file ownership).
+Task 2: complete (commits b91f7fd..87d62c2, review clean; 4 minor). Cannot-verify resolved: config_set_dailies calls check() (settings.rs:109); format/review docs are Task 8. Minor 1 (range.rs hard-coded 10) and Minor 4 (reset_time/day_rule untested) → carried to Task 3.
