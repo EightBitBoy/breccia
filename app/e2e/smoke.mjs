@@ -4292,15 +4292,21 @@ try {
   // breccia/dailies.md (or config.toml) on disk.
   const dailiesFile = join(folder, 'breccia', 'dailies.md')
   const STAMP = '@STAMP@'
-  const DAY = '@DAY@' // the day a tick writes into `done::`
+  const DAY = '@DAY@' // the day a tick writes into `done::`: today's local date (the e2e reset is 00:00), exactly
+  /** The local date `n` days from today, `YYYY-MM-DD`. */
+  const ymd = (n) => {
+    const t = new Date()
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
   const stampRe = (expected) =>
     new RegExp(
       `^${expected
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         .replaceAll(STAMP, '(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2})')
-        .replaceAll(DAY, '(\\d{4}-\\d{2}-\\d{2})')}$`,
+        .replaceAll(DAY, ymd(0))}$`,
     )
-  /** Waits until the file matches `expected` with each STAMP any `YYYY-MM-DD HH:MM`; every such stamp is within two minutes of now. */
+  /** Waits until the file matches `expected` with each STAMP any `YYYY-MM-DD HH:MM`; every such stamp is within two minutes of now; DAY is exactly today. */
   const waitDailies = async (step, expected) => {
     const re = stampRe(expected)
     const end = Date.now() + 10_000
@@ -4309,8 +4315,7 @@ try {
     assert(m, `${step}: dailies.md is ${JSON.stringify(readAt(dailiesFile))}, not ${JSON.stringify(expected)}`)
     for (const s of m.slice(1)) {
       const t = new Date(s.replace(' ', 'T')).getTime()
-      if (s.length === 10) assert(Math.abs(Date.now() - new Date(s + 'T12:00').getTime()) < 36 * 3_600_000, `${step}: day ${s} is not today`)
-      else assert(Math.abs(Date.now() - t) < 2 * 60_000, `${step}: stamp ${s} is not within two minutes of now`)
+      assert(Math.abs(Date.now() - t) < 2 * 60_000, `${step}: stamp ${s} is not within two minutes of now`)
     }
   }
   const dRows = page.locator('[data-testid="daily-row"]')
@@ -4582,6 +4587,135 @@ try {
   await page.locator('[data-testid="dialog-ok"]').click()
   await waitFor('146 deleted', () => readAt(dailiesFile), '')
   console.log('PASS 146 right-click in a daily\'s edit field leaves the text menu to the browser; Esc writes nothing')
+
+  // 169 to 173: the day dots and the streak beside each daily. Dates come from the local clock (the reset is 00:00).
+  const dots169 = (text) => dRow(text).locator('[data-testid="daily-dot"]')
+  const streak169 = (text) => dRow(text).locator('[data-testid="daily-streak"]')
+  /** Opens the Done section when the row is hidden in it (a ticked daily). */
+  const showRow169 = async (text) => {
+    await waitFor(`169 ${text} is listed or in the Done section`, async () => (await dRows.count()) > 0 || (await dFold.count()) > 0, true)
+    if ((await dRow(text).count()) === 0 && (await dFold.getAttribute('aria-expanded')) === 'false') await dFold.click()
+    await dRow(text).waitFor()
+  }
+  /** One char per dot, oldest first: 1 done, 0 not done. */
+  const dotString = (text) => dots169(text).evaluateAll((els) => els.map((e) => (e.dataset.done === 'true' ? '1' : '0')).join(''))
+  const streakText = async (text) => ((await streak169(text).count()) === 0 ? '' : (await streak169(text).textContent()).trim())
+  const writeOutside169 = (bytes) => {
+    writeFileSync(`${dailiesFile}.tmp`, bytes)
+    renameSync(`${dailiesFile}.tmp`, dailiesFile)
+  }
+  const mark169 = '- Check emails\n  done:: ' + ymd(-3) + '..' + ymd(-1) + '\n'
+
+  // 169: ten dots, the three days before today done, a streak of 3; ticking today makes it 4, unticking restores the bytes
+  await openDailies()
+  writeOutside169(mark169)
+  await waitFor('169 the view follows the file', dTexts, ['Check emails'])
+  await waitFor('169 ten dots, three days done', () => dotString('Check emails'), '0000001110')
+  await waitFor('169 the streak is 3', () => streakText('Check emails'), '3')
+  assert((await dots169('Check emails').last().getAttribute('data-today')) === 'true', '169 the last dot is not today')
+  assert((await dots169('Check emails').nth(8).getAttribute('data-day')) === ymd(-1), '169 the dot before the last is not yesterday')
+  assert(readAt(dailiesFile) === mark169, '169 drawing the strip wrote the file')
+  await dRow('Check emails').locator('[data-testid="daily-check"]').click()
+  await waitDailies('169 ticked', `- Check emails\n  done:: ${ymd(-3)}..${ymd(0)}\n  checked:: @STAMP@\n`)
+  await showRow169('Check emails')
+  await waitFor('169 four days done', () => dotString('Check emails'), '0000001111')
+  await waitFor('169 the streak is 4', () => streakText('Check emails'), '4')
+  await dRow('Check emails').locator('[data-testid="daily-check"]').click()
+  await waitFor('169 unticked bytes', () => readAt(dailiesFile), mark169)
+  await waitFor('169 the streak is 3 again', () => streakText('Check emails'), '3')
+  console.log('PASS 169 a daily shows ten day dots and its streak; ticking adds today to done:: and the streak, unticking restores the bytes')
+
+  // 170: a click on an earlier day's dot marks it done or not done and nothing else; a drag that starts on the dots moves no daily
+  await dots169('Check emails').nth(7).click() // ymd(-2)
+  await waitFor('170 the day is cleared', () => readAt(dailiesFile), `- Check emails\n  done:: ${ymd(-3)}, ${ymd(-1)}\n`)
+  await waitFor('170 the dot is empty', () => dotString('Check emails'), '0000001010')
+  await waitFor('170 the streak is 1', () => streakText('Check emails'), '1')
+  assert((await dRow('Check emails').getAttribute('data-checked')) === 'false', '170 a dot click ticked the daily')
+  assert((await page.locator('[data-testid="daily-edit"]').count()) === 0, '170 a dot click opened the edit field')
+  await dots169('Check emails').nth(7).click()
+  await waitFor('170 the day is marked again', () => readAt(dailiesFile), mark169)
+  await waitFor('170 the dot is filled again', () => dotString('Check emails'), '0000001110')
+  assert((await dRow('Check emails').getAttribute('data-checked')) === 'false', '170 the second dot click ticked the daily')
+  assert((await page.locator('[data-testid="daily-edit"]').count()) === 0, '170 the second dot click opened the edit field')
+  // The drag: press on a dot of the first daily, move below the second, release. A barrier tick on the second daily
+  // then shows the whole file; a reorder would have put it first.
+  const two170 = mark169 + '- Second\n'
+  writeOutside169(two170)
+  await waitFor('170 two dailies', dTexts, ['Check emails', 'Second'])
+  await dRow('Check emails').locator('[data-testid="daily-text"]').hover()
+  const dot170 = await dots169('Check emails').nth(5).boundingBox()
+  const to170 = await dRow('Second').boundingBox()
+  await page.mouse.move(dot170.x + dot170.width / 2, dot170.y + dot170.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(dot170.x + dot170.width / 2, dot170.y + dot170.height / 2 + 10, { steps: 4 })
+  await page.mouse.move(to170.x + to170.width - 12, to170.y + to170.height - 3, { steps: 10 })
+  await page.mouse.up()
+  await frames()
+  await dRow('Second').locator('[data-testid="daily-check"]').click()
+  await waitDailies('170 barrier tick', `${mark169}- Second\n  checked:: @STAMP@\n  done:: @DAY@\n`)
+  console.log('PASS 170 a click on an earlier dot marks the day done and not done, neither opens the edit field nor ticks; a drag from the dots moves no daily')
+
+  // 171: a tick keeps the other property lines, drops days beyond the days shown and keeps text that is not a day
+  const old171 = `${ymd(-40)}, soon, ${ymd(-20)}..${ymd(-15)}, ${ymd(-6)}`
+  writeOutside169(`- Keep\n  note:: keep\n  done:: ${old171}\n`)
+  await waitFor('171 the view follows the file', dTexts, ['Keep'])
+  await dRow('Keep').locator('[data-testid="daily-check"]').click()
+  await waitDailies('171 ticked', `- Keep\n  note:: keep\n  done:: ${ymd(-6)}, ${ymd(0)}, soon\n  checked:: @STAMP@\n`)
+  console.log('PASS 171 a tick keeps note:: and text in done:: that is not a day, and drops the days beyond the days shown')
+
+  // 172: a daily with only an old-style checked:: shows yesterday done and writes nothing to be drawn; a tick adds done::
+  const old172 = `- Water\n  checked:: ${ymd(-1)} 08:00\n`
+  writeOutside169(old172)
+  await waitFor('172 the view follows the file', dTexts, ['Water'])
+  await waitFor('172 yesterday is filled', () => dotString('Water'), '0000000010')
+  await waitFor('172 the streak is 1', () => streakText('Water'), '1')
+  // Barrier: a write the view sent on drawing would show here before the next real write
+  await dAdd('Barrier')
+  await waitFor('172 the barrier is added', () => readAt(dailiesFile), `${old172}- Barrier\n`)
+  await dRow('Barrier').click({ button: 'right' })
+  await page.locator('[data-op="delete"]').click()
+  await page.locator('[data-testid="dialog-ok"]').click()
+  await waitFor('172 the file is as written outside', () => readAt(dailiesFile), old172)
+  await dRow('Water').locator('[data-testid="daily-check"]').click()
+  await waitDailies('172 ticked', `- Water\n  checked:: @STAMP@\n  done:: ${ymd(-1)}..${ymd(0)}\n`)
+  console.log('PASS 172 a daily with only checked:: from yesterday shows yesterday done with no write on read; a tick adds done::')
+
+  // 173: Settings > Dailies "Days shown" writes days_shown; 5 shows five dots, 0 hides the dots and the streak, 10 is back
+  writeOutside169('- Check emails\n  done:: ' + ymd(-3) + '..' + ymd(-1) + '\n')
+  await waitFor('173 the view follows the file', dTexts, ['Check emails'])
+  await waitFor('173 ten dots', () => dots169('Check emails').count(), 10)
+  const config173 = readAt(configFile)
+  const reset173 = section144('00:00')
+  assert(config173.includes(reset173), `173 config.toml has no [dailies] reset 00:00: ${config173}`)
+  const days173 = page.locator('[data-testid="dailies-days"]')
+  const setDays173 = async (value) => {
+    await page.locator('[data-testid="nav-settings"]').click()
+    await screen.waitFor()
+    await days173.fill(value)
+    await kb.press('Enter')
+  }
+  await setDays173('5')
+  await waitFor('173 days_shown = 5 written', () => readAt(configFile), config173.replace(reset173, `${reset173}days_shown = 5\n`))
+  await openDailies()
+  await waitFor('173 five dots', () => dots169('Check emails').count(), 5)
+  assert((await dotString('Check emails')) === '01110', `173 five dots are ${await dotString('Check emails')}`)
+  await waitFor('173 the streak is 3 with five days', () => streakText('Check emails'), '3')
+  await setDays173('0')
+  await waitFor('173 days_shown = 0 written', () => readAt(configFile), config173.replace(reset173, `${reset173}days_shown = 0\n`))
+  await openDailies()
+  await dRow('Check emails').waitFor()
+  await waitFor('173 no dots at 0', () => page.locator('[data-testid="daily-dots"]').count(), 0)
+  await waitFor('173 no streak at 0', () => page.locator('[data-testid="daily-streak"]').count(), 0)
+  await setDays173('10')
+  await waitFor('173 days_shown = 10 written', () => readAt(configFile), config173.replace(reset173, `${reset173}days_shown = 10\n`))
+  await openDailies()
+  await waitFor('173 ten dots again', () => dots169('Check emails').count(), 10)
+  await waitFor('173 the streak is back', () => streakText('Check emails'), '3')
+  writeOutside169('')
+  await waitFor('173 no dailies', () => dRows.count(), 0)
+  await page.locator('[data-testid="nav-journal"]').click()
+  await dView.waitFor({ state: 'detached' })
+  console.log('PASS 173 Settings > Dailies Days shown writes days_shown; 5 shows five dots, 0 hides the dots and the streak, 10 restores them')
 
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
