@@ -17,3 +17,10 @@ All proposed rulings accepted by the controller:
 - F10 Ruling: accept P7; the dotClick clear rule has no failing test; Task 2's reviewer reads it by hand — e2e cannot time it without sleeps — cost if wrong: stale refocus only review catches.
 - F11 Ruling: step 177's narrowing loop waits a frame per width, fails if dots hide before first177() reaches 3, reuses mark169 for bytes177 — avoid stale layout/hang — cost if wrong: flaky 177.
 
+## Task 1
+Task 1: complete (commits 563e01b..350e7a1, review clean; opus review: spec ✅, 0 Critical, 0 Important, 5 Minor)
+- Ruling: Minor 2 (item 174 cites step 175 too early; retitle) goes to Task 3, which adds the four-digit clause — cost if wrong: one sentence.
+- Ruling: Minors 1 and 5 (review.md:570 at 177 chars; dailies.test.ts:423 test name at 124 chars) go to Task 4 (docs/tests) — cost if wrong: two long lines.
+- Ruling: Minor 3 (step 177's ArrowLeft/Home pass via the focus redirect alone; unit tests cover the key logic) and Minor 4 (a mouse click on a half-cut dot still marks it) go to the follow-ups — cost if wrong: a gap only unit tests close / an exact-width edge.
+- ⚠️ Space key-up click on the newly focused dot: step 177's byte check would catch a stray click and passes — accepted.
+
