@@ -4594,9 +4594,23 @@ try {
   const streak169 = (text) => dRow(text).locator('[data-testid="daily-streak"]')
   /** Opens the Done section when the row is hidden in it (a ticked daily). */
   const showRow169 = async (text) => {
-    await waitFor(`169 ${text} is listed or in the Done section`, async () => (await dRows.count()) > 0 || (await dFold.count()) > 0, true)
+    await dRow(text).or(dFold).first().waitFor()
     if ((await dRow(text).count()) === 0 && (await dFold.getAttribute('aria-expanded')) === 'false') await dFold.click()
     await dRow(text).waitFor()
+  }
+  /** The view draws the dots and streak without a write: leave it, open it again, wait for a row, then a barrier. A
+   * write sent on drawing would show in the bytes before the barrier's own writes do. */
+  const noWriteOnDraw169 = async (label, bytes) => {
+    await page.locator('[data-testid="nav-journal"]').click()
+    await dView.waitFor({ state: 'detached' })
+    await openDailies()
+    await dRows.first().waitFor()
+    await dAdd('Barrier')
+    await waitFor(`${label} the barrier is added`, () => readAt(dailiesFile), `${bytes}- Barrier\n`)
+    await dRow('Barrier').click({ button: 'right' })
+    await page.locator('[data-op="delete"]').click()
+    await page.locator('[data-testid="dialog-ok"]').click()
+    await waitFor(`${label} the file is as written outside`, () => readAt(dailiesFile), bytes)
   }
   /** One char per dot, oldest first: 1 done, 0 not done. */
   const dotString = (text) => dots169(text).evaluateAll((els) => els.map((e) => (e.dataset.done === 'true' ? '1' : '0')).join(''))
@@ -4615,11 +4629,8 @@ try {
   await waitFor('169 the streak is 3', () => streakText('Check emails'), '3')
   assert((await dots169('Check emails').last().getAttribute('data-today')) === 'true', '169 the last dot is not today')
   assert((await dots169('Check emails').nth(8).getAttribute('data-day')) === ymd(-1), '169 the dot before the last is not yesterday')
-  // Dots and streak are drawn: let the window settle, then the file is still the bytes written outside. The tick's exact
-  // bytes below are the barrier for any later write.
-  await frames()
-  await frames()
-  assert(readAt(dailiesFile) === mark169, '169 drawing the strip wrote the file')
+  // Dots and streak are drawn: reopening the view and a barrier show the file is still the bytes written outside.
+  await noWriteOnDraw169('169', mark169)
   await dRow('Check emails').locator('[data-testid="daily-check"]').click()
   await waitDailies('169 ticked', `- Check emails\n  done:: ${ymd(-3)}..${ymd(0)}\n  checked:: @STAMP@\n`)
   await showRow169('Check emails')
@@ -4683,13 +4694,7 @@ try {
   await waitFor('172 the view follows the file', dTexts, ['Water'])
   await waitFor('172 yesterday is filled', () => dotString('Water'), '0000000010')
   await waitFor('172 the streak is 1', () => streakText('Water'), '1')
-  // Barrier: a write the view sent on drawing would show here before the next real write
-  await dAdd('Barrier')
-  await waitFor('172 the barrier is added', () => readAt(dailiesFile), `${old172}- Barrier\n`)
-  await dRow('Barrier').click({ button: 'right' })
-  await page.locator('[data-op="delete"]').click()
-  await page.locator('[data-testid="dialog-ok"]').click()
-  await waitFor('172 the file is as written outside', () => readAt(dailiesFile), old172)
+  await noWriteOnDraw169('172', old172)
   await dRow('Water').locator('[data-testid="daily-check"]').click()
   await waitDailies('172 ticked', `- Water\n  checked:: @STAMP@\n  done:: ${ymd(-1)}..${ymd(0)}\n`)
   console.log('PASS 172 a daily with only checked:: from yesterday shows yesterday done with no write on read; a tick adds done::')
