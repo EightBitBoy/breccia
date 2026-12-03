@@ -4754,6 +4754,65 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 174 a dot clicked by mistake is clicked back after a tick in between, and the whole run returns')
 
+  // 175: a narrow row keeps about six letters of its text; narrower, the row's dots and streak hide (nothing is cut in
+  // half) and the checkbox stays. The width is set on the list from the page, so the window keeps its size.
+  const text175 = 'Supercalifragilisticexpialidocious'
+  const bytes175 = `- ${text175}\n  done:: ${ymd(-3)}..${ymd(-1)}\n`
+  writeOutside169(bytes175)
+  await openDailies()
+  await waitFor('175 ten dots', () => dots169(text175).count(), 10)
+  const setWidth175 = (w) =>
+    page.evaluate((w) => {
+      document.querySelector('[data-testid="dailies"] .daily-list').style.width = w
+    }, w)
+  /** The row's geometry: is the text (or the edit field) at least 6em wide, and are today's dot and the streak inside? */
+  const measure175 = () =>
+    page.evaluate(() => {
+      const row = document.querySelector('[data-testid="daily-row"]')
+      const field = row.querySelector('[data-testid="daily-text"], [data-testid="daily-edit"]')
+      const em = parseFloat(getComputedStyle(field).fontSize)
+      const right = row.getBoundingClientRect().right
+      const today = row.querySelector('[data-testid="daily-dot"][data-today="true"]')
+      const streak = row.querySelector('[data-testid="daily-streak"]')
+      const inside = (el) => el !== null && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right <= right + 0.5
+      return { sixEm: field.getBoundingClientRect().width >= 6 * em - 0.5, today: inside(today), streak: inside(streak) }
+    })
+  const dotsBox175 = page.locator('[data-testid="daily-dots"]')
+  await setWidth175('360px')
+  await waitFor('175 at 360 px the dots show', async () => ((await dotsBox175.boundingBox())?.width ?? 0) > 0, true)
+  await waitFor('175 at 360 px', measure175, { sixEm: true, today: true, streak: true })
+  // Step down 4 px at a time while today's dot shows; the narrowest such width still keeps 6em of text and the dot inside.
+  let narrow175 = 360
+  while (narrow175 > 40) {
+    await setWidth175(`${narrow175 - 4}px`)
+    await frames()
+    if (!(await dots169(text175).last().isVisible())) break
+    narrow175 -= 4
+  }
+  await setWidth175(`${narrow175}px`)
+  await waitFor(`175 today's dot shows at ${narrow175} px`, () => dots169(text175).last().isVisible(), true)
+  await waitFor(`175 at ${narrow175} px, the narrowest with dots`, measure175, { sixEm: true, today: true, streak: true })
+  await setWidth175('120px')
+  await waitFor('175 at 120 px the dots hide', () => dotsBox175.isVisible(), false)
+  await waitFor('175 at 120 px the streak hides', () => streak169(text175).isVisible(), false)
+  await waitFor('175 at 120 px', async () => (await measure175()).sixEm, true)
+  assert(await dRow(text175).locator('[data-testid="daily-check"]').isVisible(), '175 at 120 px the checkbox hides')
+  await dRow(text175).locator('[data-testid="daily-text"]').click()
+  await page.locator('[data-testid="daily-edit"]').waitFor()
+  await waitFor('175 the edit field at 120 px', async () => (await measure175()).sixEm, true)
+  assert(!(await dots169(text175).first().isVisible()) && !(await dots169(text175).last().isVisible()), '175 a dot shows while editing at 120 px')
+  await kb.press('Escape')
+  await page.locator('[data-testid="daily-edit"]').waitFor({ state: 'detached' })
+  await setWidth175('')
+  await waitFor('175 ten dots after the reset', async () => (await dots169(text175).count()) === 10 && (await dots169(text175).last().isVisible()), true)
+  await frames()
+  assert(readAt(dailiesFile) === bytes175, `175 resizing wrote the file: ${JSON.stringify(readAt(dailiesFile))}`)
+  writeOutside169('')
+  await waitFor('175 no dailies', () => dRows.count(), 0)
+  await page.locator('[data-testid="nav-journal"]').click()
+  await dView.waitFor({ state: 'detached' })
+  console.log('PASS 175 a narrow daily keeps about six letters of text; narrower, its dots and streak hide; nothing is written')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay

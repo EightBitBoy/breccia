@@ -670,7 +670,8 @@ notes; the format is `docs/format.md` §15.
   can be marked afterwards); a click on a dot neither starts a drag nor opens the edit field. The dots also show on
   ticked rows in "Done (N)". The earlier dots are buttons that the mouse and a screen reader reach but not the `Tab` key
   (ten stops a row would bury the list); today's day stays reachable through the checkbox. In a narrow window the oldest
-  dots drop off at the left; today's dot and the streak always stay.
+  dots drop off at the left first; the text keeps room for about six letters, and when even that does not fit, the
+  row's dots and streak hide (the checkbox still shows today).
 - **Days shown.** Settings > Dailies has "Days shown", a whole number from 0 to 31, default 10 (`[dailies] days_shown`
   in `breccia/config.toml`, shared; a value out of range in the file is read as 10 with a notice, §6). It is the number
   of dots, today included. `0` hides the dots and the streak. A change writes nothing to `breccia/dailies.md` by itself.

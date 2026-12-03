@@ -536,7 +536,17 @@ PASS); the items are what to look at by eye.
 170. [ ] **Open question: a very narrow window.** Today's dot and the streak always stay and the oldest dots drop off at
    the left. At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in
    the middle of a word. Option: the text keeps about 6 em, but then today's dot can be cut off at the right. Say which
-   you prefer, or that it is fine.
+   you prefer, or that it is fine. Owner decision 2026-12-03: the text keeps about 6em; narrower, the dots and streak
+   hide (item 172).
 171. [ ] **Open question: the dots are small for touch.** Each dot is 14 by 20 px: fine for a mouse, small for a
    finger. Larger dots would take room from the text and the number of dots. Say whether touch matters for you, or
-   whether the size stays.
+   whether the size stays. Owner decision 2026-12-03: the size stays 14 by 20 px.
+
+## Dailies streaks follow-ups (plan 21)
+
+172. [ ] **A narrow daily keeps about six letters of text:** when a row gets short, the oldest dots drop off at the left
+   first, then the text gets narrower down to about six letters (6em). When even that does not fit beside the
+   checkbox, today's dot and the streak, all of that row's dots and its streak hide, as with "Days shown" at 0; the
+   checkbox still shows today, and nothing is cut in half. The edit field keeps the same width. A streak of four
+   digits can stick out by a few px just above that width. Covered by e2e step 175. By hand: open the sidebar, set
+   125 % zoom, shrink the window and watch a long daily, in light and dark themes.

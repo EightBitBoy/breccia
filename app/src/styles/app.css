@@ -591,6 +591,7 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily-list { display: flex; flex-direction: column; }
 .daily {
   position: relative; display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px;
+  container: daily / inline-size;
 }
 .daily:hover { background: var(--hover); }
 /* The drag handle sits in the gutter left of the row, so the row does not move when it shows. */
@@ -609,8 +610,12 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 }
 .daily.checked .daily-text { color: var(--muted); text-decoration: line-through; }
 /* A short row clips its oldest dots on the left first (the strip shrinks a thousand times faster than the text, which
-   keeps about 8em); today's dot and the streak always show, and only then does the text get narrower. */
-.daily .daily-text, .daily .daily-edit { flex: 1 1 8em; }
+   starts at 8em); the text then gets narrower down to 6em, about six letters. A row too narrow for 6em of text, the
+   checkbox, today's dot and the streak hides all its dots and the streak instead (as Days shown 0 does), so nothing is
+   cut in half. The query's width is the row's content box: checkbox 13px + three 8px gaps + 6em + today's dot 14px +
+   the streak slot's 3ch at 12px (about 20px, written as 22px, because `ch` in the query is the row's font). A streak
+   of four digits is wider than 3ch and can overflow by a few px just above the threshold. */
+.daily .daily-text, .daily .daily-edit { flex: 1 1 8em; min-width: 6em; }
 .daily-dots { flex: 0 1000 auto; min-width: 14px; display: flex; justify-content: flex-end; overflow: hidden; }
 .daily-dot {
   flex: none; display: flex; align-items: center; justify-content: center; width: 14px; height: 20px; padding: 0;
@@ -623,6 +628,10 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily-dot.done::before { background: var(--accent); border-color: var(--accent); }
 .daily-dot:not(.done):hover::before { border-color: var(--text); }
 .daily-streak-slot { flex: none; min-width: 3ch; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* After the rules above, which it overrides (see the comment above `.daily .daily-text`). */
+@container daily (width < calc(6em + 73px)) {
+  .daily-dots, .daily-streak-slot { display: none; }
+}
 .daily-edit, .daily-add {
   flex: 1; min-width: 0; padding: 2px 4px; font: inherit; color: var(--text);
   background: var(--card); border: 1px solid var(--line); border-radius: 6px;
