@@ -75,3 +75,6 @@ Task 1: complete (commits 08f6c48..b24e6d8, review clean after round 1). e2e 296
 Task 2: dispatched (sonnet), BASE 7ea44c2
 Task 2: complete (commits 7ea44c2..be1cbb1, review clean; 1 minor). Mutation evidence in task-2-report (days.change→days.set failed 3 tests; one byte changed failed the exact-bytes test).
   Ruling: accept the S3 edge — a hand-written future plain checked:: date read between midnight and the reset shows no dot until a write clamps it to today, so a past-day click also makes today's dot appear — the window never shows a dot a write removes, and the case needs a hand edit at night — cost if wrong: one extra sentence in review item 169 or a read-side clamp.
+Task 3: dispatched (sonnet), BASE 3f25b64
+Task 3: complete (commits 3f25b64..779d9f3, review clean; 2 minor).
+Task 3: minor (deferred): 4th daysBetween case (DST span) still in dailies.test.ts, duplicating dailiesDst.test.ts (ruling 5); streak relies on the core merging runs — add a one-line comment.
