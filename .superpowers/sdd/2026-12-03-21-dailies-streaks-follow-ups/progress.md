@@ -93,3 +93,7 @@ Task 5: complete (commits 876a2e3..9fac52b, review clean after round 1). e2e 298
 Task 6: dispatched (sonnet), BASE 94c42e1
 Task 6: complete (commits 94c42e1..c6291ce, review clean; 3 minor). e2e 298 PASS (implementer); no flakes.
 Task 6: minor (deferred): .or(dFold) wait not mutated; a write after the final barrier would escape; reopening resets the Done fold.
+Final review (opus, e7d9892..1a74ce0): 0 Critical, 0 Important, 7 Minor. Fix wave (sonnet), FIX_BASE 1a74ce0: M1 (docs: the seed clamp covers any seed after today), M2 (remove duplicate DST daysBetween case). M3 (STATUS stale sentence) by controller at finish.
+  Ruling: M4–M7 go to the follow-ups doc — keyboard focus on a clipped dot, pending refocus after a failed command, last-used dot stored as a position (Days shown 1 lands on today), stale test name / step 175 threshold too large — none loses data or blocks the feature — cost if wrong: a keyboard user can mark an unseen day until a later plan.
+Fix wave: re-review — M1, M2 ADDRESSED; no new breakage (commits 1a74ce0..f2e7a0d).
+Finish: controller ran just test (Vitest 1549, cargo 979+102+53, 0 failed), just lint clean, just e2e 298 PASS on f2e7a0d. Follow-ups doc written (10 items), plan 20 follow-ups marked, STATUS updated. Plan 21 done 2026-12-03.
