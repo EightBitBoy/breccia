@@ -82,3 +82,11 @@ Task 4: dispatched (opus), BASE 0ef36f3
 Task 4: complete (commits 0ef36f3..1f49227, review clean; 4 minor). e2e 297 PASS (implementer).
 Task 4: minor (deferred): override relies on source order at equal specificity; step 175 doesn't catch a too-large threshold; 73px built from fixed measurements; one isVisible check not in waitFor; 4-digit streak may overflow ~8px near the threshold (→ follow-ups).
 Note: controller cited "ruling 7" for Task 4 by its summary order; preflight.md numbers it 9/10 — the implementer followed the right ones.
+Task 5: dispatched (opus), BASE 876a2e3
+Task 5: e2e step 122 (journal, 2 s timeout) failed once on the first GREEN run, passed on rerun (298 PASS) — watch at finish.
+Task 5: review → 1 Important (focus restore after a tick runs on the command answer, not on the redraw; step 176 may pass without it). Fix round 1 dispatched (resume), FIX_BASE c3fb949.
+Task 5: minor (deferred): Home on a clipped oldest dot may show no visible focus; tick with the Done section closed sends focus to the body (not in item 173); "Tab leaves the dots" check weak; last-used dot stored as a position.
+Task 5: fix round 1/5 (1 addressed + 2 asked alongside, 0 open — refocus on redraw, closed-Done → header, Tab target asserted; commits c3fb949..9fac52b)
+  Ruling: a tick with the Done section closed moves focus to the "Done (N)" header — the ticked row isn't shown, Enter opens the section — cost if wrong: one branch in dotRefocus; recorded in review item 173.
+Task 5: minor (deferred): a pending refocus stays set if no new list arrives; a later redraw could then pull focus from the page body back to the dot. e2e flakes seen in unrelated steps 122 and 115.
+Task 5: complete (commits 876a2e3..9fac52b, review clean after round 1). e2e 298 PASS (implementer).
