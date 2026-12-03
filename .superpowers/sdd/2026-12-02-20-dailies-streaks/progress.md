@@ -92,3 +92,8 @@ Task 3: complete (commits 0d18cb1..f0ee284, review clean; 4 minor).
   Cannot-verify (reset change must reload the list, seed depends on reset) = F7 → Task 4.
 Task 4: dispatched (sonnet), BASE 1dde29b
 Task 4: complete (commits 1dde29b..bdc5e37, review clean; 3 minor). Vitest 1534/1534 run by controller. Minor (duplicate setDaysShown line in applyConfig) → carried to Task 5. Cannot-verify resolved: fixture read by Rust test (Task 1 review, F6 ✅); load({quiet}) checked by svelte-check.
+Task 5: dispatched (opus), BASE c0be06d
+Task 5: review clean (opus; 5 minor). Waiting on controller's e2e re-run.
+  Ruling: narrow extreme (560 px + sidebar + 125 % zoom) keeps today's dot and the streak, text may shrink to ~40 px — owner's choice said newest dots and streak always stay — cost if wrong: one CSS min-width; recorded as an owner question in Task 8's review.md item.
+  Carried to Task 7: e2e covers the drag guard and that a dot click opens no edit field; Minor WEEKDAYS spacing → Task 7/8 trivial fix.
+Task 5: complete (commits c0be06d..163cdb8, review clean; 5 minor). e2e 290 PASS run by controller on 163cdb8.
