@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { isChecked, nextReset } from './dailies'
+import { addDays, dayDots, isChecked, nextReset } from './dailies'
 
 let oldTz: string | undefined
 
@@ -37,5 +37,18 @@ describe('end of summer time', () => {
     const second245 = new Date(Date.UTC(2026, 9, 25, 1, 45))
     expect(second245.getHours()).toBe(2)
     expect(isChecked('2026-10-25 02:45', new Date(Date.UTC(2026, 9, 25, 1, 50)), '02:30')).toBe(true)
+  })
+})
+
+describe('day arithmetic across summer time', () => {
+  it('addDays never skips or repeats a day', () => {
+    expect(addDays('2026-03-29', -1)).toBe('2026-03-28')
+    expect(addDays('2026-10-25', 1)).toBe('2026-10-26')
+  })
+  it('dayDots on 30 Mar 2026', () => {
+    const d = { id: 1, text: 'x', checked: null, done: [], nested: false }
+    expect(dayDots(d, new Date(2026, 2, 30, 9, 0), '00:00', 3).map((x) => x.day)).toEqual([
+      '2026-03-28', '2026-03-29', '2026-03-30',
+    ])
   })
 })

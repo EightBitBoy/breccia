@@ -219,3 +219,53 @@ test('showing another screen hides the Dailies but keeps the list', async () => 
   d.close() // a close while another screen shows leaves it alone
   expect(area.is('archive')).toBe(true)
 })
+
+test('toggleDay on today sends check or uncheck', async () => {
+  const { d, sent } = setup(at(8))
+  const open = daily(1)
+  const ticked = daily(2, '2026-11-10 07:00')
+  d.apply([open, ticked])
+  await d.toggleDay(open, { day: '2026-11-10', done: false, today: true })
+  await d.toggleDay(ticked, { day: '2026-11-10', done: true, today: true })
+  expect(sent).toEqual([
+    { type: 'dailies.check', id: 1, shown: 'd1' },
+    { type: 'dailies.uncheck', id: 2, shown: 'd2' },
+  ])
+})
+
+test('toggleDay on an earlier day sends setDay with the opposite state', async () => {
+  const { d, sent } = setup(at(8))
+  const x = daily(1)
+  d.apply([x])
+  await d.toggleDay(x, { day: '2026-11-09', done: false, today: false })
+  await d.toggleDay(x, { day: '2026-11-08', done: true, today: false })
+  expect(sent).toEqual([
+    { type: 'dailies.setDay', id: 1, shown: 'd1', day: '2026-11-09', done: true },
+    { type: 'dailies.setDay', id: 1, shown: 'd1', day: '2026-11-08', done: false },
+  ])
+})
+
+test('a refused toggleDay is one notice and one quiet reload', async () => {
+  const { d, sent, notices } = setup(at(8), true)
+  const x = daily(1)
+  d.apply([x])
+  await d.toggleDay(x, { day: '2026-11-09', done: false, today: false })
+  expect(notices.length).toBe(1)
+  expect(sent.map((c) => c.type)).toEqual(['dailies.setDay', 'dailies.list'])
+})
+
+test('setDaysShown keeps the number', () => {
+  const { d } = setup(at(8))
+  expect(d.daysShown).toBe(10)
+  d.setDaysShown(4)
+  expect(d.daysShown).toBe(4)
+})
+
+test('a changed reset reloads the list, the same reset does not', () => {
+  const { d, sent } = setup(at(8))
+  d.apply([daily(1)])
+  d.setReset('05:00')
+  expect(sent).toEqual([{ type: 'dailies.list' }])
+  d.setReset('05:00')
+  expect(sent.length).toBe(1)
+})

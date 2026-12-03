@@ -2,6 +2,7 @@ import { describe, expect, it, test } from 'vitest'
 import {
   CONFIG_NOTE,
   daysProblem,
+  daysShownProblem,
   keepDraft,
   keepDrafts,
   minutesProblem,
@@ -149,4 +150,11 @@ describe('oneAtATime', () => {
     expect(s.runs).toBe(2)
     expect(s.sent).toEqual([14, 30])
   })
+})
+
+test('daysShownProblem accepts 0 to 31 whole days', () => {
+  const msg = 'Enter a whole number from 0 to 31.'
+  expect(daysShownProblem('0')).toBeNull()
+  expect(daysShownProblem('31')).toBeNull()
+  for (const v of ['32', '-1', '1.5', '']) expect(daysShownProblem(v)).toBe(msg)
 })

@@ -1,5 +1,12 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
+  addDays,
+  dayDots,
+  dotLabel,
+  periodDay,
+  streak,
+  streakLabel,
   DEFAULT_RESET,
   addShown,
   dailiesItem,
@@ -280,5 +287,81 @@ describe('stepTarget', () => {
   it("is undefined at the group's edge", () => {
     expect(stepTarget(list, open, 1, -1)).toBeUndefined()
     expect(stepTarget(list, open, 4, 1)).toBeUndefined()
+  })
+})
+
+const cases: { at: string; reset: string; day: string }[] = JSON.parse(
+  readFileSync(new URL('../../../crates/core/tests/it/period_day_cases.json', import.meta.url), 'utf8'),
+)
+const dt = (stamp: string) => {
+  const [d, t] = stamp.split(' ')
+  const [y, mo, da] = d.split('-').map(Number)
+  const [h, mi] = t.split(':').map(Number)
+  return new Date(y, mo - 1, da, h, mi)
+}
+const dailyOf = (checked: string | null, done: { from: string; to: string }[]) =>
+  ({ id: 1, text: 'x', checked, done, nested: false }) as import('./types').DailyView
+const run = (from: string, to: string) => ({ from, to })
+
+describe('periodDay', () => {
+  it('has rows', () => expect(cases.length).toBe(5))
+  for (const c of cases) {
+    it(`${c.at} with reset ${c.reset} is ${c.day}`, () => expect(periodDay(dt(c.at), c.reset)).toBe(c.day))
+  }
+})
+
+describe('addDays', () => {
+  it('adds and subtracts days', () => {
+    expect(addDays('2026-12-01', 1)).toBe('2026-12-02')
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+  })
+})
+
+describe('dayDots', () => {
+  const done = [run('2026-11-24', '2026-11-24'), run('2026-11-26', '2026-11-28'), run('2026-12-01', '2026-12-01')]
+  const now = dt('2026-12-02 09:00')
+  it('shows ten days, today last', () => {
+    const dots = dayDots(dailyOf(null, done), now, '00:00', 10)
+    expect(dots.map((x) => x.day)[0]).toBe('2026-11-23')
+    expect(dots.at(-1)).toEqual({ day: '2026-12-02', done: false, today: true })
+    expect(dots.length).toBe(10)
+    expect(dots.filter((x) => x.done).map((x) => x.day)).toEqual([
+      '2026-11-24', '2026-11-26', '2026-11-27', '2026-11-28', '2026-12-01',
+    ])
+  })
+  it('fills today when ticked', () => {
+    expect(dayDots(dailyOf('2026-12-02 08:00', done), now, '00:00', 10).at(-1)?.done).toBe(true)
+  })
+  it('ignores a done run holding today when not ticked', () => {
+    const d = dailyOf(null, [run('2026-12-01', '2026-12-02')])
+    expect(dayDots(d, now, '00:00', 3).at(-1)?.done).toBe(false)
+  })
+  it('is empty for 0 days', () => expect(dayDots(dailyOf(null, done), now, '00:00', 0)).toEqual([]))
+  it('ends on yesterday at 01:30 with reset 04:00', () => {
+    expect(dayDots(dailyOf(null, done), dt('2026-12-02 01:30'), '04:00', 3).at(-1)?.day).toBe('2026-12-01')
+  })
+})
+
+describe('streak', () => {
+  const now = dt('2026-12-02 09:00')
+  const r = [run('2026-11-26', '2026-12-01')]
+  it('counts from yesterday when not ticked', () => expect(streak(dailyOf(null, r), now, '00:00')).toBe(6))
+  it('counts today when ticked', () => expect(streak(dailyOf('2026-12-02 08:00', r), now, '00:00')).toBe(7))
+  it('is 0 after a gap', () => expect(streak(dailyOf(null, [run('2026-11-26', '2026-11-30')]), now, '00:00')).toBe(0))
+  it('is 1 with only today', () => expect(streak(dailyOf('2026-12-02 08:00', []), now, '00:00')).toBe(1))
+  it('uses runs beyond the shown days', () =>
+    expect(streak(dailyOf(null, [run('2026-10-23', '2026-12-01')]), now, '00:00')).toBe(40))
+})
+
+describe('labels', () => {
+  it('names a dot', () => {
+    expect(dotLabel({ day: '2026-11-30', done: true, today: false })).toBe('Mon 30 Nov: done')
+    expect(dotLabel({ day: '2026-12-01', done: false, today: false })).toBe('Tue 1 Dec: missed')
+    expect(dotLabel({ day: '2026-12-02', done: true, today: true })).toBe('Today: done')
+  })
+  it('names a streak', () => {
+    expect(streakLabel(1)).toBe('1 day in a row')
+    expect(streakLabel(12)).toBe('12 days in a row')
   })
 })

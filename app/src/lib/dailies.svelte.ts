@@ -1,7 +1,7 @@
 // The window's Dailies: the list, the reset time, `now`, and the timers that redraw it.
 import { errorMessage } from '../api'
 import type { MainArea } from './mainArea.svelte'
-import { DEFAULT_RESET, dailiesItem, groups, isChecked, nextReset } from './dailies'
+import { DEFAULT_DAYS_SHOWN, DEFAULT_RESET, dailiesItem, groups, isChecked, nextReset, type DayDot } from './dailies'
 import type { StatusItem } from './status'
 import type { BlockId, Command, DailyView, Notice, Output } from './types'
 
@@ -27,6 +27,8 @@ export class Dailies {
   /** The dailies in file order; null until the first answer and after `forget`. */
   list = $state.raw<DailyView[] | null>(null)
   reset = $state(DEFAULT_RESET)
+  /** `[dailies] days_shown`: how many day dots a row shows. */
+  daysShown = $state(DEFAULT_DAYS_SHOWN)
   /** Whether the view shows the ticked dailies; closed at start, kept while the app runs. */
   doneOpen = $state(false)
   now = $state(new Date())
@@ -66,9 +68,22 @@ export class Dailies {
   }
 
   setReset(r: string): void {
+    const changed = r !== this.reset
     this.reset = r
     this.now = this.env.now()
     if (this.started) this.armReset()
+    // The seed day of an old `checked::` is computed in the core with the reset, so the list is read again.
+    if (changed && this.list !== null) void this.load({ quiet: true })
+  }
+
+  setDaysShown(n: number): void {
+    this.daysShown = n
+  }
+
+  /** A click on a day dot: today is the tick, an earlier day is written as a done day. */
+  async toggleDay(d: DailyView, dot: DayDot): Promise<void> {
+    if (dot.today) await (dot.done ? this.uncheck(d) : this.check(d))
+    else await this.send({ type: 'dailies.setDay', id: d.id, shown: d.text, day: dot.day, done: !dot.done })
   }
 
   async open(): Promise<void> {

@@ -48,6 +48,65 @@ export function nextReset(now: Date, reset: string): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m)
 }
 
+/** The reset day of `now` (`YYYY-MM-DD`): the day of the latest reset, so 01:30 with a 04:00 reset is still yesterday. */
+export function periodDay(now: Date, reset: string): string {
+  return lastReset(now, reset).slice(0, 10)
+}
+
+/** `day` (`YYYY-MM-DD`) moved by `n` days; computed in UTC, so summer time never skips or repeats a day. */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
+}
+
+export interface DayDot {
+  day: string
+  done: boolean
+  today: boolean
+}
+
+const inRuns = (d: DailyView, day: string) => d.done.some((r) => r.from <= day && day <= r.to)
+
+/** The last `days` reset days, oldest first: earlier days from the done runs, today from the tick (a run holding today does not count). */
+export function dayDots(d: DailyView, now: Date, reset: string, days: number): DayDot[] {
+  const today = periodDay(now, reset)
+  const dots: DayDot[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const day = addDays(today, -i)
+    dots.push(i === 0 ? { day, done: isChecked(d.checked, now, reset), today: true } : { day, done: inRuns(d, day), today: false })
+  }
+  return dots
+}
+
+/** The days in a row, from today when it is ticked, else from yesterday; every done run counts, not only the shown days. */
+export function streak(d: DailyView, now: Date, reset: string): number {
+  const today = periodDay(now, reset)
+  let n = 0
+  if (isChecked(d.checked, now, reset)) n = 1
+  let day = addDays(today, -1)
+  while (inRuns(d, day)) {
+    n++
+    day = addDays(day, -1)
+  }
+  return n
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** `Mon 30 Nov: done`, `Tue 1 Dec: missed`, `Today: done`. */
+export function dotLabel(dot: DayDot): string {
+  const state = dot.done ? 'done' : 'missed'
+  if (dot.today) return `Today: ${state}`
+  const [y, m, d] = dot.day.split('-').map(Number)
+  const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+  return `${wd} ${d} ${MONTHS[m - 1]}: ${state}`
+}
+
+export function streakLabel(n: number): string {
+  return n === 1 ? '1 day in a row' : `${n} days in a row`
+}
+
 export function groups(
   list: DailyView[],
   now: Date,

@@ -9,6 +9,10 @@ export function daysProblem(v: string): string | null {
   return whole(v, 1, 3650) ? null : 'Enter whole days from 1 to 3650.'
 }
 
+export function daysShownProblem(v: string): string | null {
+  return whole(v, 0, 31) ? null : 'Enter a whole number from 0 to 31.'
+}
+
 /** The number keys `ConfigView.replaced` names when the file's value is refused and read as the default (the core's labels). */
 export const REPLACED = {
   commitDelay: '[git] commit_delay_minutes',
