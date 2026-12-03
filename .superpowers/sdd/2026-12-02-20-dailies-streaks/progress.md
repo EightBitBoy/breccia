@@ -106,3 +106,5 @@ Task 7: review → 1 Important (step 170 drag-from-dots check has no positive co
 Task 7: minor (deferred): 172 uses add/delete barrier instead of reopen (F13); @DAY@ false fail across midnight; config.toml gains days_shown line after 173; 169 no-write check lacks a wait; showRow169 loose first wait. (Comments for midnight/config asked in round 1.)
 Task 7: fix round 1/5 (1 addressed, 0 open — step 170 positive control + RED; commits 6a3b84c..ceb0f07)
 Task 7: complete (commits e1bab80..ceb0f07, review clean after round 1). e2e 295 PASS (implementer).
+Task 8: dispatched (sonnet), BASE 7ee35b8
+Task 8: complete (commits 7ee35b8..3456aaa, review clean; 1 minor: tabindex -1 is on every dot, not only earlier ones).
