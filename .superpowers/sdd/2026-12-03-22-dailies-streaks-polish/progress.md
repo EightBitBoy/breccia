@@ -24,3 +24,7 @@ Task 1: complete (commits 563e01b..350e7a1, review clean; opus review: spec ✅,
 - Ruling: Minor 3 (step 177's ArrowLeft/Home pass via the focus redirect alone; unit tests cover the key logic) and Minor 4 (a mouse click on a half-cut dot still marks it) go to the follow-ups — cost if wrong: a gap only unit tests close / an exact-width edge.
 - ⚠️ Space key-up click on the newly focused dot: step 177's byte check would catch a stray click and passes — accepted.
 
+## Task 2
+Task 2: complete (commits f606d45..1e0e6e1, review clean; sonnet review: spec ✅, F10 clear path read by hand and correct, 1 Minor). Controller e2e: exit 0, 299 PASS.
+- Ruling: Minor (dailies.ts:143 doc line at 173 chars) goes to Task 4 with the other long lines — cost if wrong: one long line.
+
