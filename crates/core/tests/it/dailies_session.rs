@@ -72,7 +72,7 @@ fn check_and_uncheck_write_the_line() {
     );
     assert_eq!(
         read(&t),
-        "- Check emails\n  checked:: 2026-10-29 14:05\n- Water\n"
+        "- Check emails\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-29\n- Water\n"
     );
     assert_eq!(l2[0].2.as_deref(), Some("2026-10-29 14:05"));
     assert_eq!(l2[1].2, None);
@@ -220,7 +220,7 @@ fn a_change_on_disk_is_read_before_writing() {
     );
     assert_eq!(
         read(&t),
-        "- a\n  note:: x\n- b\n  checked:: 2026-10-29 14:05\n- Outside\n"
+        "- a\n  note:: x\n- b\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-29\n- Outside\n"
     );
     // Daily b kept its id; the new one has its own.
     assert_eq!(l2[1].0, l[1].0);
@@ -327,7 +327,10 @@ fn a_hand_written_file_survives_every_command() {
         json!({"type": "dailies.check", "id": c, "shown": "c"}),
     );
     let lf = src.replace("\r\n", "\n");
-    let checked = lf.replace("- c\n", "- c\n  checked:: 2026-10-29 14:05\n");
+    let checked = lf.replace(
+        "- c\n",
+        "- c\n  checked:: 2026-10-29 14:05\n  done:: 2026-10-29\n",
+    );
     assert_eq!(bytes(&t), checked);
     ok(
         &mut s,

@@ -4292,8 +4292,14 @@ try {
   // breccia/dailies.md (or config.toml) on disk.
   const dailiesFile = join(folder, 'breccia', 'dailies.md')
   const STAMP = '@STAMP@'
+  const DAY = '@DAY@' // the day a tick writes into `done::`
   const stampRe = (expected) =>
-    new RegExp(`^${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(STAMP, '(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2})')}$`)
+    new RegExp(
+      `^${expected
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replaceAll(STAMP, '(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2})')
+        .replaceAll(DAY, '(\\d{4}-\\d{2}-\\d{2})')}$`,
+    )
   /** Waits until the file matches `expected` with each STAMP any `YYYY-MM-DD HH:MM`; every such stamp is within two minutes of now. */
   const waitDailies = async (step, expected) => {
     const re = stampRe(expected)
@@ -4303,7 +4309,8 @@ try {
     assert(m, `${step}: dailies.md is ${JSON.stringify(readAt(dailiesFile))}, not ${JSON.stringify(expected)}`)
     for (const s of m.slice(1)) {
       const t = new Date(s.replace(' ', 'T')).getTime()
-      assert(Math.abs(Date.now() - t) < 2 * 60_000, `${step}: stamp ${s} is not within two minutes of now`)
+      if (s.length === 10) assert(Math.abs(Date.now() - new Date(s + 'T12:00').getTime()) < 36 * 3_600_000, `${step}: day ${s} is not today`)
+      else assert(Math.abs(Date.now() - t) < 2 * 60_000, `${step}: stamp ${s} is not within two minutes of now`)
     }
   }
   const dRows = page.locator('[data-testid="daily-row"]')
@@ -4351,7 +4358,7 @@ try {
   // restores the bytes. The section stays open for the later steps.
   const dFold = page.locator('[data-testid="dailies-fold"]')
   await dRow('Check emails').locator('[data-testid="daily-check"]').click()
-  await waitDailies('139 ticked', '- Check emails\n  checked:: @STAMP@\n- Water the plants\n')
+  await waitDailies('139 ticked', '- Check emails\n  checked:: @STAMP@\n  done:: @DAY@\n- Water the plants\n')
   await waitFor('139 the ticked row is hidden', dTexts, ['Water the plants'])
   await waitFor('139 the Done header', async () => (await dFold.textContent()).replace('▸', '').trim(), 'Done (1)')
   assert((await dFold.getAttribute('aria-expanded')) === 'false', '139 the Done section starts open')
@@ -4370,9 +4377,9 @@ try {
 
   // 140: all ticked: the check mark and the note; the status item opens Dailies from a page; Back returns to the page
   await dRow('Check emails').locator('[data-testid="daily-check"]').click()
-  await waitDailies('140 first ticked', '- Check emails\n  checked:: @STAMP@\n- Water the plants\n')
+  await waitDailies('140 first ticked', '- Check emails\n  checked:: @STAMP@\n  done:: @DAY@\n- Water the plants\n')
   await dRow('Water the plants').locator('[data-testid="daily-check"]').click()
-  await waitDailies('140 both ticked', '- Check emails\n  checked:: @STAMP@\n- Water the plants\n  checked:: @STAMP@\n')
+  await waitDailies('140 both ticked', '- Check emails\n  checked:: @STAMP@\n  done:: @DAY@\n- Water the plants\n  checked:: @STAMP@\n  done:: @DAY@\n')
   await waitFor('140 all done', dStatusText, 'Dailies ✓')
   await page.locator('[data-testid="dailies-done"]').filter({ hasText: 'All done for today' }).waitFor()
   await side.locator('[data-row="p:knob 137"]').click()
@@ -4395,19 +4402,19 @@ try {
   assert((await dRows.evaluateAll((rs) => rs.map((r) => r.dataset.checked))).join() === 'false,false', '141 a daily shows as checked')
   await waitFor('141 two open', dStatusText, 'Dailies 2 open')
   await dRow('Water the plants').locator('[data-testid="daily-check"]').click()
-  await waitDailies('141 ticked', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Check emails\n  checked:: 2000-01-01 00:00\n')
+  await waitDailies('141 ticked', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Check emails\n  checked:: 2000-01-01 00:00\n')
   console.log('PASS 141 an outside write shows at once; a tick keeps note:: and the old checked:: line byte for byte')
 
   // 142: edit inline, Alt Down, delete from the menu (Cancel and Esc keep the file, Delete removes the daily)
   await dRow('Check emails').locator('[data-testid="daily-text"]').click()
   await page.locator('[data-testid="daily-edit"]').fill('Check mails')
   await kb.press('Enter')
-  await waitDailies('142 edited', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Check mails\n  checked:: 2000-01-01 00:00\n')
+  await waitDailies('142 edited', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Check mails\n  checked:: 2000-01-01 00:00\n')
   await dAdd('Stretch')
-  await waitDailies('142 added', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Check mails\n  checked:: 2000-01-01 00:00\n- Stretch\n')
+  await waitDailies('142 added', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Check mails\n  checked:: 2000-01-01 00:00\n- Stretch\n')
   await dRow('Check mails').locator('[data-testid="daily-text"]').focus()
   await kb.press('Alt+ArrowDown')
-  await waitDailies('142 moved', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Stretch\n- Check mails\n  checked:: 2000-01-01 00:00\n')
+  await waitDailies('142 moved', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Stretch\n- Check mails\n  checked:: 2000-01-01 00:00\n')
   const confirm142 = page.locator('[data-testid="confirm-dialog"]')
   const kept142 = readAt(dailiesFile)
   // Barrier: the next real writes (add a daily, delete it again) go through the same queue as a write sent by the
@@ -4439,7 +4446,7 @@ try {
   await page.locator('[data-op="delete"]').click()
   await confirm142.waitFor()
   await page.locator('[data-testid="dialog-ok"]').click()
-  await waitDailies('142 deleted', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Check mails\n  checked:: 2000-01-01 00:00\n')
+  await waitDailies('142 deleted', '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Check mails\n  checked:: 2000-01-01 00:00\n')
   await waitFor('142 two rows', () => dRows.count(), 2)
   // Emptying a daily's text asks to delete it: Cancel keeps it with its text; emptied, left by a click, then Delete
   const kept142b = readAt(dailiesFile)
@@ -4483,7 +4490,7 @@ try {
   await page.mouse.up()
   await waitDailies(
     '143 dragged',
-    '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n- Stretch\n- Read\n- Check mails\n  checked:: 2000-01-01 00:00\n',
+    '- Water the plants\n  note:: keep\n  checked:: @STAMP@\n  done:: @DAY@\n- Stretch\n- Read\n- Check mails\n  checked:: 2000-01-01 00:00\n',
   )
   await waitFor('143 the view follows the drag', dTexts, ['Stretch', 'Read', 'Check mails', 'Water the plants'])
   console.log('PASS 143 the drag handle shows on hover; dragging a daily by it below another reorders the open group and the file')
@@ -4567,7 +4574,7 @@ try {
   await edit146.waitFor({ state: 'detached' })
   // Barrier: the next real write (a tick) shows the whole file; an edit sent by Esc would be in it.
   await dRow('Menu').locator('[data-testid="daily-check"]').click()
-  await waitDailies('146 ticked, text unchanged', '- Menu\n  checked:: @STAMP@\n')
+  await waitDailies('146 ticked, text unchanged', '- Menu\n  checked:: @STAMP@\n  done:: @DAY@\n')
   const confirm146 = page.locator('[data-testid="confirm-dialog"]')
   await dRow('Menu').click({ button: 'right' })
   await page.locator('[data-op="delete"]').click()

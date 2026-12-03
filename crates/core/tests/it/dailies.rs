@@ -1,12 +1,23 @@
 use breccia_core::dailies::*;
 use breccia_core::{BlockId, Document, EditError, IdGen, parse};
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 
 fn at(h: u32, m: u32, s: u32) -> NaiveDateTime {
     NaiveDate::from_ymd_opt(2026, 11, 18)
         .unwrap()
         .and_hms_opt(h, m, s)
         .unwrap()
+}
+
+fn rule() -> DayRule {
+    DayRule {
+        reset: NaiveTime::MIN,
+        days: 10,
+    }
+}
+
+fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+    NaiveDate::from_ymd_opt(y, m, day).unwrap()
 }
 
 fn doc(src: &str) -> Document {
@@ -48,15 +59,15 @@ fn checked_at_reads_the_three_forms() {
 fn check_writes_one_line() {
     let mut d = doc("- Check emails\n- Water\n");
     let first = id(&d, 0);
-    d.check_daily(first, at(7, 42, 31)).unwrap();
+    d.check_daily(first, at(7, 42, 31), rule()).unwrap();
     assert_eq!(
         d.render(),
-        "- Check emails\n  checked:: 2026-11-18 07:42\n- Water\n"
+        "- Check emails\n  checked:: 2026-11-18 07:42\n  done:: 2026-11-18\n- Water\n"
     );
-    d.check_daily(first, at(8, 0, 0)).unwrap();
+    d.check_daily(first, at(8, 0, 0), rule()).unwrap();
     assert_eq!(
         d.render(),
-        "- Check emails\n  checked:: 2026-11-18 08:00\n- Water\n"
+        "- Check emails\n  checked:: 2026-11-18 08:00\n  done:: 2026-11-18\n- Water\n"
     );
 }
 
@@ -68,13 +79,14 @@ fn check_writes_in_place_of_the_first_checked_line() {
   checked:: 2026-11-16 01:00
 ");
     let a = id(&d, 0);
-    d.check_daily(a, at(8, 0, 0)).unwrap();
+    d.check_daily(a, at(8, 0, 0), rule()).unwrap();
     // The first `checked::` line takes the new time; later ones go (one tick per daily).
     assert_eq!(
         d.render(),
         "- a
   checked:: 2026-11-18 08:00
   note:: x
+  done:: 2026-11-17..2026-11-18
 "
     );
 }
@@ -85,10 +97,10 @@ fn uncheck_removes_every_checked_line() {
         "- a\n  checked:: 2026-11-18 07:42\n  note:: x\n  checked:: 2026-11-17 01:00\n  other:: y\n- b\n",
     );
     let a = id(&d, 0);
-    d.uncheck_daily(a).unwrap();
+    d.uncheck_daily(a, at(9, 0, 0), rule()).unwrap();
     assert_eq!(d.render(), "- a\n  note:: x\n  other:: y\n- b\n");
     // Nothing to remove: no change.
-    d.uncheck_daily(a).unwrap();
+    d.uncheck_daily(a, at(9, 0, 0), rule()).unwrap();
     assert_eq!(d.render(), "- a\n  note:: x\n  other:: y\n- b\n");
 }
 
@@ -97,24 +109,43 @@ fn edit_keeps_everything_after_the_first_line() {
     let src = "- a\n  note:: x\n  checked:: 2026-11-18 07:42\n  more\n- z\n";
     let mut d = doc(src);
     let a = id(&d, 0);
-    d.edit_daily(a, "b").unwrap();
+    d.edit_daily(a, "b", at(9, 0, 0), rule()).unwrap();
     assert_eq!(
         d.render(),
         "- b\n  note:: x\n  checked:: 2026-11-18 07:42\n  more\n- z\n"
     );
     for t in ["", "  "] {
-        assert_eq!(d.edit_daily(a, t), Err(EditError::EmptyDaily), "{t:?}");
+        assert_eq!(
+            d.edit_daily(a, t, at(9, 0, 0), rule()),
+            Err(EditError::EmptyDaily),
+            "{t:?}"
+        );
     }
-    assert_eq!(d.edit_daily(a, "x\ny"), Err(EditError::MultiLineDaily));
+    assert_eq!(
+        d.edit_daily(a, "x\ny", at(9, 0, 0), rule()),
+        Err(EditError::MultiLineDaily)
+    );
     let before = d.render();
-    assert_eq!(d.edit_daily(a, "```"), Err(EditError::WouldChangeStructure));
+    assert_eq!(
+        d.edit_daily(a, "```", at(9, 0, 0), rule()),
+        Err(EditError::WouldChangeStructure)
+    );
     assert_eq!(d.render(), before);
 
     let mut n = doc("- a\n\t- child\n");
     let child = id(&n, 1);
-    assert_eq!(n.edit_daily(child, "x"), Err(EditError::NotADaily));
-    assert_eq!(n.check_daily(child, at(1, 0, 0)), Err(EditError::NotADaily));
-    assert_eq!(n.uncheck_daily(child), Err(EditError::NotADaily));
+    assert_eq!(
+        n.edit_daily(child, "x", at(9, 0, 0), rule()),
+        Err(EditError::NotADaily)
+    );
+    assert_eq!(
+        n.check_daily(child, at(1, 0, 0), rule()),
+        Err(EditError::NotADaily)
+    );
+    assert_eq!(
+        n.uncheck_daily(child, at(1, 0, 0), rule()),
+        Err(EditError::NotADaily)
+    );
     assert_eq!(n.move_daily(child, None), Err(EditError::NotADaily));
     let a = id(&n, 0);
     assert_eq!(n.move_daily(a, Some(child)), Err(EditError::NotADaily));
@@ -216,13 +247,267 @@ fn ops_touch_only_their_lines() {
         .map(|b| b.raw().map(String::from))
         .collect();
     let c = id(&d, 3);
-    d.check_daily(c, at(7, 42, 0)).unwrap();
+    d.check_daily(c, at(7, 42, 0), rule()).unwrap();
     for (i, raw) in raws.iter().enumerate().take(3) {
         assert_eq!(&d.blocks()[i].raw().map(String::from), raw, "block {i}");
     }
     d.to_lf();
-    let expected = src
-        .replace("\r\n", "\n")
-        .replace("- c\n", "- c\n  checked:: 2026-11-18 07:42\n");
+    let expected = src.replace("\r\n", "\n").replace(
+        "- c\n",
+        "- c\n  checked:: 2026-11-18 07:42\n  done:: 2026-11-18\n",
+    );
     assert_eq!(d.render(), expected);
+}
+
+// ---- plan 20: the `done::` line ----
+
+fn t(h: u32, m: u32) -> NaiveTime {
+    NaiveTime::from_hms_opt(h, m, 0).unwrap()
+}
+
+/// Today is 2026-12-02 in the cases below.
+fn now(h: u32, m: u32) -> NaiveDateTime {
+    d(2026, 12, 2).and_hms_opt(h, m, 0).unwrap()
+}
+
+fn rule_at(reset: NaiveTime, days: u32) -> DayRule {
+    DayRule { reset, days }
+}
+
+#[test]
+fn period_day_follows_the_reset() {
+    // The same table is read by the window's test (`dailies.test.ts`).
+    let cases: serde_json::Value =
+        serde_json::from_str(include_str!("period_day_cases.json")).unwrap();
+    let cases = cases.as_array().unwrap();
+    assert_eq!(cases.len(), 5);
+    for c in cases {
+        let at =
+            NaiveDateTime::parse_from_str(c["at"].as_str().unwrap(), "%Y-%m-%d %H:%M").unwrap();
+        let reset = NaiveTime::parse_from_str(c["reset"].as_str().unwrap(), "%H:%M").unwrap();
+        let day = NaiveDate::parse_from_str(c["day"].as_str().unwrap(), "%Y-%m-%d").unwrap();
+        assert_eq!(period_day(at, reset), day, "{c}");
+    }
+}
+
+#[test]
+fn done_parses_hand_written_lines() {
+    let line = "2026-11-24, 2026-11-26..2026-11-28, 2026-12-01";
+    let p = DoneDays::parse(line);
+    assert_eq!(p.runs.len(), 3);
+    assert_eq!(p.render(), line);
+    let p = DoneDays::parse("2026-11-26 .. 2026-11-28");
+    assert_eq!(p.runs, vec![(d(2026, 11, 26), d(2026, 11, 28))]);
+    assert_eq!(
+        DoneDays::parse("2026-11-24, 2026-11-25").render(),
+        "2026-11-24..2026-11-25"
+    );
+    assert_eq!(
+        DoneDays::parse("2026-11-26, 2026-11-26..2026-11-27").render(),
+        "2026-11-26..2026-11-27"
+    );
+    let p = DoneDays::parse("2026-11-28..2026-11-26");
+    assert_eq!(p.unread, vec!["2026-11-28..2026-11-26".to_string()]);
+    assert!(p.runs.is_empty());
+    let p = DoneDays::parse("soon, 2026-11-24, 31.11., 2026-02-30");
+    assert_eq!(p.runs, vec![(d(2026, 11, 24), d(2026, 11, 24))]);
+    assert_eq!(p.render(), "2026-11-24, soon, 31.11., 2026-02-30");
+    assert_eq!(DoneDays::parse("2026-11-24,, ").render(), "2026-11-24");
+    assert!(DoneDays::parse("").is_empty());
+}
+
+#[test]
+fn done_days_merges_every_line_and_seeds() {
+    let r = NaiveTime::MIN;
+    let p = done_days("a\ndone:: 2026-11-24\ndone:: 2026-11-25", r);
+    assert_eq!(p.runs, vec![(d(2026, 11, 24), d(2026, 11, 25))]);
+    let p = done_days("a\nchecked:: 2026-11-30 07:00", r);
+    assert_eq!(p.runs, vec![(d(2026, 11, 30), d(2026, 11, 30))]);
+    let p = done_days("a\nchecked:: 2026-11-30 01:30", t(4, 0));
+    assert_eq!(p.runs, vec![(d(2026, 11, 29), d(2026, 11, 29))]);
+    assert!(done_days("a\nchecked:: 2026-11-30 07:00\ndone::", r).is_empty());
+    assert!(done_days("a\nplain\ndone:: 2026-11-24", r).is_empty());
+}
+
+#[test]
+fn set_splits_and_joins() {
+    let mut p = DoneDays::parse("2026-11-24..2026-11-29");
+    p.set(d(2026, 11, 27), false);
+    assert_eq!(p.render(), "2026-11-24..2026-11-26, 2026-11-28..2026-11-29");
+    assert!(!p.has(d(2026, 11, 27)));
+    assert!(p.has(d(2026, 11, 26)));
+    p.set(d(2026, 11, 27), true);
+    assert_eq!(p.render(), "2026-11-24..2026-11-29");
+    let mut p = DoneDays::parse("soon");
+    p.set(d(2026, 11, 27), true);
+    assert_eq!(p.render(), "2026-11-27, soon");
+    p.set(d(2026, 11, 27), false);
+    assert_eq!(p.render(), "soon");
+}
+
+fn tidied(value: &str, days: u32) -> String {
+    let mut p = DoneDays::parse(value);
+    p.tidy(d(2026, 12, 2), days);
+    p.render()
+}
+
+#[test]
+fn tidy_keeps_the_streak_run() {
+    assert_eq!(
+        tidied("2026-10-01..2026-12-01", 10),
+        "2026-10-01..2026-12-01"
+    );
+    assert_eq!(
+        tidied(
+            "2026-11-01..2026-11-10, 2026-11-20..2026-11-25, 2026-11-30..2026-12-01",
+            10
+        ),
+        "2026-11-23..2026-11-25, 2026-11-30..2026-12-01"
+    );
+    assert_eq!(
+        tidied("2026-10-01..2026-12-02", 10),
+        "2026-10-01..2026-12-02"
+    );
+    assert_eq!(tidied("2026-12-05", 10), "2026-12-05");
+}
+
+#[test]
+fn tidy_cuts_a_broken_run() {
+    assert_eq!(
+        tidied("2026-10-01..2026-11-29", 10),
+        "2026-11-23..2026-11-29"
+    );
+    assert_eq!(
+        tidied("2026-11-20..2026-11-25, 2026-11-30..2026-12-01", 0),
+        "2026-11-30..2026-12-01"
+    );
+    assert_eq!(tidied("2026-11-20..2026-11-25", 0), "");
+    assert_eq!(tidied("soon, 2026-11-20..2026-11-25", 0), "soon");
+    assert_eq!(
+        tidied("soon, 2026-10-01..2026-11-29", 10),
+        "2026-11-23..2026-11-29, soon"
+    );
+}
+
+fn run_text(src: &str, f: impl FnOnce(&mut Document, BlockId)) -> String {
+    let mut doc = doc(src);
+    let a = id(&doc, 0);
+    f(&mut doc, a);
+    doc.render()
+}
+
+#[test]
+fn check_writes_today_into_done() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    assert_eq!(
+        run_text("- a\n  checked:: 2026-11-30 07:00\n", |d, a| d
+            .check_daily(a, now(8, 15), r)
+            .unwrap()),
+        "- a\n  checked:: 2026-12-02 08:15\n  done:: 2026-11-30, 2026-12-02\n"
+    );
+    assert_eq!(
+        run_text("- a\n  done:: 2026-11-30..2026-12-01\n", |d, a| d
+            .check_daily(a, now(8, 15), r)
+            .unwrap()),
+        "- a\n  done:: 2026-11-30..2026-12-02\n  checked:: 2026-12-02 08:15\n"
+    );
+    // At 01:30 with the reset at 04:00 the day is still 12-01.
+    let r4 = rule_at(t(4, 0), 10);
+    assert_eq!(
+        run_text("- a\n", |d, a| d.check_daily(a, now(1, 30), r4).unwrap()),
+        "- a\n  checked:: 2026-12-02 01:30\n  done:: 2026-12-01\n"
+    );
+}
+
+#[test]
+fn uncheck_removes_today() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    assert_eq!(
+        run_text(
+            "- a\n  checked:: 2026-12-02 08:15\n  done:: 2026-11-30..2026-12-02\n",
+            |d, a| d.uncheck_daily(a, now(9, 0), r).unwrap()
+        ),
+        "- a\n  done:: 2026-11-30..2026-12-01\n"
+    );
+    assert_eq!(
+        run_text("- a\n  checked:: 2026-12-02 08:15\n", |d, a| d
+            .uncheck_daily(a, now(9, 0), r)
+            .unwrap()),
+        "- a\n"
+    );
+}
+
+#[test]
+fn clearing_the_seed_leaves_an_empty_line() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    let out = run_text("- a\n  checked:: 2026-11-29 07:00\n", |d, a| {
+        d.set_daily_day(a, d_(2026, 11, 29), false, now(9, 0), r)
+            .unwrap()
+    });
+    assert_eq!(out, "- a\n  checked:: 2026-11-29 07:00\n  done::\n");
+    assert!(
+        done_days(
+            "a
+checked:: 2026-11-29 07:00
+done::",
+            NaiveTime::MIN
+        )
+        .is_empty()
+    );
+}
+
+fn d_(y: i32, m: u32, day: u32) -> NaiveDate {
+    d(y, m, day)
+}
+
+#[test]
+fn set_daily_day_refuses_today_and_later() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    let mut doc = doc("- a\n  done:: 2026-11-30\n");
+    let a = id(&doc, 0);
+    for day in [d(2026, 12, 2), d(2026, 12, 3)] {
+        assert_eq!(
+            doc.set_daily_day(a, day, true, now(9, 0), r),
+            Err(EditError::DayNotPast)
+        );
+    }
+    assert_eq!(doc.render(), "- a\n  done:: 2026-11-30\n");
+    doc.set_daily_day(a, d(2026, 12, 1), true, now(9, 0), r)
+        .unwrap();
+    assert_eq!(doc.render(), "- a\n  done:: 2026-11-30..2026-12-01\n");
+}
+
+#[test]
+fn edit_tidies_only_an_existing_line() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    assert_eq!(
+        run_text("- a\n  done:: 2026-11-01, 2026-12-01\n", |d, a| d
+            .edit_daily(a, "b", now(9, 0), r)
+            .unwrap()),
+        "- b\n  done:: 2026-12-01\n"
+    );
+    assert_eq!(
+        run_text("- a\n  checked:: 2026-11-30 07:00\n", |d, a| d
+            .edit_daily(a, "b", now(9, 0), r)
+            .unwrap()),
+        "- b\n  checked:: 2026-11-30 07:00\n"
+    );
+}
+
+#[test]
+fn unread_text_survives_every_write() {
+    let r = rule_at(NaiveTime::MIN, 10);
+    let src = "- a\n  done:: soon, 2026-11-01\n";
+    let outs = [
+        run_text(src, |d, a| d.check_daily(a, now(9, 0), r).unwrap()),
+        run_text(src, |d, a| d.uncheck_daily(a, now(9, 0), r).unwrap()),
+        run_text(src, |d, a| {
+            d.set_daily_day(a, d_(2026, 12, 1), true, now(9, 0), r)
+                .unwrap()
+        }),
+        run_text(src, |d, a| d.edit_daily(a, "b", now(9, 0), r).unwrap()),
+    ];
+    for o in outs {
+        assert!(o.contains("soon"), "{o:?}");
+    }
 }

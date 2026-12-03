@@ -1,8 +1,9 @@
 //! The list of dailies (`breccia/dailies.md`): a plain outline file whose top-level blocks
 //! are the dailies. A daily's first line is its text; `checked:: <date> <time>` among the
-//! property lines after it says when it was last checked.
+//! property lines after it says when it was last checked, and `done:: <days>` says on which
+//! days it was done (plan 20).
 
-use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use chrono::{Days, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 
 use crate::error::EditError;
 use crate::inline;
@@ -10,6 +11,192 @@ use crate::outline::{BlockId, Document, IdGen};
 
 /// How a `checked::` line writes the time: local, to the minute.
 pub const CHECKED_FORMAT: &str = "%Y-%m-%d %H:%M";
+
+/// The key of the property line that lists the days a daily was done.
+pub const DONE_KEY: &str = "done";
+
+/// The reset day of a moment (R1): its date when its wall time is at or after `reset`, else the
+/// date before.
+pub fn period_day(at: NaiveDateTime, reset: NaiveTime) -> NaiveDate {
+    if at.time() >= reset {
+        at.date()
+    } else {
+        at.date().pred_opt().unwrap_or(at.date())
+    }
+}
+
+/// What decides which day a write is for and how far back a `done::` line is kept.
+#[derive(Clone, Copy, Debug)]
+pub struct DayRule {
+    pub reset: NaiveTime,
+    /// How many days the window shows (today and the days before it).
+    pub days: u32,
+}
+
+/// The days of a `done::` line: sorted, merged runs of days, and the pieces that are not days
+/// (kept as they were, never dropped).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DoneDays {
+    /// Sorted, merged, `from <= to`.
+    pub runs: Vec<(NaiveDate, NaiveDate)>,
+    pub unread: Vec<String>,
+}
+
+impl DoneDays {
+    /// Reads the comma-separated value of a `done::` line.
+    pub fn parse(value: &str) -> DoneDays {
+        let mut out = DoneDays::default();
+        for piece in value.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+            let run = match piece.split_once("..") {
+                Some((a, b)) => plain_day(a.trim()).zip(plain_day(b.trim())),
+                None => plain_day(piece).map(|d| (d, d)),
+            };
+            match run {
+                Some((from, to)) if from <= to => out.runs.push((from, to)),
+                _ => out.unread.push(piece.to_string()),
+            }
+        }
+        out.merge();
+        out
+    }
+
+    fn merge(&mut self) {
+        self.runs.sort();
+        let mut merged: Vec<(NaiveDate, NaiveDate)> = Vec::with_capacity(self.runs.len());
+        for &(from, to) in &self.runs {
+            match merged.last_mut() {
+                Some(last) if from <= last.1.succ_opt().unwrap_or(last.1) => {
+                    last.1 = last.1.max(to);
+                }
+                _ => merged.push((from, to)),
+            }
+        }
+        self.runs = merged;
+    }
+
+    /// Breccia's form of the value: the runs, then the unread pieces, separated by `, `.
+    pub fn render(&self) -> String {
+        let fmt = |d: NaiveDate| d.format("%Y-%m-%d").to_string();
+        let mut parts: Vec<String> = self
+            .runs
+            .iter()
+            .map(|&(a, b)| {
+                if a == b {
+                    fmt(a)
+                } else {
+                    format!("{}..{}", fmt(a), fmt(b))
+                }
+            })
+            .collect();
+        parts.extend(self.unread.iter().cloned());
+        parts.join(", ")
+    }
+
+    pub fn has(&self, day: NaiveDate) -> bool {
+        self.runs.iter().any(|&(a, b)| a <= day && day <= b)
+    }
+
+    /// Marks `day` done or not done, splitting or joining runs.
+    pub fn set(&mut self, day: NaiveDate, done: bool) {
+        if done {
+            self.runs.push((day, day));
+        } else {
+            let mut out = Vec::with_capacity(self.runs.len() + 1);
+            for &(a, b) in &self.runs {
+                if day < a || day > b {
+                    out.push((a, b));
+                    continue;
+                }
+                if a < day {
+                    out.push((a, day.pred_opt().unwrap_or(a)));
+                }
+                if day < b {
+                    out.push((day.succ_opt().unwrap_or(b), b));
+                }
+            }
+            self.runs = out;
+        }
+        self.merge();
+    }
+
+    /// R4: drops what lies before the window of `days` days ending today, except the streak run
+    /// (the run holding today or yesterday), and cuts a run that starts before the window.
+    /// Runs after today stay. Unread pieces stay.
+    pub fn tidy(&mut self, today: NaiveDate, days: u32) {
+        let first = match days {
+            0 => today.succ_opt().unwrap_or(today),
+            n => today
+                .checked_sub_days(Days::new(u64::from(n - 1)))
+                .unwrap_or(NaiveDate::MIN),
+        };
+        let yesterday = today.pred_opt().unwrap_or(today);
+        let mut out = Vec::with_capacity(self.runs.len());
+        for &(a, b) in &self.runs {
+            let streak = (a <= today && today <= b) || (a <= yesterday && yesterday <= b);
+            if streak || a > today {
+                out.push((a, b));
+            } else if b >= first {
+                out.push((a.max(first), b));
+            }
+        }
+        self.runs = out;
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.runs.is_empty() && self.unread.is_empty()
+    }
+}
+
+/// The days a daily was done: every `done::` property line merged. A daily with none reads its
+/// `checked::` day as done (the seed, R2).
+pub fn done_days(text: &str, reset: NaiveTime) -> DoneDays {
+    let props = inline::properties(text);
+    let values: Vec<&str> = props
+        .iter()
+        .filter(|(k, _)| k == DONE_KEY)
+        .map(|(_, v)| v.as_str())
+        .collect();
+    if !values.is_empty() {
+        return DoneDays::parse(&values.join(","));
+    }
+    let mut seed = DoneDays::default();
+    if let Some(at) = checked_at(text) {
+        let day = period_day(at, reset);
+        seed.runs.push((day, day));
+    }
+    seed
+}
+
+/// `text` with its `done::` line holding `done`: one line in the place of the first. An empty
+/// value is written `done::` while a `checked::` line is there (else the seed would bring the old
+/// tick back as a day), and the line goes otherwise (R2).
+fn with_done(text: &str, done: &DoneDays) -> String {
+    if done.is_empty() && !inline::has_property(text, "checked") {
+        return inline::with_property(text, DONE_KEY, None);
+    }
+    let out = inline::with_property(text, DONE_KEY, Some(&done.render()));
+    if !done.is_empty() {
+        return out;
+    }
+    // `with_property` writes `done:: `; an empty value has no trailing space.
+    let mut in_props = false;
+    out.split('\n')
+        .enumerate()
+        .map(|(i, l)| {
+            in_props = if i == 0 {
+                true
+            } else {
+                in_props && inline::property(l).is_some()
+            };
+            if i > 0 && in_props && l == "done:: " {
+                "done::"
+            } else {
+                l
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 /// The daily's text: the first line of the block's text.
 pub fn daily_text(text: &str) -> &str {
@@ -43,7 +230,7 @@ pub fn checked_at(text: &str) -> Option<NaiveDateTime> {
 }
 
 /// `YYYY-MM-DD` and nothing else.
-fn plain_day(s: &str) -> Option<NaiveDate> {
+pub(crate) fn plain_day(s: &str) -> Option<NaiveDate> {
     let ok = s.len() == 10
         && s.bytes()
             .enumerate()
@@ -65,6 +252,14 @@ fn one_line(text: &str) -> Result<String, EditError> {
     Ok(text.to_string())
 }
 
+/// `old` with its first line replaced; every line after it stays.
+fn with_first_line(old: &str, first: &str) -> String {
+    match old.split_once('\n') {
+        Some((_, rest)) => format!("{first}\n{rest}"),
+        None => first.to_string(),
+    }
+}
+
 impl Document {
     /// A daily is a top-level block.
     fn daily(&self, id: BlockId) -> Result<&crate::outline::Block, EditError> {
@@ -75,14 +270,29 @@ impl Document {
         Ok(block)
     }
 
+    /// Replaces the text of a daily with what `f` makes of the old one.
+    fn rewrite_daily(
+        &mut self,
+        id: BlockId,
+        f: impl FnOnce(&str) -> Result<String, EditError>,
+    ) -> Result<(), EditError> {
+        let block = self.daily(id)?;
+        let new = f(&block.text)?;
+        if new == block.text {
+            return Ok(());
+        }
+        self.replace_keeping_structure(id, &new)
+    }
+
     /// Appends a daily: a top-level block at the end. A text that would change the outline
     /// (it opens a code fence) is refused and leaves the document as it was.
     pub fn add_daily(&mut self, text: &str, ids: &mut IdGen) -> Result<BlockId, EditError> {
         let text = one_line(text)?;
         let snapshot = self.clone();
-        let result = self
-            .insert_after(None, "", ids)
-            .and_then(|id| self.edit_daily(id, &text).map(|()| id));
+        let result = self.insert_after(None, "", ids).and_then(|id| {
+            self.rewrite_daily(id, |old| Ok(with_first_line(old, &text)))
+                .map(|()| id)
+        });
         if result.is_err() {
             *self = snapshot;
         }
@@ -90,39 +300,81 @@ impl Document {
     }
 
     /// Writes one `checked:: <date> <time>` line, in the place of the first old one or after
-    /// the last property line.
-    pub fn check_daily(&mut self, id: BlockId, now: NaiveDateTime) -> Result<(), EditError> {
-        let block = self.daily(id)?;
-        let value = now.format(CHECKED_FORMAT).to_string();
-        let text = inline::with_property(&block.text, "checked", Some(&value));
-        if text == block.text {
-            return Ok(());
-        }
-        self.replace_keeping_structure(id, &text)
+    /// the last property line, and today (by the reset) into the `done::` line.
+    pub fn check_daily(
+        &mut self,
+        id: BlockId,
+        now: NaiveDateTime,
+        rule: DayRule,
+    ) -> Result<(), EditError> {
+        self.rewrite_daily(id, |old| {
+            let mut done = done_days(old, rule.reset);
+            let today = period_day(now, rule.reset);
+            done.set(today, true);
+            done.tidy(today, rule.days);
+            let value = now.format(CHECKED_FORMAT).to_string();
+            let text = inline::with_property(old, "checked", Some(&value));
+            Ok(with_done(&text, &done))
+        })
     }
 
-    /// Removes every `checked::` property line.
-    pub fn uncheck_daily(&mut self, id: BlockId) -> Result<(), EditError> {
-        let block = self.daily(id)?;
-        let text = inline::with_property(&block.text, "checked", None);
-        if text == block.text {
-            return Ok(());
-        }
-        self.replace_keeping_structure(id, &text)
+    /// Removes every `checked::` property line and today from the `done::` line.
+    pub fn uncheck_daily(
+        &mut self,
+        id: BlockId,
+        now: NaiveDateTime,
+        rule: DayRule,
+    ) -> Result<(), EditError> {
+        self.rewrite_daily(id, |old| {
+            let mut done = done_days(old, rule.reset);
+            let today = period_day(now, rule.reset);
+            done.set(today, false);
+            done.tidy(today, rule.days);
+            let text = inline::with_property(old, "checked", None);
+            Ok(with_done(&text, &done))
+        })
     }
 
-    /// Changes the first line; every line after it stays.
-    pub fn edit_daily(&mut self, id: BlockId, text: &str) -> Result<(), EditError> {
-        let block = self.daily(id)?;
-        let first = one_line(text)?;
-        let new = match block.text.split_once('\n') {
-            Some((_, rest)) => format!("{first}\n{rest}"),
-            None => first,
-        };
-        if new == block.text {
-            return Ok(());
+    /// Marks an earlier day done or not done. Today and later days are refused.
+    pub fn set_daily_day(
+        &mut self,
+        id: BlockId,
+        day: NaiveDate,
+        done: bool,
+        now: NaiveDateTime,
+        rule: DayRule,
+    ) -> Result<(), EditError> {
+        let today = period_day(now, rule.reset);
+        if day >= today {
+            return Err(EditError::DayNotPast);
         }
-        self.replace_keeping_structure(id, &new)
+        self.rewrite_daily(id, |old| {
+            let mut days = done_days(old, rule.reset);
+            days.set(day, done);
+            days.tidy(today, rule.days);
+            Ok(with_done(old, &days))
+        })
+    }
+
+    /// Changes the first line; every line after it stays. An existing `done::` line is
+    /// tidied, none is added.
+    pub fn edit_daily(
+        &mut self,
+        id: BlockId,
+        text: &str,
+        now: NaiveDateTime,
+        rule: DayRule,
+    ) -> Result<(), EditError> {
+        self.rewrite_daily(id, |old| {
+            let first = one_line(text)?;
+            let new = with_first_line(old, &first);
+            if !inline::has_property(&new, DONE_KEY) {
+                return Ok(new);
+            }
+            let mut done = done_days(&new, rule.reset);
+            done.tidy(period_day(now, rule.reset), rule.days);
+            Ok(with_done(&new, &done))
+        })
     }
 
     /// Removes a daily with whatever is nested under it.

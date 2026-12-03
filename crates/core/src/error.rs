@@ -33,6 +33,9 @@ pub enum EditError {
     EmptyDaily,
     #[error("A daily needs one line of text.")]
     MultiLineDaily,
+    /// A day was marked from its dot that is today or later.
+    #[error("Only a day before today can be marked from its dot.")]
+    DayNotPast,
     #[error("No state is in the cycle (Settings → States)")]
     NoCycle,
     /// A due date was set on a block that has no state.

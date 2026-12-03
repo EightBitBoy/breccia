@@ -315,6 +315,18 @@ impl Session {
         }
         let today = clock.today;
         let now = clock.now();
+        // Task 3 of plan 20 swaps this for the setting's `day_rule()`.
+        let rule = self.ws.as_ref().map_or(
+            crate::dailies::DayRule {
+                reset: chrono::NaiveTime::MIN,
+                days: 10,
+            },
+            |ws| crate::dailies::DayRule {
+                reset: chrono::NaiveTime::parse_from_str(&ws.config.dailies.reset, "%H:%M")
+                    .unwrap_or(chrono::NaiveTime::MIN),
+                days: 10,
+            },
+        );
         match req.command {
             Command::FolderOpen { path } => self.folder_open(&path),
             Command::FolderCreate { path } => self.folder_create(&path),
@@ -393,14 +405,15 @@ impl Session {
                 self.dailies_change(None, |d, ids| d.add_daily(&text, ids).map(|_| ()))
             }
             Command::DailiesCheck { id, shown } => {
-                self.dailies_change(Some((id, &shown)), |d, _| d.check_daily(id, now))
+                self.dailies_change(Some((id, &shown)), |d, _| d.check_daily(id, now, rule))
             }
             Command::DailiesUncheck { id, shown } => {
-                self.dailies_change(Some((id, &shown)), |d, _| d.uncheck_daily(id))
+                self.dailies_change(Some((id, &shown)), |d, _| d.uncheck_daily(id, now, rule))
             }
-            Command::DailiesEdit { id, text, shown } => {
-                self.dailies_change(Some((id, &shown)), |d, _| d.edit_daily(id, &text))
-            }
+            Command::DailiesEdit { id, text, shown } => self
+                .dailies_change(Some((id, &shown)), |d, _| {
+                    d.edit_daily(id, &text, now, rule)
+                }),
             Command::DailiesDelete { id, shown, nested } => {
                 self.dailies_change(Some((id, &shown)), |d, _| {
                     // Lines written under the daily since the question was asked: refuse, as when it is gone.
