@@ -200,7 +200,8 @@ pub fn done_days(text: &str, reset: NaiveTime) -> DoneDays {
 }
 
 /// [`done_days`] for a write: a seed (the text has no `done::` line) never lies after `today`, so
-/// a plain date read after midnight and before the reset counts as today's day.
+/// any `checked::` value later than today's day counts as today's day: a plain date read after
+/// midnight before the reset, a plain date days ahead, or a full time from a clock that is ahead.
 fn done_days_on(text: &str, reset: NaiveTime, today: NaiveDate) -> DoneDays {
     let mut done = done_days(text, reset);
     if !inline::has_property(text, DONE_KEY) {

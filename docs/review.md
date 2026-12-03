@@ -531,8 +531,9 @@ PASS); the items are what to look at by eye.
    day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. A
    hand-written plain date (`checked:: 2026-11-30`) counts as that day, also with the reset after midnight. By hand:
    open a folder from before with a daily ticked today, and look for the filled dot and a streak of 1; the file is
-   unchanged until you tick, untick or click a dot. When Breccia writes the daily, a plain date later than today's
-   day (after midnight, before the reset) counts as today's day, so the seed never lands after today.
+   unchanged until you tick, untick or click a dot. When Breccia writes the daily, a `checked::` value that falls after
+   today's day (a plain date after midnight before the reset, a plain date days ahead, or a full time from a clock that
+   is ahead) counts as today's day, so the seed never lands after today.
 170. [ ] **Open question: a very narrow window.** Today's dot and the streak always stay and the oldest dots drop off at
    the left. At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in
    the middle of a word. Option: the text keeps about 6 em, but then today's dot can be cut off at the right. Say which

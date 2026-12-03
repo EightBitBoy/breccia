@@ -1215,8 +1215,8 @@ links, no tags, and no place in the graph.
   in its order. Empty pieces (`,,`, a last comma) are not text and go.
 - **The seed.** A daily with no `done::` line counts the day of its `checked::` time as done, so a file from before
   version 11 starts with its last tick. A plain date (`checked:: 2026-11-30`) counts as that day, whatever the reset.
-  When Breccia writes the daily, a plain date later than today's day (read after midnight, before the reset) counts
-  as today's day.
+  When Breccia writes the daily, a `checked::` value that falls after today's day counts as today's day: a plain date
+  read after midnight before the reset, a plain date several days ahead, or a full time from a clock that is ahead.
   Once the daily has a `done::` line, the `checked::` line adds nothing. When Breccia writes a daily and no day and no
   unread piece is left, it writes an empty `done::` line if a `checked::` line is there (else the old tick would come
   back as a day), and no `done::` line otherwise.

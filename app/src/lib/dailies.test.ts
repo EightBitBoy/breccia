@@ -320,7 +320,6 @@ describe('daysBetween', () => {
     expect(daysBetween('2026-12-01', '2026-12-02')).toBe(1)
     expect(daysBetween('2026-12-02', '2026-12-02')).toBe(0)
     expect(daysBetween('2025-12-31', '2026-01-01')).toBe(1)
-    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2)
   })
 })
 

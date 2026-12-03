@@ -653,6 +653,17 @@ fn a_plain_checked_date_after_today_seeds_today_on_a_write() {
 }
 
 #[test]
+fn a_checked_time_after_today_seeds_today_on_a_write() {
+    // A full time from a clock that is ahead is clamped like a plain date: the seed never lies after today.
+    let r = rule_at(t(4, 0), 10);
+    let src = "- a\n  checked:: 2026-12-05 08:00\n";
+    assert_eq!(
+        run_text(src, |doc, a| doc.check_daily(a, now(1, 0), r).unwrap()),
+        "- a\n  checked:: 2026-12-02 01:00\n  done:: 2026-12-01\n"
+    );
+}
+
+#[test]
 fn a_click_before_the_window_on_a_seed_only_daily_writes_the_seed() {
     // R10: the clicked day goes at once; the seed is written as the record.
     let src = "- a\n  checked:: 2026-11-30 07:00\n";
