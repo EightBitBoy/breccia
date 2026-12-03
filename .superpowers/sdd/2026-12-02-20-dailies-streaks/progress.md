@@ -108,3 +108,10 @@ Task 7: fix round 1/5 (1 addressed, 0 open — step 170 positive control + RED; 
 Task 7: complete (commits e1bab80..ceb0f07, review clean after round 1). e2e 295 PASS (implementer).
 Task 8: dispatched (sonnet), BASE 7ee35b8
 Task 8: complete (commits 7ee35b8..3456aaa, review clean; 1 minor: tabindex -1 is on every dot, not only earlier ones).
+Final review (opus, ec45c5f..a07f1e2): 0 Critical, 1 Important, 9 Minor. Fix wave dispatched (opus), FIX_BASE a07f1e2: I1, M1, M2, M3, M4, M5, M8.
+  Ruling: M5 — a plain-date checked:: (YYYY-MM-DD) seeds that same day, not the day before, when the reset is after 00:00 — a hand-written date means that day — cost if wrong: one branch in the seed and a doc line.
+  Ruling: M6 (streak counted day by day) and the remaining deferred minors go to the follow-ups doc; M7 (chore commits hid that ticks now write done::) is reported to the owner for the release-notes pause; M9 (STATUS 295) is done by the controller at finish.
+Fix wave: re-review (opus) — I1, M1, M2, M3, M4, M5, M8 all ADDRESSED; no new Critical/Important (commits a07f1e2..d579ff9).
+  Ruling: residual minor — after a dot click splits the streak run, a different write to that daily before the re-click trims the older part to the window — parked for the owner (review item + follow-up); the fix review's proposal accepted this edge — cost if wrong: days lost in a rare sequence; a later plan keeps all runs touching the window's edge.
+  Ruling: residual minor — format.md §15 and review item 166 say a re-click restores the whole run without the "next change to that daily" condition (spec §7.14 is exact) — parked as a follow-up docs fix, no second fix wave — cost if wrong: one sentence of docs.
+  Ruling: residual minor — a hand-written plain checked:: date read between 00:00 and the reset seeds a day after the current period day (cheap fix: seed min(date, period_day(now))) — parked as a follow-up — cost if wrong: one stray done day in a rare hand-edit case.
