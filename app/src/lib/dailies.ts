@@ -109,6 +109,22 @@ export function dotLabel(dot: DayDot): string {
   return `${wd} ${d} ${MONTHS[m - 1]}: ${state}`
 }
 
+/** The dot a key moves the focus to in a row of `count` dots, or null for a key the dots leave alone (Space and Enter
+ *  click the focused dot; Alt ↑ / Alt ↓ move the row). */
+export function dotKey(key: string, index: number, count: number): number | null {
+  if (key === 'ArrowLeft') return Math.max(index - 1, 0)
+  if (key === 'ArrowRight') return Math.min(index + 1, count - 1)
+  if (key === 'Home') return 0
+  if (key === 'End') return count - 1
+  return null
+}
+
+/** The row's one Tab stop among its dots: the dot last used while it still exists, else yesterday's. */
+export function dotStop(count: number, last: number | null): number {
+  if (last !== null && last < count) return last
+  return Math.max(count - 2, 0)
+}
+
 export function streakLabel(n: number): string {
   return n === 1 ? '1 day in a row' : `${n} days in a row`
 }

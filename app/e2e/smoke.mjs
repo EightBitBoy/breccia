@@ -4813,6 +4813,58 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 175 a narrow daily keeps about six letters of text; narrower, its dots and streak hide; nothing is written')
 
+  // 176: a daily's dots are one Tab stop (yesterday's dot first, then the dot last used); the arrows, Home and End move
+  // between the days, Space and Enter mark the focused day like a click, and the focus stays on that day's dot
+  /** The day of the focused dot, or 'other' when the focus is not on a dot. */
+  const focusedDay176 = () =>
+    page.evaluate(() => {
+      const a = document.activeElement
+      return a instanceof HTMLElement && a.dataset.testid === 'daily-dot' ? a.dataset.day : 'other'
+    })
+  // A ticked daily shows the Done header: open it, so the row a tick moves there stays drawn
+  writeOutside169(`- Ticked\n  checked:: ${ymd(0)} 23:59\n`)
+  await openDailies()
+  await waitFor('176 the Done header shows', () => dFold.count(), 1)
+  if ((await dFold.getAttribute('aria-expanded')) === 'false') await dFold.click()
+  await waitFor('176 the Done section is open', () => dFold.getAttribute('aria-expanded'), 'true')
+  writeOutside169(mark169)
+  await waitFor('176 the view follows the file', dTexts, ['Check emails'])
+  await waitFor('176 ten dots', () => dots169('Check emails').count(), 10)
+  await dRow('Check emails').locator('[data-testid="daily-text"]').focus()
+  await kb.press('Tab')
+  await waitFor('176 Tab lands on yesterday', focusedDay176, ymd(-1))
+  await kb.press('ArrowLeft')
+  await waitFor('176 ArrowLeft moves to the day before', focusedDay176, ymd(-2))
+  await kb.press('Space')
+  await waitFor('176 Space clears the day', () => readAt(dailiesFile), `- Check emails\n  done:: ${ymd(-3)}, ${ymd(-1)}\n`)
+  await waitFor('176 the focus stays on the day after Space', focusedDay176, ymd(-2))
+  await kb.press('Enter')
+  await waitFor('176 Enter marks the day again', () => readAt(dailiesFile), mark169)
+  await waitFor('176 the focus stays on the day after Enter', focusedDay176, ymd(-2))
+  await kb.press('Home')
+  await waitFor('176 Home moves to the oldest day', focusedDay176, ymd(-9))
+  await kb.press('End')
+  await waitFor('176 End moves to today', focusedDay176, ymd(0))
+  await kb.press('Space')
+  await waitDailies('176 Space on today ticks', `- Check emails\n  done:: ${ymd(-3)}..${ymd(0)}\n  checked:: @STAMP@\n`)
+  await waitFor('176 the ticked row is in the Done section', () => dRow('Check emails').getAttribute('data-checked'), 'true')
+  await waitFor('176 the focus stays on today after the tick', focusedDay176, ymd(0))
+  await kb.press('Space')
+  await waitFor('176 Space on today unticks', () => readAt(dailiesFile), mark169)
+  await waitFor('176 the unticked row is open again', () => dRow('Check emails').getAttribute('data-checked'), 'false')
+  await waitFor('176 the focus stays on today after the untick', focusedDay176, ymd(0))
+  await kb.press('Tab')
+  await waitFor('176 Tab leaves the dots', focusedDay176, 'other')
+  await kb.press('Shift+Tab')
+  await waitFor('176 Shift+Tab comes back to the dot last used', focusedDay176, ymd(0))
+  await frames()
+  assert(readAt(dailiesFile) === mark169, `176 moving the focus wrote the file: ${JSON.stringify(readAt(dailiesFile))}`)
+  writeOutside169('')
+  await waitFor('176 no dailies', () => dRows.count(), 0)
+  await page.locator('[data-testid="nav-journal"]').click()
+  await dView.waitFor({ state: 'detached' })
+  console.log('PASS 176 the keyboard reaches a daily\'s dots as one Tab stop; arrows move between days, Space and Enter mark the day')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay

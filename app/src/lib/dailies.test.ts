@@ -4,7 +4,9 @@ import {
   addDays,
   daysBetween,
   dayDots,
+  dotKey,
   dotLabel,
+  dotStop,
   dotStrip,
   periodDay,
   streak,
@@ -390,5 +392,31 @@ describe('labels', () => {
   it('names a streak', () => {
     expect(streakLabel(1)).toBe('1 day in a row')
     expect(streakLabel(12)).toBe('12 days in a row')
+  })
+})
+
+describe('dotKey', () => {
+  it('moves between the days and stops at the ends', () => {
+    expect(dotKey('ArrowLeft', 0, 10)).toBe(0)
+    expect(dotKey('ArrowLeft', 5, 10)).toBe(4)
+    expect(dotKey('ArrowRight', 5, 10)).toBe(6)
+    expect(dotKey('ArrowRight', 9, 10)).toBe(9)
+    expect(dotKey('Home', 5, 10)).toBe(0)
+    expect(dotKey('End', 2, 10)).toBe(9)
+  })
+  it('leaves other keys to the browser and the row', () => {
+    expect(dotKey('a', 2, 10)).toBeNull()
+    expect(dotKey('ArrowUp', 2, 10)).toBeNull()
+    expect(dotKey(' ', 2, 10)).toBeNull()
+    expect(dotKey('Enter', 2, 10)).toBeNull()
+  })
+})
+
+describe('dotStop', () => {
+  it('is yesterday until a dot was used, then the dot last used', () => {
+    expect(dotStop(10, null)).toBe(8)
+    expect(dotStop(1, null)).toBe(0)
+    expect(dotStop(10, 3)).toBe(3)
+    expect(dotStop(5, 7)).toBe(3)
   })
 })

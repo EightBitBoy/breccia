@@ -627,6 +627,7 @@ a.link:focus-visible, a.tag:focus-visible { outline: 2px solid var(--accent); ou
 .daily-dot.today::before { width: 11px; height: 11px; }
 .daily-dot.done::before { background: var(--accent); border-color: var(--accent); }
 .daily-dot:not(.done):hover::before { border-color: var(--text); }
+.daily-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 3px; }
 .daily-streak-slot { flex: none; min-width: 3ch; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* After the rules above, which it overrides (see the comment above `.daily .daily-text`). */
 @container daily (width < calc(6em + 73px)) {

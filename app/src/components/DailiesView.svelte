@@ -8,7 +8,9 @@
     addShown,
     dailyEntries,
     deleteQuestion,
+    dotKey,
     dotLabel,
+    dotStop,
     dotStrip,
     editOutcome,
     doneLabel,
@@ -18,6 +20,7 @@
     streakLabel,
     tickedTip,
   } from '../lib/dailies'
+  import type { DayDot } from '../lib/dailies'
   import type { Dailies } from '../lib/dailies.svelte'
   import { dailyDrag, dailyDrop, watchDailyDrops } from '../lib/dnd'
   import type { BlockId, DailyView } from '../lib/types'
@@ -117,6 +120,37 @@
     e.stopPropagation()
     const before = stepTarget(dailies.list ?? [], ids(group), d.id, e.key === 'ArrowUp' ? -1 : 1)
     if (before !== undefined) void dailies.move(d, before)
+  }
+
+  /** Per daily, the dot last focused while the view is open: the row's one Tab stop among its dots. */
+  let lastDot = $state(new Map<BlockId, number>())
+
+  function dotFocus(id: BlockId, i: number) {
+    if (lastDot.get(id) !== i) lastDot = new Map(lastDot).set(id, i)
+  }
+
+  /** Arrows, Home and End move between the days; with a modifier held the key is left to other shortcuts. */
+  function dotsKey(e: KeyboardEvent) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const dots = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.daily-dot')]
+    const index = dots.indexOf(e.target as HTMLElement)
+    if (index < 0) return
+    const to = dotKey(e.key, index, dots.length)
+    if (to === null) return
+    e.preventDefault()
+    dots[to].focus()
+  }
+
+  /** A click (or Space or Enter) on a dot; a focused dot keeps the focus when the answer moves or redraws its row. */
+  async function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
+    const el = e.currentTarget as HTMLElement
+    const had = document.activeElement === el
+    await dailies.toggleDay(d, dot)
+    await tick()
+    if (!had) return
+    const now = document.activeElement
+    if (now !== null && now !== document.body && now !== el) return
+    listEl?.querySelector<HTMLElement>(`[data-daily="${d.id}"] .daily-dot[data-day="${dot.day}"]`)?.focus()
   }
 
   let addText = $state('')
@@ -249,12 +283,24 @@
                 {/if}
                 {#if strip}
                   <!-- Oldest day on the left, today on the right; a short row clips the oldest dots (the strip is
-                       right-aligned). A click marks the day done or not done (today's dot is the tick); the dots are out of
-                       the Tab order, as today's day is the checkbox. -->
+                       right-aligned). A click marks the day done or not done (today's dot is the tick). The strip is one
+                       Tab stop (yesterday's dot, then the dot last used); the arrows, Home and End move between the days,
+                       Space and Enter click. A strip hidden in a narrow row (display: none) has no Tab stop. -->
                   <!-- `draggable` makes the strip the drag source of a press on it, and cancelling that drag keeps a
                        dot click from dragging the row (the row's drag only starts from the row itself). -->
-                  <span class="daily-dots" data-testid="daily-dots" draggable="true" ondragstart={(ev) => ev.preventDefault()}>
-                    {#each strip.dots as dot (dot.day)}
+                  {@const stop = dotStop(strip.dots.length, lastDot.get(d.id) ?? null)}
+                  <!-- The toolbar itself takes no focus: its dots carry the one Tab stop (a roving tabindex). -->
+                  <!-- svelte-ignore a11y_interactive_supports_focus -->
+                  <span
+                    class="daily-dots"
+                    data-testid="daily-dots"
+                    role="toolbar"
+                    aria-label={`Days of ${d.text}`}
+                    draggable="true"
+                    ondragstart={(ev) => ev.preventDefault()}
+                    onkeydown={dotsKey}
+                  >
+                    {#each strip.dots as dot, i (dot.day)}
                       <button
                         class="daily-dot"
                         class:done={dot.done}
@@ -263,11 +309,12 @@
                         data-day={dot.day}
                         data-done={dot.done}
                         data-today={dot.today}
-                        tabindex="-1"
+                        tabindex={i === stop ? 0 : -1}
                         aria-pressed={dot.done}
                         aria-label={dotLabel(dot)}
                         title={dotLabel(dot)}
-                        onclick={() => void dailies.toggleDay(d, dot)}
+                        onfocus={() => dotFocus(d.id, i)}
+                        onclick={(ev) => void dotClick(ev, d, dot)}
                       ></button>
                     {/each}
                   </span>

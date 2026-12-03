@@ -509,10 +509,10 @@ PASS); the items are what to look at by eye.
    today's dot fill and the streak count; look at the dots in light and dark themes.
 166. [ ] **Clicking an earlier dot:** a click on an earlier dot marks that day done or not done, and the streak follows
    (marking yesterday done after missing it joins the days; unmarking a day in the middle of a run cuts the streak
-   there). A click on a dot does not start a drag or open the edit field. The earlier dots are not in the `Tab` order
-   (the mouse and a screen reader reach them); there is no undo, click the dot again: that gives back the whole run,
-   also after you ticked or changed the daily in between, and also a streak longer than the dots (unmarking a day keeps
-   the older days of the streak's run in the file). By hand: click a dot, check the file in an editor, click it again.
+   there). A click on a dot does not start a drag or open the edit field. There is no undo, click the dot again: that
+   gives back the whole run, also after you ticked or changed the daily in between, and also a streak longer than the
+   dots (unmarking a day keeps the older days of the streak's run in the file). By hand: click a dot, check the file in
+   an editor, click it again.
 167. [ ] **"Days shown" in Settings > Dailies:** a number from 0 to 31, default 10, how many dots each row shows (today
    included). `0` hides the dots and the streak; the hint under the field says so. Changing it writes nothing to
    `breccia/dailies.md` and nothing to `config.toml` until it differs from 10. By hand: set 3, 31 and 0 and watch the
@@ -550,3 +550,10 @@ PASS); the items are what to look at by eye.
    checkbox still shows today, and nothing is cut in half. The edit field keeps the same width. A streak of four
    digits can stick out by a few px just above that width. Covered by e2e step 175. By hand: open the sidebar, set
    125 % zoom, shrink the window and watch a long daily, in light and dark themes.
+173. [ ] **The keyboard reaches the dots:** a row's dots are one `Tab` stop. `Tab` from the daily's text lands on
+   yesterday's dot (an accent ring shows it), later on the dot you last used in that row while the view stays open;
+   `←`/`→` move between the days, `Home` and `End` go to the oldest day and to today, and `Space` or `Enter` marks the
+   day like a click. On today's dot they tick and untick the daily, and the focus stays on that dot when the row moves
+   to "Done (N)" or back. A screen reader hears "Days of ‹daily›, toolbar" and each dot's name. `Alt ↑`/`Alt ↓` still
+   move the row, and a row too narrow for its dots has no hidden `Tab` stop. Covered by e2e step 176. By hand: `Tab` to
+   a row's dots, use the arrows and `Space`, and look at the focus ring in light and dark themes.
