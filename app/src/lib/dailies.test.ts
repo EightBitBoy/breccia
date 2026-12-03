@@ -355,6 +355,12 @@ describe('dayDots', () => {
   it('ends on yesterday at 01:30 with reset 04:00', () => {
     expect(dayDots(dailyOf(null, done), dt('2026-12-02 01:30'), '04:00', 3).at(-1)?.day).toBe('2026-12-01')
   })
+  it("a plain checked date after today shows today's dot done at once", () => {
+    const now = new Date(2026, 11, 2, 1, 0)
+    const d = dailyOf('2026-12-02 00:00', [run('2026-12-02', '2026-12-02')])
+    expect(dayDots(d, now, '04:00', 3).at(-1)).toEqual({ day: '2026-12-01', done: true, today: true })
+    expect(streak(d, now, '04:00')).toBe(1)
+  })
 })
 
 describe('streak', () => {
@@ -420,12 +426,15 @@ describe('dotKey', () => {
     expect(dotKey('Home', 0, 1, 0)).toBe(0)
     expect(dotKey('ArrowLeft', 0, 1, 0)).toBe(0)
   })
-  it('moves Space and Enter on a hidden dot to the first dot that shows, and leaves them alone on a dot that shows', () => {
-    expect(dotKey(' ', 1, 10, 3)).toBe(3)
-    expect(dotKey('Enter', 0, 10, 3)).toBe(3)
-    expect(dotKey(' ', 4, 10, 3)).toBeNull()
-    expect(dotKey('Enter', 3, 10, 3)).toBeNull()
-  })
+  it(
+    'moves Space and Enter on a hidden dot to the first dot that shows, and leaves them alone on a dot that shows',
+    () => {
+      expect(dotKey(' ', 1, 10, 3)).toBe(3)
+      expect(dotKey('Enter', 0, 10, 3)).toBe(3)
+      expect(dotKey(' ', 4, 10, 3)).toBeNull()
+      expect(dotKey('Enter', 3, 10, 3)).toBeNull()
+    },
+  )
   it('with a modifier held moves only Space and Enter off a hidden dot', () => {
     expect(dotKey(' ', 1, 10, 3, true)).toBe(3)
     expect(dotKey('Enter', 2, 10, 3, true)).toBe(3)

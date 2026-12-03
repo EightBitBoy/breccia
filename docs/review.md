@@ -170,10 +170,9 @@ are its questions for you; each answer decides what a later plan does.
    file has it as a line under the task (before this, the line went next to the task and dropped off the card). Press
    Enter with the caret at the very start of the task line, or inside its state word (such as `TODO `): the task line
    stays whole and an empty line opens first under it. Paste several bullet lines (`- a`, `- b`) into the task line:
-   they appear first under the task, keeping their nesting, and the task line keeps its text. In the
-   open card, Shift Tab on a line directly under the task, Alt ↑ on the first of them, Alt ↓ on the last, and Backspace
-   at the start of the task's line do nothing; deeper lines still outdent, and every key in the journal and on pages
-   works as before.
+   they appear first under the task, keeping their nesting, and the task line keeps its text. In the open card, Shift
+   Tab on a line directly under the task, Alt ↑ on the first of them, Alt ↓ on the last, and Backspace at the start of
+   the task's line do nothing; deeper lines still outdent, and every key in the journal and on pages works as before.
 
 ## Due dates (plan 16)
 
@@ -529,7 +528,9 @@ PASS); the items are what to look at by eye.
    back.
 169. [ ] **Dailies you ticked before this version:** a daily with a `checked::` line and no `done::` line counts the
    day of that tick as done, so the dot and the streak show it at once, without Breccia writing anything. A
-   hand-written plain date (`checked:: 2026-11-30`) counts as that day, also with the reset after midnight. By hand:
+   hand-written plain date (`checked:: 2026-11-30`) counts as that day, also with the reset after midnight. A plain
+   date after today's day (typed after midnight, before the reset) shows today's dot done at once, because a tick from
+   the future counts. By hand:
    open a folder from before with a daily ticked today, and look for the filled dot and a streak of 1; the file is
    unchanged until you tick, untick or click a dot. When Breccia writes the daily, a `checked::` value that falls after
    today's day (a plain date after midnight before the reset, a plain date days ahead, or a full time from a clock that

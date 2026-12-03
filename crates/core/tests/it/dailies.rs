@@ -585,6 +585,10 @@ fn a_dot_click_inside_the_streak_is_undone_by_the_next_click() {
 fn a_day_before_the_window_is_still_tidied_away() {
     let src = "- a\n  done:: 2026-11-30..2026-12-01\n";
     assert_eq!(set_day(src, d(2026, 11, 15), true), src);
+}
+
+#[test]
+fn set_day_keeps_a_run_before_the_window_while_its_gap_is_shown() {
     // A run before the window that is not the streak run stays whole: the gap 11-30 is shown.
     let src = "- a\n  done:: 2026-11-12..2026-11-29, 2026-12-01\n";
     assert_eq!(set_day(src, d(2026, 11, 30), false), src);
