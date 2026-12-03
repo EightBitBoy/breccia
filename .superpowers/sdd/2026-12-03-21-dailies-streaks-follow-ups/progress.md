@@ -90,3 +90,6 @@ Task 5: fix round 1/5 (1 addressed + 2 asked alongside, 0 open — refocus on re
   Ruling: a tick with the Done section closed moves focus to the "Done (N)" header — the ticked row isn't shown, Enter opens the section — cost if wrong: one branch in dotRefocus; recorded in review item 173.
 Task 5: minor (deferred): a pending refocus stays set if no new list arrives; a later redraw could then pull focus from the page body back to the dot. e2e flakes seen in unrelated steps 122 and 115.
 Task 5: complete (commits 876a2e3..9fac52b, review clean after round 1). e2e 298 PASS (implementer).
+Task 6: dispatched (sonnet), BASE 94c42e1
+Task 6: complete (commits 94c42e1..c6291ce, review clean; 3 minor). e2e 298 PASS (implementer); no flakes.
+Task 6: minor (deferred): .or(dFold) wait not mutated; a write after the final barrier would escape; reopening resets the Done fold.
