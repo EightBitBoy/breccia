@@ -78,3 +78,7 @@ Task 2: complete (commits 7ea44c2..be1cbb1, review clean; 1 minor). Mutation evi
 Task 3: dispatched (sonnet), BASE 3f25b64
 Task 3: complete (commits 3f25b64..779d9f3, review clean; 2 minor).
 Task 3: minor (deferred): 4th daysBetween case (DST span) still in dailies.test.ts, duplicating dailiesDst.test.ts (ruling 5); streak relies on the core merging runs — add a one-line comment.
+Task 4: dispatched (opus), BASE 0ef36f3
+Task 4: complete (commits 0ef36f3..1f49227, review clean; 4 minor). e2e 297 PASS (implementer).
+Task 4: minor (deferred): override relies on source order at equal specificity; step 175 doesn't catch a too-large threshold; 73px built from fixed measurements; one isVisible check not in waitFor; 4-digit streak may overflow ~8px near the threshold (→ follow-ups).
+Note: controller cited "ruling 7" for Task 4 by its summary order; preflight.md numbers it 9/10 — the implementer followed the right ones.
