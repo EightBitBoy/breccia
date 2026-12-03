@@ -533,9 +533,9 @@ PASS); the items are what to look at by eye.
    open a folder from before with a daily ticked today, and look for the filled dot and a streak of 1; the file is
    unchanged until you tick, untick or click a dot.
 170. [ ] **Open question: a very narrow window.** Today's dot and the streak always stay and the oldest dots drop off at
-   the left. At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in the
-   middle of a word. Option: the text keeps about 6 em, but then today's dot can be cut off at the right. Say which you
-   prefer, or that it is fine.
+   the left. At 560 px wide with the sidebar open and 125 % zoom the daily's text shrinks to about 40 px and wraps in
+   the middle of a word. Option: the text keeps about 6 em, but then today's dot can be cut off at the right. Say which
+   you prefer, or that it is fine.
 171. [ ] **Open question: the dots are small for touch.** Each dot is 14 by 20 px: fine for a mouse, small for a
    finger. Larger dots would take room from the text and the number of dots. Say whether touch matters for you, or
    whether the size stays.

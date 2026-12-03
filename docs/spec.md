@@ -640,7 +640,8 @@ notes; the format is `docs/format.md` §15.
   leaving the field (Enter or a click elsewhere; Cancel keeps the daily with its old text). Breccia asks
   first ("Delete the daily '…'?"); when the daily has lines you cannot see in the view (blocks nested under it,
   continuation text, a `note::` or any other property but `checked::` and `done::`), the question says that the lines
-  written under it go too. There is no undo or redo in the Dailies view (a click on a dot is its own undo: click it again).
+  written under it go too. There is no undo or redo in the Dailies view (a click on a dot is its own undo: click it
+  again).
 - **Tick** with the checkbox. A ticked daily moves into the section "Done (N)" below the open ones (no animation with
   reduced motion); unticking brings it back. The section is closed when Breccia starts, so ticked dailies are hidden; a
   click on its header opens it and shows them greyed and struck through, and a second click closes it. It stays open or
@@ -658,18 +659,18 @@ notes; the format is `docs/format.md` §15.
   the day before. Nothing is written at reset time: the window works it out and redraws at the next reset, also when the
   PC was asleep over it or the clock was changed (it re-checks on focus, when the window becomes visible, and once a
   minute). A tick from the future (the clock was set back) counts as ticked.
-- **Day dots and streak.** Right of each daily's text, a row of small dots shows the last days, the newest on the
-  right: a filled dot is a day the daily was done, a hollow ring a day it was missed, and today's dot is a little larger.
-  Days before the daily existed show as missed. Right of the dots, a muted number is the **streak**, the days in a row
-  the daily was done, counted back from today, or from yesterday while today's daily is still open ("12"; its hover text
-  and name say "12 days in a row", "1 day in a row"); nothing shows when the streak is 0. The streak can be longer than
-  the dots shown. Hovering a dot shows its day and state ("Mon 30 Nov: done"; today: "Today: missed"). There are no day
-  letters above the dots. Today's dot is the checkbox: it is filled when the daily is ticked, and a click on it ticks
-  or unticks the daily. A click on an earlier dot of the window marks that day done or not done (a daily missed
-  yesterday can be marked afterwards); a click on a dot neither starts a drag nor opens the edit field. The dots also
-  show on ticked rows in "Done (N)". The earlier dots are buttons that the mouse and a screen reader reach but not the
-  `Tab` key (ten stops a row would bury the list); today's day stays reachable through the checkbox. In a narrow
-  window the oldest dots drop off at the left; today's dot and the streak always stay.
+- **Day dots and streak.** Right of each daily's text, a row of small dots shows the last days, the newest on the right:
+  a filled dot is a day the daily was done, a hollow ring a day it was missed, and today's dot is a little larger. Days
+  before the daily existed show as missed. Right of the dots, a muted number is the **streak**, the days in a row the
+  daily was done, counted back from today, or from yesterday while today's daily is still open ("12"; its hover text and
+  name say "12 days in a row", "1 day in a row"); nothing shows when the streak is 0. The streak can be longer than the
+  dots shown. Hovering a dot shows its day and state ("Mon 30 Nov: done"; today: "Today: missed"). There are no day
+  letters above the dots. Today's dot is the checkbox: it is filled when the daily is ticked, and a click on it ticks or
+  unticks the daily. A click on an earlier dot of the window marks that day done or not done (a daily missed yesterday
+  can be marked afterwards); a click on a dot neither starts a drag nor opens the edit field. The dots also show on
+  ticked rows in "Done (N)". The earlier dots are buttons that the mouse and a screen reader reach but not the `Tab` key
+  (ten stops a row would bury the list); today's day stays reachable through the checkbox. In a narrow window the oldest
+  dots drop off at the left; today's dot and the streak always stay.
 - **Days shown.** Settings > Dailies has "Days shown", a whole number from 0 to 31, default 10 (`[dailies] days_shown`
   in `breccia/config.toml`, shared; a value out of range in the file is read as 10 with a notice, §6). It is the number
   of dots, today included. `0` hides the dots and the streak. A change writes nothing to `breccia/dailies.md` by itself.
