@@ -97,3 +97,7 @@ Task 5: review clean (opus; 5 minor). Waiting on controller's e2e re-run.
   Ruling: narrow extreme (560 px + sidebar + 125 % zoom) keeps today's dot and the streak, text may shrink to ~40 px — owner's choice said newest dots and streak always stay — cost if wrong: one CSS min-width; recorded as an owner question in Task 8's review.md item.
   Carried to Task 7: e2e covers the drag guard and that a dot click opens no edit field; Minor WEEKDAYS spacing → Task 7/8 trivial fix.
 Task 5: complete (commits c0be06d..163cdb8, review clean; 5 minor). e2e 290 PASS run by controller on 163cdb8.
+Task 6: dispatched (opus), BASE e2f7e7e
+Task 6: complete (commits e2f7e7e..d4a69a1, review clean; 3 minor). Missing RED accepted by reviewer (view copies archive-days field; logic already unit-tested).
+  Ruling: hint text becomes "0 hides the dots and the streak" (owner decision 2) — brief text was incomplete — cost if wrong: one string. → Task 7.
+  Carried to Task 7: dailies-days step asserts config.toml bytes and that 0 hides dots and streak.
