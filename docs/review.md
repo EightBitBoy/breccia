@@ -568,10 +568,10 @@ Small fixes to the day dots beside each daily, left open by plan 21.
 
 174. [ ] **Short rows: four-digit streaks and the keyboard:** a streak of four digits (1000 days or more) fits in its
    row at every width; just before it would stick out, the row's dots and streak hide. In a row too short for all its
-   dots, `←` and `Home` stop at the oldest dot you can see and `Tab` never leaves the focus on a cut-off dot; `Space` or `Enter` on
-   a dot that got cut off while it had the focus moves the focus to the oldest dot you can see instead of marking a day.
-   A mouse click on a dot cut in half marks that day and keeps the focus there (`Space` then moves the focus to the
-   oldest dot you can see). Covered by e2e step 175 (the four-digit streak) and step 177 (the keyboard and the mouse).
-   By hand: give a daily a `done::` range of over 1000 days ending yesterday, narrow the window slowly and check that
-   its streak never sticks out past the row, in light and dark themes; then narrow the window until a few dots drop off,
-   `Tab` to the dots, press `Home` and `Space`, then click a half-cut dot and press `Space`.
+   dots, `←` and `Home` stop at the oldest dot you can see and `Tab` never leaves the focus on a cut-off dot; `Space` or
+   `Enter` on a dot that got cut off while it had the focus moves the focus to the oldest dot you can see instead of
+   marking a day. A mouse click on a dot cut in half marks that day and keeps the focus there (`Space` then moves the
+   focus to the oldest dot you can see). Covered by e2e step 175 (the four-digit streak) and step 177 (the keyboard and
+   the mouse). By hand: give a daily a `done::` range of over 1000 days ending yesterday, narrow the window slowly and
+   check that its streak never sticks out past the row, in light and dark themes; then narrow the window until a few
+   dots drop off, `Tab` to the dots, press `Home` and `Space`, then click a half-cut dot and press `Space`.
