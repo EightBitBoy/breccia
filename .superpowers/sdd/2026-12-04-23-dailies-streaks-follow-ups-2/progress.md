@@ -18,3 +18,8 @@ Task 1 review (sonnet): spec ✅, 0 Critical, 0 Important, 1 Minor. RED: 3 faile
 - Ruling: Minor (DailiesView.svelte:178 comment at 134 chars) goes to Task 2, which edits that file's comments — cost if wrong: one long line.
 Task 1: complete (commits 52b9968..cf7d414, review clean). Controller e2e: exit 0, 299 PASS.
 
+## Task 2
+Task 2: complete (commits e11b07f..cefa2e7, review clean; opus review: spec ✅, 0 Critical, 0 Important, 2 Minor). RED: Vitest "dotFocusTo is not a function"; e2e FAIL 177 focus moved to the next day. e2e 299 PASS (implementer).
+- Ruling: Minor 1 (refocus $effect: if dot.focus() does not take, `pointed` stays stale and a later Tab can rest on a clipped dot, against the spec's "Tab never lands on a clipped dot"; Space still marks nothing) goes to the final fix wave with its cheap fix (clear `pointed` when document.activeElement !== dot after focus()) — cost if wrong: a rare resting focus on a clipped dot.
+- Ruling: Minor 2 (a press on a half-cut dot becomes the row's Tab stop; next Tab is redirected to the first whole dot, as before) goes to the follow-ups — cost if wrong: none.
+
