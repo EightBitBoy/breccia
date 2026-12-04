@@ -11,6 +11,7 @@
     dotKey,
     dotLabel,
     dotRefocus,
+    PendingRefocus,
     dotStop,
     dotStrip,
     firstDotShown,
@@ -163,24 +164,22 @@
     dots[to].focus()
   }
 
-  /** A focused dot that was clicked (or Space or Enter), with the list it was clicked on; see `dotRefocus`. */
-  let refocus: { id: BlockId; day: string; list: DailyView[] | null } | null = null
+  const refocus = new PendingRefocus()
 
   async function dotClick(e: MouseEvent, d: DailyView, dot: DayDot) {
     const mine =
-      document.activeElement === e.currentTarget ? { id: d.id, day: dot.day, list: dailies.list } : null
-    if (mine) refocus = mine
-    const sent = await dailies.toggleDay(d, dot)
-    if (!sent && mine && refocus === mine) refocus = null
+      document.activeElement === e.currentTarget ? refocus.start(d.id, dot.day, dailies.list) : null
+    await dailies.toggleDay(d, dot)
+    if (mine) refocus.settled(mine, dailies.list)
   }
 
   // After each redraw: the answer (a `dailies:changed` event, which may come after the command's answer) can move the
   // row (a tick moves it to the Done section), which drops the focus; it goes back to the same day's dot, or to the
-  // Done header when the row went into the closed Done section. A refused or empty click drops the refocus; a row that
+  // Done header when the row went into the closed Done section. A click that settles without a new list drops the refocus; a row that
   // left the list sends the focus nowhere.
   $effect(() => {
     void entries
-    const r = refocus
+    const r = refocus.current
     if (r === null || !listEl) return
     const dot = listEl.querySelector<HTMLElement>(`[data-daily="${r.id}"] .daily-dot[data-day="${r.day}"]`)
     const fold = listEl.querySelector<HTMLElement>('[data-testid="dailies-fold"]')
@@ -188,7 +187,7 @@
     const focus = a === null || a === document.body ? 'lost' : a === dot ? 'dot' : 'elsewhere'
     const to = dotRefocus(dailies.list !== r.list, focus, dot !== null, fold !== null, groupOf(r.id) === 'checked')
     if (to === 'wait') return
-    refocus = null
+    refocus.current = null
     if (to === 'dot') dot?.focus()
     if (to === 'fold') fold?.focus()
   })

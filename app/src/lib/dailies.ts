@@ -157,6 +157,25 @@ export function dotRefocus(
   return ticked && foldShown ? 'fold' : 'done'
 }
 
+/** A focused dot that was clicked (or Space or Enter), with the list it was clicked on; see `dotRefocus`. */
+export type Refocus = { id: BlockId; day: string; list: readonly DailyView[] | null }
+
+/** The one pending refocus of the Dailies list. */
+export class PendingRefocus {
+  current: Refocus | null = null
+
+  start(id: BlockId, day: string, list: readonly DailyView[] | null): Refocus {
+    this.current = { id, day, list }
+    return this.current
+  }
+
+  /** The click's command settled with the list now `list`: with no new list (still the one clicked on) nothing will
+   *  redraw, so the refocus ends; a newer click's refocus stays. */
+  settled(r: Refocus, list: readonly DailyView[] | null): void {
+    if (this.current === r && r.list === list) this.current = null
+  }
+}
+
 export function streakLabel(n: number): string {
   return n === 1 ? '1 day in a row' : `${n} days in a row`
 }

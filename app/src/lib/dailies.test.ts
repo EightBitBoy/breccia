@@ -27,6 +27,7 @@ import {
   moveTarget,
   nextReset,
   parseReset,
+  PendingRefocus,
   resetCommit,
   resetProblem,
   stampOf,
@@ -481,5 +482,32 @@ describe('dotRefocus', () => {
     expect(dotRefocus(true, 'elsewhere', true, true, false)).toBe('done')
     expect(dotRefocus(true, 'lost', false, false, false)).toBe('done')
     expect(dotRefocus(true, 'lost', false, true, false)).toBe('done')
+  })
+})
+
+describe('PendingRefocus', () => {
+  it('a click that settles with no new list drops it', () => {
+    const a: DailyView[] = []
+    const p = new PendingRefocus()
+    const r = p.start(1, '2026-11-04', a)
+    expect(p.current).toBe(r)
+    p.settled(r, a)
+    expect(p.current).toBeNull()
+  })
+  it('a click whose answer brought a list keeps it for the redraw', () => {
+    const a: DailyView[] = []
+    const b: DailyView[] = []
+    const p = new PendingRefocus()
+    const r = p.start(1, '2026-11-04', a)
+    p.settled(r, b)
+    expect(p.current).toBe(r)
+  })
+  it('an older click settling leaves a newer one', () => {
+    const a: DailyView[] = []
+    const p = new PendingRefocus()
+    const r1 = p.start(1, '2026-11-04', a)
+    const r2 = p.start(1, '2026-11-05', a)
+    p.settled(r1, a)
+    expect(p.current).toBe(r2)
   })
 })
