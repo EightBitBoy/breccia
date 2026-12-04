@@ -13,3 +13,8 @@ Started 2026-12-04 on main at 6dcce58 (owner approved execution on main per CLAU
 - F8 Ruling: Task 3 keeps the listener on window (window.__focus177Fn) and removes it at the step's end before setWidth175('') — cost if wrong: a stray listener.
 - F9 Ruling: Task 3 edits step 177's comment after Task 2, keeps Task 2's wording, adds only the focus-log sentence; line numbers read after Task 2 — cost if wrong: stale comment.
 
+## Task 1
+Task 1 review (sonnet): spec ✅, 0 Critical, 0 Important, 1 Minor. RED: 3 failed ("PendingRefocus is not a constructor"); mutation (drop r.list === list) failed the keep-for-redraw test, restored.
+- Ruling: Minor (DailiesView.svelte:178 comment at 134 chars) goes to Task 2, which edits that file's comments — cost if wrong: one long line.
+Task 1: complete (commits 52b9968..cf7d414, review clean). Controller e2e: exit 0, 299 PASS.
+
