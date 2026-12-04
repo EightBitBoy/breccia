@@ -45,6 +45,7 @@ on 2026-11-06 (https://github.com/EightBitBoy/breccia/releases/tag/v1.0.0), and 
 | 20 | Dailies streaks | done 2026-12-03 | `docs/plans/2026-12-02-20-dailies-streaks.md` | `docs/plans/2026-12-02-20-dailies-streaks-followups.md` |
 | 21 | Dailies streaks follow-ups | done 2026-12-03 | `docs/plans/2026-12-03-21-dailies-streaks-follow-ups.md` | `docs/plans/2026-12-03-21-dailies-streaks-follow-ups-followups.md` |
 | 22 | Dailies streaks polish | done 2026-12-03 | `docs/plans/2026-12-03-22-dailies-streaks-polish.md` | `docs/plans/2026-12-03-22-dailies-streaks-polish-followups.md` |
+| 23 | Dailies streaks follow-ups 2 | done 2026-12-04 | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2.md` | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md` |
 
 Plan 2's design is `docs/superpowers/specs/2026-11-07-custom-page-colors-design.md` (ledger
 `.superpowers/sdd/2026-11-07-02-custom-page-colors/progress.md`). Plan 1's design is `docs/superpowers/specs/2026-11-07-page-colors-design.md`; the owner's decisions are in the design
@@ -298,6 +299,15 @@ changelog sentence for the `done::` line, to add at the next `just release` paus
 `docs/plans/2026-12-03-22-dailies-streaks-polish-followups.md`. The owner checks review item 174. e2e passed with
 299 PASS lines.
 
+Plan 23 (Dailies streaks follow-ups 2) is done (2026-12-04; owner decisions in the plan, ledger
+`.superpowers/sdd/2026-12-04-23-dailies-streaks-follow-ups-2/progress.md`), not yet released. A mouse click on a dot cut
+in half at the left edge of a short row marks that day, and the focus now stays on that dot; the keyboard still never
+goes to a half-cut dot. A dot click that changes nothing no longer leaves a "put the focus back" note waiting. The e2e
+step for short rows now fails on a wrong arrow or `Home` rule, and the row's width test also fails when a later style
+rule overrides a part's width, padding or gap. Still open: the changelog sentence for the `done::` line, to add at the
+next `just release` pause, and the other items in
+`docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md`. e2e passed with 299 PASS lines.
+
 Candidates for the plan after it, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
@@ -310,7 +320,7 @@ Candidates for the plan after it, to settle with the owner:
 
 ## Test baseline
 
-- `just test`: Vitest (1505 tests) and cargo tests (core: lib 53, integration 936 with 3 ignored; shell 102) pass
+- `just test`: Vitest (1561 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 102) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
 - `just e2e`: 299 PASS lines, the highest step is 177 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen

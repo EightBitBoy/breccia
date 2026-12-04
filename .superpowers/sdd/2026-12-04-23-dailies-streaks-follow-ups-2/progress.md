@@ -32,3 +32,5 @@ Task 3: complete (commits 8423673..472cd7f, review clean; sonnet review: spec �
 ## Final review
 Final review (opus, 6dcce58..274690c): 0 Critical, 0 Important, 7 Minor; 5 fix now, 2 follow-ups. Fix wave (sonnet), FIX_BASE 274690c.
 - Ruling: follow-up — a touch press that turns into a scroll leaves `pointed` set (DailiesView.svelte:369); Task 2 Minor 2 stays a follow-up — cost if wrong: a rare resting focus on a clipped dot.
+Fix wave: fd40b35 (5 fix-now items). Re-review: all 5 ADDRESSED; 2 docs lines over 120 re-wrapped by the controller (9279eef, words unchanged).
+Finish: just test (Vitest 1561, cargo 980/102/53), just lint clean, just e2e exit 0 with 299 PASS; steps 122 and 115 passed. Follow-ups doc written (6 items), plan 22 follow-ups marked, STATUS updated. Workspace scratch deleted. Plan 23 done 2026-12-04.
