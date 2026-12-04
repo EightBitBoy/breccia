@@ -2,6 +2,16 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.10.0] - 2026-12-04
+
+### Features
+
+- Dailies: a row of day dots and a streak count beside each daily
+- Dailies: click an earlier day's dot to mark it done or not done
+- Settings: choose how many days the dailies' dots show
+- Dailies: reach the day dots with the keyboard and mark a day with Space or Enter
+- Dailies: ticking a daily now also records the day in a `done::` line in breccia/dailies.md
+
 ## [1.9.3] - 2026-12-01
 
 ### Fixes
