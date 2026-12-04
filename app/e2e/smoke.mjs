@@ -4915,7 +4915,8 @@ try {
   // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows: Tab never lands on a
   // clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden day (also when the
   // row got short while a clipped dot had the focus). A mouse click on a half-cut dot marks that day and keeps the
-  // focus on it.
+  // focus on it. A focus log (capture phase, kept over the keyboard part only) fails the step when a key focuses a
+  // clipped dot, even for a moment.
   /** The index of the first dot of the row whose left edge is inside the strip (the rule of `firstDotShown`). */
   const first177 = () =>
     page.evaluate(() => {
@@ -4949,16 +4950,42 @@ try {
     assert(await dots169('Check emails').last().isVisible(), `177 the dots hid at ${narrow177} px before three were clipped`)
   }
   assert((await first177()) === 3, `177 at ${narrow177} px the first dot that shows is ${await first177()}, not 3`)
+  // Every focus event is logged in the capture phase (a dot that moves the focus on itself fires no focusin), so a
+  // clipped dot that only held the focus for a moment still shows; ArrowLeft and Home must never focus one
+  await page.evaluate(() => {
+    window.__focus177 = []
+    window.__focus177Fn = (e) => window.__focus177.push(e.target?.dataset?.day ?? '')
+    document.addEventListener('focus', window.__focus177Fn, true)
+  })
+  const clear177 = () => page.evaluate(() => { window.__focus177.length = 0 })
+  const clipped177 = () =>
+    page.evaluate((days) => window.__focus177.filter((d) => days.includes(d)), [ymd(-9), ymd(-8), ymd(-7)])
+  // Tab is not logged: it lands on the dot last used, which the redirect then moves on
   await kb.press('Tab')
   await waitFor('177 Tab lands on the first dot that shows, not the clipped dot last used', focused176, dot176(-6))
+  await clear177()
   await kb.press('ArrowLeft')
   await waitFor('177 ArrowLeft stops at the first dot that shows', focused176, dot176(-6))
+  {
+    const clipped = await clipped177()
+    assert(clipped.length === 0, `177 ArrowLeft focused a clipped dot on the way: ${clipped}`)
+  }
+  await clear177()
   await kb.press('Home')
   await waitFor('177 Home stops at the first dot that shows', focused176, dot176(-6))
+  {
+    const clipped = await clipped177()
+    assert(clipped.length === 0, `177 Home focused a clipped dot on the way: ${clipped}`)
+  }
   await kb.press('ArrowRight')
   await waitFor('177 ArrowRight moves to the next day', focused176, dot176(-5))
+  await clear177()
   await kb.press('ArrowLeft')
   await waitFor('177 ArrowLeft moves back', focused176, dot176(-6))
+  {
+    const clipped = await clipped177()
+    assert(clipped.length === 0, `177 ArrowLeft back focused a clipped dot on the way: ${clipped}`)
+  }
   await kb.press('Space')
   await waitFor('177 Space marks the first day that shows', () => readAt(dailiesFile), one177)
   await waitFor('177 the focus stays on the day after Space', focused176, dot176(-6))
@@ -5005,6 +5032,11 @@ try {
   await waitFor('177 Space then marks the first day that shows, and only it', () => readAt(dailiesFile), one177)
   await kb.press('Space')
   await waitFor('177 Space clears it', () => readAt(dailiesFile), bytes177)
+  await page.evaluate(() => {
+    document.removeEventListener('focus', window.__focus177Fn, true)
+    delete window.__focus177Fn
+    delete window.__focus177
+  })
   await setWidth175('')
   await waitFor('177 ten dots after the reset', async () => (await dots169('Check emails').count()) === 10 && (await dots169('Check emails').last().isVisible()), true)
   writeOutside169('')
