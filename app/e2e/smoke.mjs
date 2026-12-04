@@ -4912,9 +4912,10 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 176 the keyboard reaches a daily\'s dots as one Tab stop; arrows move between days, Space and Enter mark the day')
 
-  // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows, as the mouse does: Tab
-  // never lands on a clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden
-  // day (also when the row got short while a clipped dot had the focus).
+  // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows: Tab never lands on a
+  // clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden day (also when the
+  // row got short while a clipped dot had the focus). A mouse click on a half-cut dot marks that day and keeps the
+  // focus on it.
   /** The index of the first dot of the row whose left edge is inside the strip (the rule of `firstDotShown`). */
   const first177 = () =>
     page.evaluate(() => {
@@ -4964,6 +4965,32 @@ try {
   await kb.press('Space')
   await waitFor('177 Space clears it again', () => readAt(dailiesFile), bytes177)
   await waitFor('177 the focus stays on the day after the second Space', focused176, dot176(-6))
+  // A mouse click on the dot cut in half (index 2) marks that day and keeps the focus on it; Space then moves the focus
+  // to the first dot that shows and marks nothing
+  const half177 = await page.evaluate((day) => {
+    const strip = document.querySelector('[data-testid="daily-dots"]')
+    const dot = strip?.querySelector(`[data-testid="daily-dot"][data-day="${day}"]`)
+    if (!strip || !dot) return null
+    const stripLeft = strip.getBoundingClientRect().left
+    const r = dot.getBoundingClientRect()
+    return { cut: r.left < stripLeft - 0.5 && r.right > stripLeft + 4, x: r.right - 4, y: r.top + r.height / 2 }
+  }, ymd(-7))
+  assert(half177 !== null && half177.cut, `177 at ${narrow177} px the dot of ${ymd(-7)} is not cut in half`)
+  await page.mouse.click(half177.x, half177.y)
+  await waitFor('177 a click on the half-cut dot marks its day', () => readAt(dailiesFile), `- Check emails\n  done:: ${ymd(-7)}, ${ymd(-3)}..${ymd(-1)}\n`)
+  await frames()
+  await waitFor('177 the focus stays on the half-cut dot after the click', focused176, dot176(-7))
+  await page.mouse.click(half177.x, half177.y)
+  await waitFor('177 a second click clears it', () => readAt(dailiesFile), bytes177)
+  await frames()
+  await waitFor('177 the focus stays on the half-cut dot after the second click', focused176, dot176(-7))
+  await kb.press('Space')
+  await waitFor('177 Space on the half-cut dot moves to the first dot that shows', focused176, dot176(-6))
+  await kb.press('Space')
+  // The barrier: had the first Space marked the half-cut day, the file would hold it
+  await waitFor('177 Space then marks the first day that shows, and only it, after the click', () => readAt(dailiesFile), one177)
+  await kb.press('Space')
+  await waitFor('177 Space clears it after the click', () => readAt(dailiesFile), bytes177)
   // The row gets short while a dot that is then clipped has the focus: Space moves the focus and marks nothing
   await setWidth175('360px')
   await waitFor('177 at 360 px again every dot shows', first177, 0)
@@ -4984,7 +5011,7 @@ try {
   await waitFor('177 no dailies', () => dRows.count(), 0)
   await page.locator('[data-testid="nav-journal"]').click()
   await dView.waitFor({ state: 'detached' })
-  console.log('PASS 177 in a short row the keyboard stops at the first dot that shows; Space never marks a hidden day')
+  console.log('PASS 177 in a short row the keyboard stops at the first dot that shows; a click on a half-cut dot marks it and keeps the focus; Space never marks a hidden day')
 
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above

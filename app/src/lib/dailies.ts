@@ -130,6 +130,13 @@ export function firstDotShown(stripLeft: number, dotLefts: readonly number[]): n
   return i < 0 ? dotLefts.length - 1 : i
 }
 
+/** The dot the focus goes to when it lands on dot `index` of a strip whose first `first` dots are clipped: a dot a
+ *  pointer pressed (`pointed`, as a mouse click on a half-cut dot) keeps it, any other focus moves on to the first dot
+ *  that shows. */
+export function dotFocusTo(index: number, first: number, pointed: boolean): number {
+  return pointed ? index : Math.max(index, first)
+}
+
 /** The row's one Tab stop among its dots: the dot last used while it still exists, else yesterday's. */
 export function dotStop(count: number, last: number | null): number {
   if (last !== null && last < count) return last

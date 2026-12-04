@@ -9,6 +9,7 @@ import {
   dotRefocus,
   dotStop,
   dotStrip,
+  dotFocusTo,
   firstDotShown,
   periodDay,
   streak,
@@ -452,6 +453,15 @@ describe('firstDotShown', () => {
     expect(firstDotShown(100, [97, 111])).toBe(1)
     expect(firstDotShown(100, [99.6, 113.6])).toBe(0)
     expect(firstDotShown(100, [50])).toBe(0)
+  })
+})
+
+describe('dotFocusTo', () => {
+  it('keeps a clipped dot a pointer pressed, and moves any other focus to the first dot that shows', () => {
+    expect(dotFocusTo(2, 3, true)).toBe(2)
+    expect(dotFocusTo(2, 3, false)).toBe(3)
+    expect(dotFocusTo(5, 3, false)).toBe(5)
+    expect(dotFocusTo(0, 0, false)).toBe(0)
   })
 })
 

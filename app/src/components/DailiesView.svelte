@@ -14,6 +14,7 @@
     PendingRefocus,
     dotStop,
     dotStrip,
+    dotFocusTo,
     firstDotShown,
     editOutcome,
     doneLabel,
@@ -138,14 +139,22 @@
     return { dots, first }
   }
 
+  /** The dot a pointer pressed (a mouse click on a half-cut dot keeps the focus there), or the dot the refocus moves
+   *  the focus to; the next dot focus, or that dot's blur, clears it. */
+  let pointed: HTMLElement | null = null
+
   /** A focus that lands on a clipped dot (the remembered Tab stop, after the row got shorter) moves on to the first dot
-   *  that shows; that focus stores its own index. */
+   *  that shows, except on a dot a pointer pressed or the refocus moved it to (`pointed`); that focus stores its own
+   *  index. */
   function dotFocus(e: FocusEvent, id: BlockId, i: number) {
+    const keep = pointed === e.currentTarget
+    pointed = null
     const strip = (e.currentTarget as HTMLElement).closest<HTMLElement>('.daily-dots')
     if (strip) {
       const { dots, first } = shownFrom(strip)
-      if (i < first) {
-        dots[first]?.focus()
+      const to = dotFocusTo(i, first, keep)
+      if (to !== i) {
+        dots[to]?.focus()
         return
       }
     }
@@ -174,9 +183,9 @@
   }
 
   // After each redraw: the answer (a `dailies:changed` event, which may come after the command's answer) can move the
-  // row (a tick moves it to the Done section), which drops the focus; it goes back to the same day's dot, or to the
-  // Done header when the row went into the closed Done section. A click that settles without a new list drops the refocus; a row that
-  // left the list sends the focus nowhere.
+  // row (a tick moves it to the Done section), which drops the focus; it goes back to the same day's dot (also a
+  // half-cut one), or to the Done header when the row went into the closed Done section. A click that settles without a
+  // new list drops the refocus; a row that left the list sends the focus nowhere.
   $effect(() => {
     void entries
     const r = refocus.current
@@ -188,7 +197,10 @@
     const to = dotRefocus(dailies.list !== r.list, focus, dot !== null, fold !== null, groupOf(r.id) === 'checked')
     if (to === 'wait') return
     refocus.current = null
-    if (to === 'dot') dot?.focus()
+    if (to === 'dot' && dot) {
+      pointed = dot
+      dot.focus()
+    }
     if (to === 'fold') fold?.focus()
   })
 
@@ -324,8 +336,9 @@
                   <!-- Oldest day on the left, today on the right; a short row clips the oldest dots (the strip is
                        right-aligned). A click marks the day done or not done (today's dot is the tick). The strip is one
                        Tab stop (yesterday's dot, then the dot last used); the arrows, Home and End move between the days,
-                       Space and Enter click. The keyboard stops at the first dot that shows. A strip hidden in a
-                       narrow row (display: none) has no Tab stop. -->
+                       Space and Enter click. A mouse click on a half-cut dot marks that day and keeps the focus there;
+                       the keyboard stops at the first dot that shows. A strip hidden in a narrow row (display: none)
+                       has no Tab stop. -->
                   <!-- `draggable` makes the strip the drag source of a press on it, and cancelling that drag keeps a
                        dot click from dragging the row (the row's drag only starts from the row itself). -->
                   {@const stop = dotStop(strip.dots.length, lastDot.get(d.id) ?? null)}
@@ -353,6 +366,10 @@
                         aria-pressed={dot.done}
                         aria-label={dotLabel(dot)}
                         title={dotLabel(dot)}
+                        onpointerdown={(ev) => (pointed = ev.currentTarget)}
+                        onblur={(ev) => {
+                          if (pointed === ev.currentTarget) pointed = null
+                        }}
                         onfocus={(ev) => dotFocus(ev, d.id, i)}
                         onclick={(ev) => void dotClick(ev, d, dot)}
                       ></button>
