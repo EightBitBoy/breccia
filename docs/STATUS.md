@@ -1,6 +1,6 @@
 # Breccia status
 
-Last updated: 2026-12-03. Keep this file current: update it when a plan starts, after each task while a plan is in
+Last updated: 2026-12-04. Keep this file current: update it when a plan starts, after each task while a plan is in
 progress, and when a plan finishes.
 
 ## Where the project stands
@@ -307,6 +307,10 @@ step for short rows now fails on a wrong arrow or `Home` rule, and the row's wid
 rule overrides a part's width, padding or gap. Still open: the changelog sentence for the `done::` line, to add at the
 next `just release` pause, and the other items in
 `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md`. e2e passed with 299 PASS lines.
+
+Released as 1.10.0 (2026-12-04, https://github.com/EightBitBoy/breccia/releases/tag/v1.10.0): plans 20 to 23, the
+dailies' day dots and streaks. The changelog has the sentence for the `done::` line, so that item is closed; the
+"not yet released" in the paragraphs of plans 20 to 23 above means before this release.
 
 Candidates for the plan after it, to settle with the owner:
 
