@@ -23,3 +23,9 @@ Task 2: complete (commits e11b07f..cefa2e7, review clean; opus review: spec ✅,
 - Ruling: Minor 1 (refocus $effect: if dot.focus() does not take, `pointed` stays stale and a later Tab can rest on a clipped dot, against the spec's "Tab never lands on a clipped dot"; Space still marks nothing) goes to the final fix wave with its cheap fix (clear `pointed` when document.activeElement !== dot after focus()) — cost if wrong: a rare resting focus on a clipped dot.
 - Ruling: Minor 2 (a press on a half-cut dot becomes the row's Tab stop; next Tab is redirected to the first whole dot, as before) goes to the follow-ups — cost if wrong: none.
 
+## Task 3
+Task 3: complete (commits 8423673..472cd7f, review clean; sonnet review: spec ✅, 0 Critical, 0 Important, 4 Minor). Four mutations each failed (Home→0, ArrowLeft no floor, two CSS overrides), restored. e2e 299 PASS (implementer).
+- Ruling: the implementer's deviation (Tab not asserted in the focus log, since Tab lands on the last-used clipped dot and is redirected by design) accepted; the reviewer agrees — cost if wrong: a Tab-path bug only the end-position wait catches.
+- Ruling: Minors 1 and 2 (spec §7.14 and step 177's head comment say "Tab never lands on a clipped dot"; reword to "Tab never leaves the focus on a clipped dot") go to the final fix wave — cost if wrong: one sentence.
+- Ruling: Minors 3 (listener cleanup skipped when an earlier assertion throws; harmless, the run stops) and 4 (hand-rolled CSS scan; failure shows a count) accepted — cost if wrong: none.
+
