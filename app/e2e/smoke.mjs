@@ -4912,11 +4912,11 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 176 the keyboard reaches a daily\'s dots as one Tab stop; arrows move between days, Space and Enter mark the day')
 
-  // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows: Tab never lands on a
-  // clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden day (also when the
-  // row got short while a clipped dot had the focus). A mouse click on a half-cut dot marks that day and keeps the
-  // focus on it. A focus log (capture phase, kept over the keyboard part only) fails the step when a key focuses a
-  // clipped dot, even for a moment.
+  // 177: a short row clips its oldest dots; the keyboard stops at the first dot that shows: Tab never leaves the
+  // focus on a clipped dot, ArrowLeft and Home stop at the first dot that shows, and Space never marks a hidden day
+  // (also when the row got short while a clipped dot had the focus). A mouse click on a half-cut dot marks that day and
+  // keeps the focus on it. A focus log (capture phase) stays installed until the step ends; only its reads, which fail
+  // the step when a key focuses a clipped dot even for a moment, are limited to the ArrowLeft and Home part.
   /** The index of the first dot of the row whose left edge is inside the strip (the rule of `firstDotShown`). */
   const first177 = () =>
     page.evaluate(() => {

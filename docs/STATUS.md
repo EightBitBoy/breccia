@@ -290,7 +290,7 @@ line, to add at the next `just release` pause, and the other items in
 
 Plan 22 (Dailies streaks polish) is done (2026-12-03; owner decisions in the plan, ledger
 `.superpowers/sdd/2026-12-03-22-dailies-streaks-polish/progress.md`), not yet released. In a row too short for all its
-dots, the keyboard stops at the oldest dot that shows: `Tab` never lands on a cut-off dot and `Space` or `Enter` never
+dots, the keyboard stops at the oldest dot that shows: `Tab` never leaves the focus on a cut-off dot and `Space` or `Enter` never
 marks a day you cannot see. A refused dot click no longer sends the focus back later. A streak of four digits fits the
 row, and the width at which a row hides its dots and streak now follows the row's parts. `Tab` lands on yesterday's
 dot, or on today's when only one dot shows, and later on the place last used (docs only). Still open: the changelog

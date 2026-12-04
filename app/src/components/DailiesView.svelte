@@ -200,6 +200,8 @@
     if (to === 'dot' && dot) {
       pointed = dot
       dot.focus()
+      // a focus that did not take (the dot is gone from the layout) must not leave the pointer mark on it
+      if (document.activeElement !== dot) pointed = null
     }
     if (to === 'fold') fold?.focus()
   })

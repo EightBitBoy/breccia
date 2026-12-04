@@ -568,7 +568,7 @@ Small fixes to the day dots beside each daily, left open by plan 21.
 
 174. [ ] **Short rows: four-digit streaks and the keyboard:** a streak of four digits (1000 days or more) fits in its
    row at every width; just before it would stick out, the row's dots and streak hide. In a row too short for all its
-   dots, `←` and `Home` stop at the oldest dot you can see and `Tab` never lands on a cut-off dot; `Space` or `Enter` on
+   dots, `←` and `Home` stop at the oldest dot you can see and `Tab` never leaves the focus on a cut-off dot; `Space` or `Enter` on
    a dot that got cut off while it had the focus moves the focus to the oldest dot you can see instead of marking a day.
    A mouse click on a dot cut in half marks that day and keeps the focus there (`Space` then moves the focus to the
    oldest dot you can see). Covered by e2e step 175 (the four-digit streak) and step 177 (the keyboard and the mouse).
