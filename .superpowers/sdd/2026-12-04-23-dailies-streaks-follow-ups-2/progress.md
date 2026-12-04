@@ -29,3 +29,6 @@ Task 3: complete (commits 8423673..472cd7f, review clean; sonnet review: spec �
 - Ruling: Minors 1 and 2 (spec §7.14 and step 177's head comment say "Tab never lands on a clipped dot"; reword to "Tab never leaves the focus on a clipped dot") go to the final fix wave — cost if wrong: one sentence.
 - Ruling: Minors 3 (listener cleanup skipped when an earlier assertion throws; harmless, the run stops) and 4 (hand-rolled CSS scan; failure shows a count) accepted — cost if wrong: none.
 
+## Final review
+Final review (opus, 6dcce58..274690c): 0 Critical, 0 Important, 7 Minor; 5 fix now, 2 follow-ups. Fix wave (sonnet), FIX_BASE 274690c.
+- Ruling: follow-up — a touch press that turns into a scroll leaves `pointed` set (DailiesView.svelte:369); Task 2 Minor 2 stays a follow-up — cost if wrong: a rare resting focus on a clipped dot.
