@@ -312,7 +312,10 @@ Released as 1.10.0 (2026-12-04, https://github.com/EightBitBoy/breccia/releases/
 dailies' day dots and streaks. The changelog has the sentence for the `done::` line, so that item is closed; the
 "not yet released" in the paragraphs of plans 20 to 23 above means before this release.
 
-Candidates for the plan after it, to settle with the owner:
+Plan 24 (owner, 2026-12-07): backlog #102 (fast typing with Enter during the first indexing puts letters in the wrong
+row) and #105 (set a task's state from its state chip). The plan is being written; the owner reviews it next.
+
+Other candidates, to settle with the owner later:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
   61 to 63 the website);
