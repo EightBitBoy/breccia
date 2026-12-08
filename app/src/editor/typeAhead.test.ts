@@ -3,34 +3,59 @@
 import { describe, expect, test } from 'vitest'
 import type { Client } from '../lib/api'
 import { emptyOutput } from '../lib/emptyOutput.testing'
-import type { BlockView, Command, Output } from '../lib/types'
+import type { BlockView, Command, Output, PageView } from '../lib/types'
 import type { BlockEditor, EditorHooks } from './blockEditor'
 import { EditorHost } from './host.svelte'
 import { fakeMount } from './mount.testing'
 
 type Entry = { cmd: Command; res: (o: Output) => void; rej: (e: unknown) => void } | { id: number; text: string }
 
+const utf8 = new TextEncoder()
+const fromUtf8 = new TextDecoder()
+
+interface FakeOptions {
+  /** The rows at the start; one empty row by default. */
+  rows?: { id: number; text: string }[]
+  /** The first split's new row is left out of `blocks()`: only that split's `out.page` holds it. */
+  hideFirstNew?: boolean
+}
+
 /**
- * A core holding rows `{ id, text }` (ASCII, so UTF-8 offsets equal UTF-16 ones) behind a FIFO, as `lib/api.ts` sends.
- * A split trims the new row's leading and the old row's trailing spaces and tabs, as the core does.
+ * A core holding rows `{ id, text }` behind a FIFO, as `lib/api.ts` sends; every answer goes through `host.apply`, as
+ * the window does. A split cuts at `at` in UTF-8 bytes and trims the new row's leading and the old row's trailing
+ * spaces and tabs, as the core does. A merge answers with the caret at the join, `Ctrl Enter` adds `TODO ` with no
+ * caret, as the core does; other block commands change nothing here.
  */
-function fakeCore() {
-  const rows: { id: number; text: string }[] = [{ id: 1, text: '' }]
-  let next = 2
+function fakeCore(o: FakeOptions = {}) {
+  const rows: { id: number; text: string }[] = (o.rows ?? [{ id: 1, text: '' }]).map((r) => ({ ...r }))
+  let next = Math.max(...rows.map((r) => r.id)) + 1
+  const hidden = new Set<number>()
   const pending = new Map<number, string>()
   const fifo: Entry[] = []
+  /** Every command sent, in order (typing excluded). */
+  const sent: Command[] = []
   const flushPending = () => {
     for (const [id, text] of pending) fifo.push({ id, text })
     pending.clear()
   }
   let ed!: BlockEditor
   let hooks!: EditorHooks
-  const blocks = (): BlockView[] =>
-    rows.map((r) => ({ id: r.id, depth: 0, text: r.text, html: '', state: null, finished: false, hasChildren: false }))
+  const view = (r: { id: number; text: string }): BlockView => ({
+    id: r.id,
+    depth: 0,
+    text: r.text,
+    html: '',
+    state: null,
+    finished: false,
+    hasChildren: false,
+  })
+  const blocks = (): BlockView[] => rows.filter((r) => !hidden.has(r.id)).map(view)
+  const page = () => ({ blocks: rows.map(view) }) as unknown as PageView
   const client = {
     busy: () => false,
     unanswered: () => [],
     run(cmd: Command) {
+      sent.push(cmd)
       // The pending text goes first, as `run` does.
       flushPending()
       return new Promise<Output>((res, rej) => fifo.push({ cmd, res, rej }))
@@ -63,27 +88,49 @@ function fakeCore() {
   )
   /** Lets the host's background steps run: they chain promises only, so one task boundary drains them. */
   const settle = () => new Promise((r) => setTimeout(r, 0))
-  /** Answers the first entry; `refuse` refuses a split with that code. */
+  let splits = 0
+  /** The core's answer to `cmd`, changing the rows. */
+  const answer = (cmd: Command): Output => {
+    const i = 'id' in cmd ? rows.findIndex((r) => r.id === cmd.id) : -1
+    switch (cmd.type) {
+      case 'block.split': {
+        const t = utf8.encode(rows[i].text)
+        const nb = { id: next++, text: fromUtf8.decode(t.slice(cmd.at)).replace(/^[ \t]+/, '') }
+        rows[i] = { id: cmd.id, text: fromUtf8.decode(t.slice(0, cmd.at)).replace(/[ \t]+$/, '') }
+        rows.splice(i + 1, 0, nb)
+        if (o.hideFirstNew && splits === 0) hidden.add(nb.id)
+        splits++
+        return emptyOutput({ focus: { id: nb.id, at: 0 }, page: page() })
+      }
+      case 'block.merge': {
+        const prev = rows[i - 1]
+        const at = utf8.encode(prev.text).length
+        prev.text += rows[i].text
+        rows.splice(i, 1)
+        return emptyOutput({ focus: { id: prev.id, at }, page: page() })
+      }
+      case 'block.cycleState':
+        rows[i].text = 'TODO ' + rows[i].text
+        return emptyOutput({ page: page() })
+      default:
+        return emptyOutput()
+    }
+  }
+  /** Answers the first entry; `refuse` refuses it with that code. */
   const serve = async (refuse?: string) => {
     const e = fifo.shift()
     if (!e) return
     if (!('cmd' in e)) {
       const r = rows.find((x) => x.id === e.id)
       if (r) r.text = e.text
-    } else if (e.cmd.type !== 'block.split') {
-      e.res(emptyOutput())
-    } else if (refuse) {
-      e.rej({ code: refuse, message: refuse })
+      host.apply({ type: 'block.setText', id: e.id, text: e.text }, emptyOutput(), true)
+    } else if (refuse || (e.cmd.type === 'block.merge' && rows[0].id === e.cmd.id)) {
+      const code = refuse ?? 'noPrevious'
+      e.rej({ code, message: code })
     } else {
-      const cmd = e.cmd
-      const i = rows.findIndex((r) => r.id === cmd.id)
-      const t = rows[i].text
-      const nb = { id: next++, text: t.slice(cmd.at).replace(/^[ 	]+/, '') }
-      rows[i] = { id: cmd.id, text: t.slice(0, cmd.at).replace(/[ 	]+$/, '') }
-      rows.splice(i + 1, 0, nb)
-      const out = emptyOutput({ focus: { id: nb.id, at: 0 } })
+      const out = answer(e.cmd)
       e.res(out)
-      host.apply(cmd, out, true)
+      host.apply(e.cmd, out, true)
     }
     await settle()
   }
@@ -103,6 +150,7 @@ function fakeCore() {
   return {
     host,
     rows,
+    sent,
     serve,
     answerSplit,
     drain,
@@ -226,5 +274,248 @@ describe('typing ahead of the splits', () => {
     core.ed().insert('x')
     await core.drain()
     expect(core.texts()).toEqual(['a', 'bx', 'c'])
+  })
+})
+
+/** `a Enter b Enter c`: the first split is out, the second Enter waits in the queue. */
+async function abc(core: ReturnType<typeof fakeCore>, from = 1) {
+  await core.host.edit(from, 0)
+  core.pair('a')
+  core.pair('b')
+  core.ed().insert('c')
+}
+
+describe('leaving the block while its new rows save (#106)', () => {
+  test('Esc during a save keeps the queued Enters', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+    expect(core.host.editingId).toBe(null)
+  })
+
+  test('a click on another block during a save keeps the queued Enters and the editing there', async () => {
+    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+    await abc(core)
+    await core.host.edit(2, 1)
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c', 'z'])
+    expect(core.host.editingId).toBe(2)
+    expect(core.ed().text()).toBe('z')
+  })
+
+  test('Esc while a replayed split is saving keeps the rest', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.pair('b')
+    core.pair('c')
+    core.ed().insert('d')
+    await core.answerSplit()
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  test("Esc while the new row's editor opens keeps the queued Enters", async () => {
+    const core = fakeCore()
+    await abc(core)
+    await core.serve() // The text `a`.
+    const answered = core.serve() // The split: the new row's editor is opening.
+    core.host.leave()
+    await answered
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+    expect(core.host.editingId).toBe(null)
+  })
+
+  test('a Delete held before leaving still deletes', async () => {
+    const core = fakeCore()
+    await abc(core)
+    expect(core.hooks().onDelete?.(true, { cursor16: 2 })).toBe(true)
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', ''])
+  })
+
+  test('a Tab pressed before leaving is sent for its row', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.pair('b')
+    core.hooks().onAction('indent', { cursor16: 2 })
+    core.ed().insert('c')
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+    expect(core.sent).toContainEqual({ type: 'blocks.indent', ids: [core.rows[2].id] })
+  })
+
+  test('a click back into the row being split opens it after its split', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    await core.answerSplit() // The stored split of the second row is now out.
+    const second = core.rows[1].id
+    const opened = core.host.edit(second, 0)
+    await core.drain()
+    await opened
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+    expect(core.host.editingId).toBe(second)
+    expect(core.ed().text()).toBe('b')
+    core.ed().insert('x')
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'xb', 'c'])
+  })
+
+  test('a click back into the row left before its first answer opens it after that answer', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    const opened = core.host.edit(1, 1)
+    await core.drain()
+    await opened
+    expect(core.host.editingId).toBe(1)
+    expect(core.ed().text()).toBe('a')
+    core.ed().insert('x')
+    await core.drain()
+    expect(core.texts()).toEqual(['ax', 'b', 'c'])
+  })
+
+  test('Esc after a click into a row being split keeps the block left', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    const opened = core.host.edit(1, 1)
+    core.host.leave()
+    await core.drain()
+    await opened
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+    expect(core.host.editingId).toBe(null)
+  })
+
+  test('a later click elsewhere wins over a click into a row being split', async () => {
+    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+    await abc(core)
+    core.host.leave()
+    const opened = core.host.edit(1, 1)
+    await core.host.edit(2, 0)
+    await core.drain()
+    await opened
+    expect(core.texts()).toEqual(['a', 'b', 'c', 'z'])
+    expect(core.host.editingId).toBe(2)
+    expect(core.ed().text()).toBe('z')
+  })
+
+  test('letters outside ASCII split in place after leaving', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('é')
+    core.pair('😀')
+    core.ed().insert('c')
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['é', '😀', 'c'])
+  })
+
+  test('a queued Enter inside a fence becomes a newline after leaving', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    await core.answerSplit()
+    await core.answerSplit('insideFence')
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b\nc'])
+  })
+
+  test('a refused stored split ends the replay and keeps the text', async () => {
+    const core = fakeCore()
+    await abc(core)
+    core.host.leave()
+    await core.answerSplit()
+    await core.answerSplit('unknownBlock')
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'bc'])
+    expect(core.host.editingId).toBe(null)
+  })
+
+  test('a new row the window does not show still gets the typed text and the queued Enters', async () => {
+    const core = fakeCore({ hideFirstNew: true })
+    await abc(core)
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+  })
+
+  for (const leave of ['click', 'Esc'] as const) {
+    test(`a merge sent after a ${leave} leaves the editor where the user went`, async () => {
+      const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+      await core.host.edit(1, 0)
+      core.pair('a')
+      // Backspace at the new row's start: a merge, held for the new row; `b` goes in after the join.
+      expect(core.hooks().onDelete?.(false, { cursor16: 1 })).toBe(true)
+      core.ed().insert('b')
+      if (leave === 'click') await core.host.edit(2, 1)
+      else core.host.leave()
+      await core.drain()
+      expect(core.texts()).toEqual(['ab', 'z'])
+      expect(core.sent.filter((c) => c.type === 'block.merge')).toHaveLength(1)
+      expect(core.host.editingId).toBe(leave === 'click' ? 2 : null)
+    })
+  }
+
+  test('Ctrl Enter pressed before a click is sent for its row and keeps the clicked block edited', async () => {
+    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.pair('b')
+    core.hooks().onAction('cycleState', { cursor16: 2 })
+    core.ed().insert('c')
+    await core.host.edit(2, 1)
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'TODO c', 'z'])
+    expect(core.sent).toContainEqual({ type: 'block.cycleState', id: core.rows[2].id })
+    expect(core.host.editingId).toBe(2)
+  })
+
+  test('Ctrl Enter before a queued Enter keeps the Enter where it was pressed', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.ed().insert('b')
+    core.hooks().onAction('cycleState', { cursor16: 2 })
+    core.hooks().onAction('split', { cursor16: 2 })
+    core.ed().insert('c')
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'TODO b', 'c'])
+  })
+})
+
+describe('a held delete moves the queued carets after it', () => {
+  /** `foo|bar`: Enter, Delete, `→` `→`, Enter: the Delete takes the `b`, the second Enter goes between `a` and `r`. */
+  async function fooBar() {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.ed().insert('foobar')
+    core.ed().setText(core.ed().text(), 3)
+    core.hooks().onAction('split', { cursor16: 3 })
+    expect(core.hooks().onDelete?.(true, { cursor16: 3 })).toBe(true)
+    core.ed().setText(core.ed().text(), 5)
+    core.hooks().onAction('split', { cursor16: 5 })
+    return core
+  }
+
+  test('in the editor', async () => {
+    const core = await fooBar()
+    await core.drain()
+    expect(core.texts()).toEqual(['foo', 'a', 'r'])
+  })
+
+  test('after leaving', async () => {
+    const core = await fooBar()
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['foo', 'a', 'r'])
   })
 })

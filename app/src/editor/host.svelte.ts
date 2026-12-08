@@ -91,6 +91,15 @@ export class EditorHost {
   private keywords: string[] = []
   /** The block being edited and its state when its editor opened. */
   private opened: { id: BlockId; state: string | null } | null = null
+  /**
+   * The blocks being split without their editor (left during a split, or a stored replay's block), each with the
+   * promise of its text when that ends (null: the text the core shows). A click into one waits for it.
+   */
+  private holds = new Map<BlockId, Promise<string | null>>()
+  /** Counts `edit` and `leave` calls: an `edit` waiting on a hold opens only if none came after it. */
+  private turns = 0
+  /** Counts the notes folders opened (`newFolder`). */
+  private folder = 0
 
   constructor(
     private env: EditorEnv,
@@ -111,6 +120,7 @@ export class EditorHost {
     const write = (s: Splitting | null) => void (this.splitting = s)
     const editing = () => this.editingId
     const mounted = () => this.mounted
+    const folder = () => this.folder
     return {
       get splitting() {
         return read()
@@ -129,6 +139,13 @@ export class EditorHost {
       edit: (id, cursor16, text) => this.edit(id, cursor16, text),
       act: (id, a) => this.act(id, a),
       refreshMenus: () => this.refreshMenus(),
+      splitStored: (id, text, at16) => this.splitStored(id, text, at16),
+      actStored: (id, a) => this.actStored(id, a),
+      hold: (id) => this.hold(id),
+      flush: () => this.env.client.flush(),
+      get folder() {
+        return folder()
+      },
     }
   }
 
@@ -136,21 +153,64 @@ export class EditorHost {
 
   /** Runs a command. Its output is applied by `apply`; `handled` may claim an error code. */
   exec(cmd: Command, handled?: (code: string | null) => boolean): Promise<void> {
-    this.issuedFrom.set(cmd, this.editingId)
+    return this.send(cmd, handled, null).then(() => {})
+  }
+
+  /**
+   * Runs a command and resolves its output, or null when refused. `stored`: a command for that block, which the user
+   * has left (`replayStored`); it locks no editor, and as issued from that block its answer opens no editor and moves
+   * no caret (`afterOutput`'s rule for a block left while its command ran).
+   */
+  private send(cmd: Command, handled: ((code: string | null) => boolean) | undefined, stored: BlockId | null): Promise<Output | null> {
+    this.issuedFrom.set(cmd, stored ?? this.editingId)
     this.forgetTyped(cmd)
-    const lock = kindOf(cmd.type) === 'text' && this.mounted !== null
+    const lock = stored === null && kindOf(cmd.type) === 'text' && this.mounted !== null
     if (lock) this.setLocks(1)
     return this.env.client
       .run(cmd)
       .then(
-        () => {},
+        (out) => out,
         (e) => {
           if (!handled?.(errorCode(e))) this.refuseCommand(e, cmd)
+          return null
         },
       )
       .finally(() => {
         if (lock) return this.stepping.then(() => this.setLocks(-1))
       })
+  }
+
+  /** `SplitHost.splitStored`: a split of block `id`, which the user has left, at `at16` in its text `text`. */
+  private async splitStored(id: BlockId, text: string, at16: number): Promise<{ id: BlockId; text: string } | 'fence' | null> {
+    // A stored block is a new row, never an open card's task: its split is a plain one (`cardKey`).
+    let fence = false
+    const cmd: Command = { type: 'block.split', id, at: utf16ToUtf8(text, at16) }
+    const out = await this.send(cmd, (code) => (fence = code === 'insideFence'), id)
+    if (fence) return 'fence'
+    const nid = out?.focus?.id
+    const b = nid === undefined ? undefined : (out?.page?.blocks.find((x) => x.id === nid) ?? this.blockOf(nid))
+    return b ? { id: b.id, text: b.text } : null
+  }
+
+  /** `SplitHost.actStored`: outline key `a` for block `id`, which the user has left. */
+  private async actStored(id: BlockId, a: Action): Promise<string | null> {
+    if (cardKey(a, id, this.env.card?.() ?? null) === 'none') return null
+    const c = this.commandOf(id, a)
+    if (!c) return null
+    const out = await this.send(c.cmd, c.handled, id)
+    if (!out) return null
+    return (out.page?.blocks.find((x) => x.id === id) ?? this.blockOf(id))?.text ?? null
+  }
+
+  /** `SplitHost.hold`: holds block `id` until the returned function gives its text. */
+  private hold(id: BlockId): (text: string | null) => void {
+    let end!: (text: string | null) => void
+    const p = new Promise<string | null>((r) => (end = r))
+    this.holds.set(id, p)
+    return (text) => {
+      if (this.holds.get(id) === p) this.holds.delete(id)
+      end(text)
+    }
   }
 
   /**
@@ -361,10 +421,13 @@ export class EditorHost {
     return this.env.blocks().find((b) => b.id === id)
   }
 
-  /** Destroys the editor; a split in flight keeps what the user typed. */
+  /** Destroys the editor; a split in flight keeps what the user typed, and holds its block until its answer. */
   private dropEditor() {
     const s = this.splitting
-    if (this.mounted && s?.id === this.mounted.id && s.t1 === undefined) s.t1 = this.mounted.ed.text()
+    if (this.mounted && s?.id === this.mounted.id && s.t1 === undefined) {
+      s.t1 = this.mounted.ed.text()
+      s.release = this.hold(s.id)
+    }
     this.destroyEditor()
   }
 
@@ -411,12 +474,33 @@ export class EditorHost {
   newFolder() {
     this.typed.clear()
     this.opened = null
+    // A block of the old folder held for a stored replay is not the new folder's block with that id.
+    this.folder++
+    this.turns++
+    this.holds.clear()
   }
 
-  /** Edits block `id` with the caret at `cursor16` (UTF-16); any other editor goes first. */
+  /**
+   * Edits block `id` with the caret at `cursor16` (UTF-16); any other editor goes first. A block being split without
+   * its editor opens when that ends, on its text then, unless `edit` or `leave` was called meanwhile.
+   */
   async edit(id: BlockId, cursor16: number, text?: string) {
     const b = this.blockOf(id)
     if (!b) return
+    const held = this.holds.get(id)
+    if (held) {
+      if (this.editingId !== null) {
+        this.close()
+        void this.env.client.flush()
+      }
+      const turn = ++this.turns
+      const after = await held
+      if (turn !== this.turns) return
+      const now = after ?? this.blockOf(id)?.text
+      if (now !== undefined) await this.edit(id, Math.min(cursor16, now.length), now)
+      return
+    }
+    this.turns++
     if (this.editingId !== null && this.editingId !== id) {
       const left = this.editedText()
       this.dropEditor()
@@ -459,6 +543,8 @@ export class EditorHost {
 
   /** Leaves the block: flushes its text; the output renders it again. */
   leave() {
+    // A click into a block being split waits no more.
+    this.turns++
     if (this.editingId === null) return
     this.close()
     void this.env.client.flush()
@@ -666,25 +752,16 @@ export class EditorHost {
         this.split(id, ed, rule === 'splitUnder')
         return
       case 'merge':
-        void this.exec({ type: 'block.merge', id }, (code) => code === 'noPrevious')
-        return
       case 'indent':
       case 'outdent':
       case 'moveUp':
       case 'moveDown':
-        void this.exec({ type: blockCommand[a], ids: [id] })
-        return
       case 'cycleState':
-        void this.exec({ type: 'block.cycleState', id })
-        return
       case 'removeState':
-        // The slash menu's route: the core removes the keyword and the lines that come with it.
-        void this.exec({ type: 'blocks.setState', ids: [id], keyword: null })
-        return
       case 'undo':
       case 'redo': {
-        const page = this.env.pageOf(id)
-        if (page !== null) void this.exec({ type: a === 'undo' ? 'history.undo' : 'history.redo', page })
+        const c = this.commandOf(id, a)
+        if (c) void this.exec(c.cmd, c.handled)
         return
       }
       case 'focusPrev':
@@ -706,7 +783,7 @@ export class EditorHost {
         // The caret target among the shown rows of the block's own page (a feed shows several days).
         const page = this.env.pageOf(id)
         const rows = visible(this.env.order?.(id) ?? this.env.blocks(), this.folded).filter((b) => this.env.pageOf(b.id) === page)
-        const cmd: Command = { type: 'block.delete', id }
+        const { cmd } = this.commandOf(id, a)!
         this.deleteTargets.set(cmd, deleteFocus(rows, id))
         void this.exec(cmd)
         return
@@ -714,6 +791,36 @@ export class EditorHost {
       case 'setDue':
         void this.pickDue(id)
         return
+    }
+  }
+
+  /**
+   * The command outline key `a` sends for block `id` that needs no editor, with the refusal it claims; null for the
+   * other keys, and for undo or redo off any page. `act` sends it from the editor, `actStored` for a block left.
+   */
+  private commandOf(id: BlockId, a: Action): { cmd: Command; handled?: (code: string | null) => boolean } | null {
+    switch (a) {
+      case 'merge':
+        return { cmd: { type: 'block.merge', id }, handled: (code) => code === 'noPrevious' }
+      case 'indent':
+      case 'outdent':
+      case 'moveUp':
+      case 'moveDown':
+        return { cmd: { type: blockCommand[a], ids: [id] } }
+      case 'cycleState':
+        return { cmd: { type: 'block.cycleState', id } }
+      case 'removeState':
+        // The slash menu's route: the core removes the keyword and the lines that come with it.
+        return { cmd: { type: 'blocks.setState', ids: [id], keyword: null } }
+      case 'undo':
+      case 'redo': {
+        const page = this.env.pageOf(id)
+        return page === null ? null : { cmd: { type: a === 'undo' ? 'history.undo' : 'history.redo', page } }
+      }
+      case 'deleteBlock':
+        return { cmd: { type: 'block.delete', id } }
+      default:
+        return null
     }
   }
 }

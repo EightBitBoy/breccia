@@ -600,3 +600,8 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    moving the caret into the new row while it saves (or pressing `Enter` there) lands where the caret was. By hand:
    `BRECCIA_TEST_SPLIT_DELAY=300 just dev` (PowerShell: `$env:BRECCIA_TEST_SPLIT_DELAY='300'; just dev`), type
    `foo  bar`, put the caret after `foo`, press `Enter`, `→` `→` `→`, `Enter` at once: rows `foo`, `b`, `ar`.
+
+178. [ ] **`Enter`s typed fast are kept when you leave the block:** `a Enter b Enter c` typed fast and `Esc` (or a click
+   on another row) before the saves end gives the rows `a`, `b`, `c`, and the block is not opened again; `Tab` pressed
+   in between still indents its row. A click back into a row that is still being split opens it once its saves end.
+   By hand: as item 177's route, then `Esc` straight after the last letter, and once with a click on another row.

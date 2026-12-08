@@ -274,6 +274,10 @@ editing). Deleted pages are skipped; renamed ones are followed. A second click o
   They do nothing while a dialog, a menu, the search box or a text field has the focus, and in other views. `Ctrl D` (`Cmd D` on a Mac) sets or removes the due date of the task being edited: it opens the due date
   calendar (below). On a block that is not a task a note says "Only a task can have a due date." and nothing is
   written. `Ctrl Shift D` still opens the go-to-a-day calendar.
+- Letters typed faster than Breccia saves the new rows are kept in order, each in its row; `Enter` and the outline keys
+  pressed meanwhile still apply when the block is left (`Esc` or a click elsewhere) before the saves end, and the block
+  is not opened again; a key that moves to another block ends them, as do a merge, a block delete, `Ctrl Z` and
+  `Ctrl Y`. A click back into a row that is still being split opens it once its saves end.
 - **Due date of a task.** A task with a due date shows a small **chip** after its text, in place of the `due::` line
   when the line holds only the date; the line stays in the file but is not shown. A due line with other text
   (`due:: [[2026-12-01]] client waits`) stays visible, dimmed like other properties, next to the chip. Picking a new date
