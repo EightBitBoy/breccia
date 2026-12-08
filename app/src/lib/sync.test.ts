@@ -15,17 +15,26 @@ import type { Command } from './types'
 
 describe('carryOver', () => {
   test('a plain insert at the caret moves to the new block', () => {
-    expect(carryOver('alphabeta', 5, 'alphaXYbeta')).toEqual({ kind: 'carry', d: 'XY' })
+    expect(carryOver('alphabeta', 5, 'alphaXYbeta')).toEqual({ kind: 'carry', d: 'XY', at: 0 })
   })
 
   test('an insert with AltGr characters such as [[ moves too', () => {
-    expect(carryOver('ab', 2, 'ab[[Ben]] {x}')).toEqual({ kind: 'carry', d: '[[Ben]] {x}' })
-    expect(carryOver('ab', 1, 'a@€[[b')).toEqual({ kind: 'carry', d: '@€[[' })
+    expect(carryOver('ab', 2, 'ab[[Ben]] {x}')).toEqual({ kind: 'carry', d: '[[Ben]] {x}', at: 0 })
+    expect(carryOver('ab', 1, 'a@€[[b')).toEqual({ kind: 'carry', d: '@€[[', at: 0 })
   })
 
   test('nothing typed gives an empty carry', () => {
-    expect(carryOver('ab', 1, 'ab')).toEqual({ kind: 'carry', d: '' })
-    expect(carryOver('', 0, '')).toEqual({ kind: 'carry', d: '' })
+    expect(carryOver('ab', 1, 'ab')).toEqual({ kind: 'carry', d: '', at: 0 })
+    expect(carryOver('', 0, '')).toEqual({ kind: 'carry', d: '', at: 0 })
+  })
+
+  test('typing at a place after the split caret carries what was typed there, with its place in the new block', () => {
+    expect(carryOver('fg', 1, 'fgh', 2)).toEqual({ kind: 'carry', d: 'h', at: 1 })
+    expect(carryOver('fg', 1, 'fg', 2)).toEqual({ kind: 'carry', d: '', at: 1 })
+    // Without a typing place, it is the split caret.
+    expect(carryOver('d', 1, 'def')).toEqual({ kind: 'carry', d: 'ef', at: 0 })
+    // Text typed before the typing place stays in the old block.
+    expect(carryOver('fg', 1, 'fhg', 2)).toEqual({ kind: 'keep', text: 'fh' })
   })
 
   test('an edit before the caret keeps all text in the old block', () => {

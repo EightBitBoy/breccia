@@ -135,24 +135,25 @@ export function typedAfter(sent: string, current: string): string | null {
 }
 
 export type Carry =
-  /** Typed `d` went in at the split caret: it belongs at the start of the new block. */
-  | { kind: 'carry'; d: string }
-  /** The user changed text before the caret: the old block keeps `text`. */
+  /** Typed `d` went in at the typing place: it belongs at `at` in the new block (0 is its start). */
+  | { kind: 'carry'; d: string; at: number }
+  /** The user changed text before the typing place: the old block keeps `text`. */
   | { kind: 'keep'; text: string }
 
 /**
- * After a split of text `t0` at caret `c` (UTF-16), the old editor holds `t1`.
- * If `t1` is `t0` with something inserted at `c`, that insert moves to the new
- * block. Otherwise nothing is lost: the old block keeps `t1`, without the moved
+ * After a split of text `t0` at caret `c` (UTF-16), the old editor holds `t1`; the user typed at `at` (`c`, or
+ * further right for a split replayed from the queue). If `t1` is `t0` with something inserted at `at`, that insert
+ * moves to the new block, `at - c` into it. Otherwise nothing is lost: the old block keeps `t1`, without the moved
  * tail `t0[c..]` when `t1` still ends with it.
  */
-export function carryOver(t0: string, c: number, t1: string): Carry {
-  const head = t0.slice(0, c)
-  const tail = t0.slice(c)
+export function carryOver(t0: string, c: number, t1: string, at: number = c): Carry {
+  const head = t0.slice(0, at)
+  const tail = t0.slice(at)
   if (t1.length >= t0.length && t1.startsWith(head) && t1.endsWith(tail)) {
-    return { kind: 'carry', d: t1.slice(c, t1.length - tail.length) }
+    return { kind: 'carry', d: t1.slice(at, t1.length - tail.length), at: at - c }
   }
-  return { kind: 'keep', text: t1.endsWith(tail) ? t1.slice(0, t1.length - tail.length) : t1 }
+  const moved = t0.slice(c)
+  return { kind: 'keep', text: t1.endsWith(moved) ? t1.slice(0, t1.length - moved.length) : t1 }
 }
 
 /**

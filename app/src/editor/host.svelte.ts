@@ -575,13 +575,13 @@ export class EditorHost {
         // During a split, a delete at the new block's part waits for the new block.
         const s = this.splitting
         if (s?.id !== id || this.locks > 0) return false
-        const held = heldDelete(forward ? 'Delete' : 'Backspace', ctx.cursor16, s.c)
+        const held = heldDelete(forward ? 'Delete' : 'Backspace', ctx.cursor16, s.at)
         if (!held) return false
         s.queued.push({ a: held, at: ctx.cursor16 })
         return true
       },
-      // During a split, the text before the split caret is the old block's.
-      caretFloor: () => (this.splitting?.id === id ? this.splitting.c : null),
+      // During a split, the text before the typing place is the old block's, or text typed before a replayed Enter.
+      caretFloor: () => (this.splitting?.id === id ? this.splitting.at : null),
       onOutlinePaste: (text) => {
         // The editor changed under the paste: the text stays in the clipboard.
         if (this.mounted?.id !== id) return this.env.notify({ kind: 'refused', message: PASTE_STALE })
@@ -646,7 +646,8 @@ export class EditorHost {
     if (this.splitting) return
     ed.insert('') // A selection goes first.
     const t0 = ed.text()
-    const s: Splitting = { id, t0, c: under ? taskSplitAt(t0, ed.cursor16(), this.keywords) : ed.cursor16(), queued: [] }
+    const c = under ? taskSplitAt(t0, ed.cursor16(), this.keywords) : ed.cursor16()
+    const s: Splitting = { id, t0, c, at: c, queued: [] }
     const at = utf16ToUtf8(s.t0, s.c)
     const cmd: Command = under ? { type: 'block.split', id, at, under } : { type: 'block.split', id, at }
     void this.exec(cmd, (code) => splitFailed(this.splitHost, s, code))

@@ -29,7 +29,13 @@ export function fakeMount(o: FakeMountOptions = {}): typeof mountEditor {
       },
       cursor16: () => c,
       selection: () => ({ from: c, to: c }),
-      deleteChar() {},
+      // One character before (or after) the caret, as CodeMirror's delete commands do.
+      deleteChar(forward) {
+        if (forward ? c >= t.length : c <= 0) return
+        t = forward ? t.slice(0, c) + t.slice(c + 1) : t.slice(0, c - 1) + t.slice(c)
+        if (!forward) c -= 1
+        h.onChange(t)
+      },
       setEditable() {},
       focus() {},
       // A view holding the text now, with the editor's extensions (the caret menus).

@@ -16,8 +16,11 @@ export interface Splitting {
   t1?: string
   /** Actions pressed meanwhile, with the caret in the old editor. */
   queued: Queued[]
-  /** For a replayed split: where the user's caret was, instead of the live one. */
-  resume?: number
+  /**
+   * Where the user types while this split runs: the split caret `c` for a fresh split, the user's caret for one
+   * replayed from the queue (the text between `c` and it was typed before this `Enter`'s split was sent).
+   */
+  at: number
 }
 
 /** An outline key, or a delete held for the new block, pressed during a split. */
@@ -49,7 +52,7 @@ function textAfter(h: SplitHost, s: Splitting): { t1: string; here: boolean } {
 export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
   h.splitting = null
   const { t1, here } = textAfter(h, s)
-  const r = carryOver(s.t0, s.c, t1)
+  const r = carryOver(s.t0, s.c, t1, s.at)
   const nb = out.focus ? h.blockOf(out.focus.id) : undefined
   if (r.kind === 'keep' || !nb) {
     // The user edited before the caret: the old block keeps their text.
@@ -60,24 +63,33 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
       return
     }
     // The new block is not shown (a reference's root split off a sibling outside
-    // it): what was typed at the split caret still goes there, and the old
+    // it): what was typed at the typing place still goes there, and the old
     // editor stops showing the part that moved.
     const fresh = out.focus && out.page?.blocks.find((b) => b.id === out.focus!.id)
-    if (fresh && r.kind === 'carry' && r.d) h.setTextDebounced(fresh.id, r.d + fresh.text)
+    if (fresh && r.kind === 'carry' && r.d) h.setTextDebounced(fresh.id, carried(s, r, fresh.text))
     if (here) h.editor!.ed.setText(kept, Math.min(h.editor!.ed.cursor16(), kept.length))
     return
   }
-  const text = r.d + nb.text
+  const text = carried(s, r, nb.text)
   if (r.d) h.setTextDebounced(nb.id, text)
   if (!here) return
   // The new block starts where the split was: old-editor carets shift by `c`.
-  const live = h.editor!.ed.cursor16()
-  const caret = (s.resume !== undefined && t1 === s.t0 ? s.resume : live) - s.c
+  const caret = h.editor!.ed.cursor16() - s.c
   await h.edit(nb.id, Math.max(0, Math.min(caret, text.length)), text)
   // The carried text may end in a query (`[[Pro`): a fresh editor would wait for the next key.
   // Outline keys pressed during the split close the menus anyway.
   if (r.d && !s.queued.length) h.refreshMenus()
   replay(h, s.queued.map((q) => ({ a: q.a, at: q.at - s.c })))
+}
+
+/**
+ * The new block's text `text` with the carried `r.d` inserted at its typing place. Counted from the end, since the
+ * core trims the new block's leading spaces and tabs.
+ */
+function carried(s: Splitting, r: { d: string; at: number }, text: string): string {
+  const after = s.t0.length - s.c - r.at
+  const pos = Math.max(0, text.length - after)
+  return text.slice(0, pos) + r.d + text.slice(pos)
 }
 
 /** The split was refused; returns whether the refusal is handled (inside a fence). */
@@ -127,9 +139,11 @@ export function replay(h: SplitHost, queue: Queued[]) {
     if (a === 'deleteBlock') return
     const s = h.splitting as Splitting | null
     if (s) {
-      // A replayed split queues the rest; its carets are already in this editor.
+      // A replayed split queues the rest; its carets are already in this editor. The user goes on typing at their
+      // caret, which may be right of the split caret.
       s.queued.push(...queue)
-      s.resume = resume
+      s.at = Math.max(s.c, resume)
+      h.editor?.ed.setText(h.editor.ed.text(), resume)
       return
     }
   }
