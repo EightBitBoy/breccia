@@ -5088,7 +5088,7 @@ try {
   assert(readAt(file179) === `- ${unfinished179} step 179\n- note 179\n`, `179 the task menu changed the file: ${JSON.stringify(readAt(file179))}`)
   // Another block is being edited: what is typed there stays, and the pick finishes the task
   await note179.click()
-  await page.locator('.block', { has: note179 }).locator('.cm-content').first().waitFor()
+  await page.locator('.block', { hasText: 'note 179' }).locator('.cm-content').first().waitFor()
   await kb.type('x')
   await task179.locator('.st').click({ button: 'right' })
   await menu179.waitFor()
