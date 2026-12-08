@@ -207,3 +207,11 @@ Task 3: fix round 1 implementer DONE, commits 269dada, 5130a38, 3e3c3ed; part 2 
 Task 3: fix round 1/5 (4 addressed, 0 open; commits cffa7c1..3e3c3ed)
 Task 3: minor (deferred): the "no editor after Esc" wait is weak against a late reopen (the later focus wait would expose a stray editor).
 Task 3: complete (commits f478d10..3e3c3ed, review clean after 1 fix round)
+Task 4: dispatched (opus implementer), BASE 0adad3f
+Task 4: implementer DONE, commit e0ec939 (fix(app): Set to list: a second right-click on another chip no longer loses the typing place); step 181 RED before fix ("after Esc the edited block has the focus: false"); root cause: the modal list makes the second right-press land on <html>, onPointerDown treated it as outside the editor and left the block (not the stateFocus guess; P12's mutation would not apply). Fix: App.svelte onPointerDown `if (stateMenuAt && e.button === 2) return`. e2e 308, highest 181; just test Vitest 1607, core 53+980, shell 103; lint clean. Review item 179.
+Ruling: the list stays open for the first task after a right-click on another chip (does not reopen for the second) — accepted for this plan, it is what bits-ui's modal list does and nothing is lost — cost if wrong: a user right-clicks twice; follow-up/backlog candidate.
+Review dispatched (opus).
+Task 4 review (opus): spec ✅ (⚠️ justified: P12's mutation and "list reopens for the other task" don't fit the code; covered by the ruling), quality Approved, 0 Critical/Important.
+Task 4: minor (deferred): the guard also keeps an open card open during a right press while the list is open (arguably better); comment could say so.
+Task 4: minor (deferred): the guard lives in App.svelte's press logic; move it with that logic if it ever moves to lib/.
+Task 4: complete (commits 0adad3f..e0ec939, review clean)
