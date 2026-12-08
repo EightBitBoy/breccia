@@ -193,3 +193,11 @@ Task 5: implementer DONE, commit 1dadc1b; cargo test --workspace green; just tes
 Task 5 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 3 Minor (spec lines over 120 cols at 284, 406–408; `Ctrl Z` lacks backticks in §7.5; item 176 repeats "linked reference and page") → carried into the final fix wave.
 Task 5: complete (commits b4b157b..1dadc1b, review clean)
 All tasks complete. Final review dispatched (opus) over c11c082..HEAD.
+Final review (opus): no Critical/Important; 7 Minor. Fix now (docs only): F-1 Ctrl Z per-page wording in §7.5 and item 176; F-2 item 175 by-hand route → `BRECCIA_TEST_SPLIT_DELAY=300 just dev`; F-3 STATUS test counts (Vitest, shell); F-4 drop the step 178 wait follow-up (smoke.mjs:6243 already waits on page166); Task 5 Minors (wrap, backticks, repeat). Follow-ups: 17 (findings 5–7 + deferred Minors a–f, h–n, r; g dropped).
+Ruling: correction — the earlier ruling that step 178's settled() watches mainPage was wrong (final review finding 4: it watches page166); its follow-up is dropped — cost if wrong: none.
+Ruling: final finding 5 (Esc or a click away while splits are pending drops queued Enters, `a Enter b Enter c Esc` → `a`, `bc`; pre-existing) becomes backlog #106, not fixed in plan 24 — it is outside the owner's scope and a behaviour choice (keep or drop queued Enters on leaving) — cost if wrong: a user meets it before a later plan.
+Fix wave dispatched (opus), FIX_BASE 62377f2.
+Fix wave: commit 7f236f9 (docs only); just test green, no timeouts: Vitest 1576, core lib 53, integration 980 (3 ignored), shell 103. Undo wording 'on the page that holds the task' accepted (more exact). Re-review dispatched (sonnet).
+Fix-wave re-review (sonnet): all fix-now items fixed; finding 4 is in this ledger (correction ruling above); 1 trivial Minor (uneven wrap spec.md:284-285) → not acted on. Final review closed.
+Controller checks at finish (2026-12-08): just test green (Vitest 1576/138 files, core lib 53, integration 980 + 3 ignored, shell 103, no timeouts); just lint clean; just e2e exit 0, 304 PASS, highest step 179.
+Finish: follow-ups doc written (17 items), backlog #102 and #105 moved to backlogged.md (done), #106 open, STATUS.md updated. Plan 24 done.

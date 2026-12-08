@@ -162,16 +162,6 @@ then the cause.
 
 Owner, 2026-11-25: keep open until it shows up again with steps.
 
-## 102. Fast typing with Enter during the first indexing puts letters in the wrong row (Editor)
-
-Found 2026-11-25 by plan 18's `just perf-scale` (Task 2), on the 5,005-page test folder during the first index build:
-a letter, then `Enter`, then the next letter, each 40 ms apart, put several letters into the last row in reverse order
-("mkige" instead of e, g, i, k and m in their own rows). Nothing was lost, but text landed in the wrong place (spec
-anti-goal §2). It looks like a reproducible case of closed #1 (misplaced text while typing fast, accepted as rare),
-which said to reopen if it shows up. Steps are in `docs/perf/2026-11-25-baseline.md` and the plan 18 Task 2 notes; the
-measuring script now waits for each new row before typing on. To do: reproduce in an e2e step, find the cause (likely
-keys queued while a split is in flight), fix.
-
 ## 103. Search answers from the partial index during the first build (Search)
 
 Plan 18 Q2 (b), owner 2026-11-25: a search typed while the first index build runs waits for the complete index (534 ms
@@ -187,15 +177,6 @@ usable at about 1.3 s (bar 2 s) at 5,000 pages, so neither is needed on this mac
 disks there are two options: a count in the status bar ("Opening: 1,200 of 5,000 files"), or today's journal day first,
 typeable while the rest of the folder is read (this one needs the editor to accept edits before the folder is loaded,
 which is the larger change).
-
-## 105. Set a task's state from its state chip (Tasks)
-
-Owner, 2026-11-26: a right-click on a task's state chip (the `TODO`, `DOING`, … keyword) opens a short list "Set to…"
-with every other state, as in the slash menu, so a state can be set directly instead of stepping through the cycle
-with `Ctrl Enter` or retyping the keyword. Today a right-click on a task in a journal day or on a page opens the task
-menu ("Set due date…" and the like, spec §7); to settle in a plan: whether "Set to…" is its own menu on the chip or
-entries in that task menu, whether board cards get it too, and which states are listed (all states from Settings >
-Task states, finished ones included, the current one left out).
 
 ## 106. Leaving a block while its splits are still saving drops the queued Enters (Editor)
 

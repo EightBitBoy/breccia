@@ -1,6 +1,6 @@
 # Breccia status
 
-Last updated: 2026-12-04. Keep this file current: update it when a plan starts, after each task while a plan is in
+Last updated: 2026-12-08. Keep this file current: update it when a plan starts, after each task while a plan is in
 progress, and when a plan finishes.
 
 ## Where the project stands
@@ -46,6 +46,7 @@ on 2026-11-06 (https://github.com/EightBitBoy/breccia/releases/tag/v1.0.0), and 
 | 21 | Dailies streaks follow-ups | done 2026-12-03 | `docs/plans/2026-12-03-21-dailies-streaks-follow-ups.md` | `docs/plans/2026-12-03-21-dailies-streaks-follow-ups-followups.md` |
 | 22 | Dailies streaks polish | done 2026-12-03 | `docs/plans/2026-12-03-22-dailies-streaks-polish.md` | `docs/plans/2026-12-03-22-dailies-streaks-polish-followups.md` |
 | 23 | Dailies streaks follow-ups 2 | done 2026-12-04 | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2.md` | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md` |
+| 24 | Fast typing and the state list | done 2026-12-08 | `docs/plans/2026-12-07-24-fast-typing-and-state-list.md` | `docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md` |
 
 Plan 2's design is `docs/superpowers/specs/2026-11-07-custom-page-colors-design.md` (ledger
 `.superpowers/sdd/2026-11-07-02-custom-page-colors/progress.md`). Plan 1's design is `docs/superpowers/specs/2026-11-07-page-colors-design.md`; the owner's decisions are in the design
@@ -312,15 +313,24 @@ Released as 1.10.0 (2026-12-04, https://github.com/EightBitBoy/breccia/releases/
 dailies' day dots and streaks. The changelog has the sentence for the `done::` line, so that item is closed; the
 "not yet released" in the paragraphs of plans 20 to 23 above means before this release.
 
-Plan 24 (owner, 2026-12-07): backlog #102 (fast typing with Enter during the first indexing puts letters in the wrong
-row) and #105 (set a task's state from its state chip). The plan is being written; the owner reviews it next.
+Plan 24 (Fast typing and the state list, backlog #102 and #105) is done (2026-12-08; owner decisions Q1 to Q6 in the
+plan, pre-flight and controller rulings in the ledger
+`.superpowers/sdd/2026-12-07-24-fast-typing-and-state-list/progress.md`), not yet released. Letters and `Enter`s typed
+fast while earlier new rows are still saving now land in their own rows, in order (the replayed `Enter` no longer moves
+the typing place back); a test hook `BRECCIA_TEST_SPLIT_DELAY` and e2e step 178 prove it in the real app. A right-click
+on a task's state chip opens a "Set to" list with every other state, in Settings order; a pick writes the same
+`created::` and `done::` lines as `Ctrl Enter`, and works wherever a left-click on the chip works (journal days, pages,
+linked references, an open card); board cards are unchanged. e2e step 179. New backlog item #106 (leaving the block
+while new rows are still saving drops the queued `Enter`s; older than this plan). The owner checks review items 175 and
+176 (176 includes a dark theme, 125 % zoom, a page and a linked reference). Follow-ups:
+`docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md`. e2e passed with 304 PASS lines.
 
-Other candidates, to settle with the owner later:
+Candidates for the plan after it, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
   61 to 63 the website);
 - the follow-ups of plans 1 to 3 (`docs/plans/*-followups.md`);
-- backlog items the owner picks (`docs/backlog.md` holds the 30 open ones; the 66 closed ones are in
+- backlog items the owner picks (`docs/backlog.md` holds the open ones; the closed ones are in
   `docs/backlogged.md`);
 - automatic updates (backlog #52);
 - the plans the audit proposes (`docs/audit/2026-11-10/README.md`, "Priorities").

@@ -897,3 +897,29 @@ syntax, and `writing.test.ts` checks the doc still holds them (`docs/format.md` 
 the basics, so the check could pass). The one filter box narrows the shown tab and keeps its text when the tab
 changes. No rendered preview: the rendering is done by the core, and a copy in the dialog could drift. e2e step 165
 and review item 150.
+
+## 102. Fast typing with Enter during the first indexing puts letters in the wrong row (Editor) (done 2026-12-08, plan 24)
+
+Found 2026-11-25 by plan 18's `just perf-scale` (Task 2), on the 5,005-page test folder during the first index build:
+a letter, then `Enter`, then the next letter, each 40 ms apart, put several letters into the last row in reverse order
+("mkige" instead of e, g, i, k and m in their own rows). Nothing was lost, but text landed in the wrong place (spec
+anti-goal §2). It looks like a reproducible case of closed #1 (misplaced text while typing fast, accepted as rare),
+which said to reopen if it shows up. Steps are in `docs/perf/2026-11-25-baseline.md` and the plan 18 Task 2 notes; the
+measuring script now waits for each new row before typing on. To do: reproduce in an e2e step, find the cause (likely
+keys queued while a split is in flight), fix.
+
+Done in plan 24 (2026-12-08): when a replayed `Enter` started a new split, the typing place went back to that
+`Enter`'s place, so later letters landed before text of later rows. The split now records where the user types.
+Pinned by `typeAhead.test.ts` and e2e step 178 (`BRECCIA_TEST_SPLIT_DELAY`). Leaving the block during a split is #106.
+
+## 105. Set a task's state from its state chip (Tasks) (done 2026-12-08, plan 24)
+
+Owner, 2026-11-26: a right-click on a task's state chip (the `TODO`, `DOING`, … keyword) opens a short list "Set to…"
+with every other state, as in the slash menu, so a state can be set directly instead of stepping through the cycle
+with `Ctrl Enter` or retyping the keyword. Today a right-click on a task in a journal day or on a page opens the task
+menu ("Set due date…" and the like, spec §7); to settle in a plan: whether "Set to…" is its own menu on the chip or
+entries in that task menu, whether board cards get it too, and which states are listed (all states from Settings >
+Task states, finished ones included, the current one left out).
+
+Done in plan 24 (2026-12-08): a right-click on the state chip opens a "Set to" list with every other state; owner
+decisions Q1 to Q5 in the plan. e2e step 179, review item 176.
