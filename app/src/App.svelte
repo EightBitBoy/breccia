@@ -40,6 +40,8 @@
   import ChangelogDialog from './components/ChangelogDialog.svelte'
   import SettingsView from './components/SettingsView.svelte'
   import NewPageView from './components/NewPageView.svelte'
+  import StateMenu from './components/StateMenu.svelte'
+  import type { StateMenuAt } from './lib/stateMenu'
   import { isMac as mac } from './lib/platform'
 
   /** `.main`, which scrolls the page or the feed. */
@@ -127,19 +129,50 @@
     )
   }
 
+  /** The "Set to" list on a task's state chip, while it is open. */
+  let stateMenuAt = $state<StateMenuAt | null>(null)
+  /** Where the focus was before the right-click that opened the list, or null when nothing held it. */
+  let stateFocus = $state<HTMLElement | null>(null)
+  /** Where the focus was at the last right press: the press moves it (to the outline's zone) before the right-click. */
+  let rightPressFocus: Element | null = null
+
+  /**
+   * A right-click on a task's state chip (TODO, DOING, …) outside the block editor opens the "Set to" list at the chip;
+   * the outline's own right-click menu never sees it. A right-click anywhere else goes on as before.
+   */
+  function onContextMenu(e: MouseEvent) {
+    const before = rightPressFocus ?? document.activeElement
+    rightPressFocus = null
+    const chip = (e.target as Element | null)?.closest?.('.block .content .st')
+    if (!chip || chip.closest('.editor-slot')) return
+    const id = Number(chip.closest('[data-block-id]')?.getAttribute('data-block-id'))
+    if (!Number.isInteger(id)) return
+    e.preventDefault()
+    e.stopPropagation()
+    stateFocus = before instanceof HTMLElement && before !== document.body && !before.matches('.link-zone') ? before : null
+    const r = chip.getBoundingClientRect()
+    stateMenuAt = {
+      id,
+      current: chip.textContent?.trim() ?? '',
+      box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+    }
+  }
+
   /**
    * A press outside the editor leaves the block; one on another block switches to it.
    * A plain press clears a selection; a Shift press on a block extends it (on click).
    */
   function onPointerDown(e: MouseEvent) {
     app.pressFocus = null
+    rightPressFocus = e.button === 2 ? document.activeElement : null
     const t = e.target as Element | null
     // The search dialog and its backdrop sit over the main area: a press there, even one that dismisses
     // the search, is not a press outside the card or the editor. bits-ui closes it on the click, after this.
     // The date picker too: a press on it leaves the edited block alone, so Esc can go back to it. The theme menu
     // likewise: a pick gives the focus back to the edited block. The task menu too: the due date calendar it opens
-    // gives the focus back to the edited block, and a press on it leaves a multi-block selection as it is.
-    if (search.shown || overlays.is('help') || !t?.closest || t.closest('.slash-menu') || t.closest('[data-date-picker]') || t.closest('[data-due-picker]') || t.closest('[data-theme-menu]') || t.closest('[data-task-menu]')) return
+    // gives the focus back to the edited block, and a press on it leaves a multi-block selection as it is. The state
+    // chip's "Set to" list as well: a pick sets the state and the edited block stays as it is.
+    if (search.shown || overlays.is('help') || !t?.closest || t.closest('.slash-menu') || t.closest('[data-date-picker]') || t.closest('[data-due-picker]') || t.closest('[data-theme-menu]') || t.closest('[data-task-menu]') || t.closest('[data-state-menu]')) return
     // The ? button opens the list, and the theme button its menu, without taking the focus (or the editing) from
     // the block.
     if (t.closest('[data-testid="status-item"]:is([data-id="help"], [data-id="theme"])')) {
@@ -193,9 +226,14 @@
     const removeDom = installDom({
       click: onAnchorClick,
       pointerDown: onPointerDown,
+      contextMenu: onContextMenu,
       key: (e) => app.key(e),
       keyCapture: (e) => app.keyCapture(e),
-      scroll: () => host.closeMenu(),
+      // The lists that hang from a place in the outline close when it scrolls away.
+      scroll: () => {
+        host.closeMenu()
+        stateMenuAt = null
+      },
     })
     // Ctrl and the wheel zoom the window; the graph and the page never see it.
     const wheel = new WheelSteps()
@@ -247,6 +285,13 @@
   <div class="shell">
     <Notices items={notices.items} ondismiss={(id) => notices.dismiss(id)} />
     <DuePicker />
+    <StateMenu
+      at={stateMenuAt}
+      states={config.states}
+      focus={stateFocus}
+      onpick={(id, keyword) => void app.exec({ type: 'blocks.setState', ids: [id], keyword })}
+      onclose={() => (stateMenuAt = null)}
+    />
     {#if app.linkMenu}
       <CaretMenu menu={app.linkMenu} testid="link-menu" onchoose={(i) => host.chooseMenu('link', i)} />
     {:else if app.slashMenu}
