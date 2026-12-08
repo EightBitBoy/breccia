@@ -6270,8 +6270,8 @@ try {
     // 180: the same typing pace, but the block is left before the new rows saved: the queued Enters are kept and the
     // block is not reopened (backlog #106).
     const journal180 = join(folder166, 'journals', `${today}.md`)
-    // The feed shows other days below today's rows: `opened`, `a` .. `k` are the first twelve.
-    const rows180 = page166.locator('[data-testid="day"] .block')
+    const day180 = page166.locator(`[data-testid="day"][data-day="${today}"]`)
+    const row180 = (text) => day180.locator('.block').filter({ hasText: new RegExp(`^${text}$`) })
     await page166.keyboard.press('End')
     for (const letter of 'ijk') {
       await page166.keyboard.press('Enter', { delay: 40 })
@@ -6283,16 +6283,17 @@ try {
       '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n',
       journal180,
     )
-    await rows180.nth(11).locator('.content').click()
-    await waitFor('180 the clicked row `k` is edited and has the focus', () => rows180.nth(11).locator('.cm-content').evaluate((el) => el === document.activeElement), true)
+    await waitFor('180 no editor is open after Esc: the block is not reopened', () => page166.locator('.cm-content').count(), 0)
+    await row180('k').locator('.content').click()
+    await waitFor('180 the clicked row `k` is edited and has the focus', () => row180('k').locator('.cm-content').evaluate((el) => el === document.activeElement), true)
     await page166.keyboard.press('End')
     for (const letter of 'lmn') {
       await page166.keyboard.press('Enter', { delay: 40 })
       await page166.keyboard.type(letter, { delay: 40 })
     }
-    await rows180.first().locator('.content').click()
+    await row180('opened').locator('.content').click()
     await settled()
-    await waitFor('180 the clicked first row is edited and has the focus', () => rows180.first().locator('.cm-content').evaluate((el) => el === document.activeElement), true)
+    await waitFor('180 the clicked first row is edited and has the focus', () => row180('opened').locator('.cm-content').evaluate((el) => el === document.activeElement), true)
     await page166.keyboard.press('End')
     await page166.keyboard.type('!')
     await expectFile(
