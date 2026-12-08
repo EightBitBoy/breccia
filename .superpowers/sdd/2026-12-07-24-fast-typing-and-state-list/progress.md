@@ -188,3 +188,8 @@ Task 4: implementer DONE, commit 1d4b111; e2e 304 PASS, highest 179 (step 179 = 
 Task 4 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 3 Minor (→ follow-ups: RED covers only part 1's byte check; one unscoped `.cm-content` wait; journal file not cleaned up). Also follow-up: step 179 depends on step 55's state set (TODO, DOING, BLOCKED, DONE).
 Ruling: ⚠️ PASS count (304, 4 lines from step 179 via expectFile helpers) is confirmed by the controller's own `just e2e` at finish — cost if wrong: STATUS count corrected then.
 Task 4: complete (commits a9ed173..1d4b111, review clean)
+Task 5: dispatched (sonnet implementer), BASE b4b157b
+Task 5: implementer DONE, commit 1dadc1b; cargo test --workspace green; just test's Vitest had 3 load timeouts (changelog.test.mjs, release.test.mjs, theme.test.ts), green when rerun alone. Same flake family seen in Task 3 → follow-up. Review dispatched (sonnet).
+Task 5 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 3 Minor (spec lines over 120 cols at 284, 406–408; `Ctrl Z` lacks backticks in §7.5; item 176 repeats "linked reference and page") → carried into the final fix wave.
+Task 5: complete (commits b4b157b..1dadc1b, review clean)
+All tasks complete. Final review dispatched (opus) over c11c082..HEAD.
