@@ -2,6 +2,23 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.11.0] - 2026-12-08
+
+### Features
+
+- Tasks: right-click a task's state to set it to any other state
+
+### Fixes
+
+- Editor: letters typed fast between Enters no longer land in the wrong row
+- Editor: the caret in a new row no longer lands right of where it was
+- Editor: Enters typed fast are kept when you leave the block before they save
+- Editor: a Delete or Enter pressed left of an earlier Enter during a save no longer edits the wrong row
+- Editor: a Delete on blanks dropped from a new row's start no longer takes a letter
+- Set to list: a second right-click on another chip no longer loses the typing place
+- Typing ahead: text merged into a row you click back into is no longer lost
+- Typing ahead: an undo pressed before leaving no longer undoes your later typing
+
 ## [1.10.0] - 2026-12-04
 
 ### Features
