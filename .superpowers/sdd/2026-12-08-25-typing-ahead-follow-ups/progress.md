@@ -215,3 +215,10 @@ Task 4 review (opus): spec ✅ (⚠️ justified: P12's mutation and "list reope
 Task 4: minor (deferred): the guard also keeps an open card open during a right press while the list is open (arguably better); comment could say so.
 Task 4: minor (deferred): the guard lives in App.svelte's press logic; move it with that logic if it ever moves to lib/.
 Task 4: complete (commits 0adad3f..e0ec939, review clean)
+Task 5: dispatched (sonnet implementer), BASE a98439b
+Task 5: implementer DONE, commit 7b0e000; measured: theme `every vividness is readable in every theme` 11.6 s alone, 23.0 s under load (timed out at 20 s); script tests peak 6.5 s alone, 9.2 s under load. Change: vite.config.ts `scripts` project (testTimeout 30_000), unit excludes scripts/**; the vividness sweep 20_000 → 60_000.
+Ruling (implementer, accepted): 60 s, not the brief's 30 s, for the vividness sweep — 23 s measured under load leaves 30 s too tight — cost if wrong: a real hang in that one test takes 60 s to report.
+Review dispatched (sonnet).
+Task 5 review (sonnet): spec ✅, quality Approved, 0 Critical/Important/⚠️, 3 Minor (sweep list shrank to one test by measurement — accepted amendment; a hang in the vividness sweep surfaces after 60 s; no re-measure under load after the change). vitest list: all 17 scripts/*.test.mjs in `scripts`, none in `unit`.
+Task 5: complete (commits a98439b..7b0e000, review clean)
+All tasks complete. Final review dispatched (opus) over 474f81d..HEAD.
