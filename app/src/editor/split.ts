@@ -83,7 +83,10 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
     const kept = r.kind === 'keep' ? r.text : t1.slice(0, s.c)
     const send = kept !== s.t0.slice(0, s.c)
     if (send) h.setTextDebounced(s.id, kept)
-    s.release?.(send ? kept : null)
+    const fresh = !nb && out.focus ? out.page?.blocks.find((b) => b.id === out.focus!.id) : undefined
+    // A stored replay on the new row may still merge into this block: a click into it waits for that replay.
+    const replays = fresh && r.kind === 'carry'
+    if (!replays) s.release?.(send ? kept : null)
     if (nb) {
       if (here) await h.edit(nb.id, 0)
       return
@@ -91,24 +94,24 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
     // The new block is not shown (a reference's root split off a sibling outside
     // it): what was typed at the typing place still goes there, the keys pressed
     // meanwhile are replayed on it, and the old editor stops showing the part that moved.
-    const fresh = out.focus && out.page?.blocks.find((b) => b.id === out.focus!.id)
     if (here) h.editor!.ed.setText(kept, Math.min(h.editor!.ed.cursor16(), kept.length))
-    if (fresh && r.kind === 'carry') {
+    if (replays) {
       const m: Moved = { s, t1, d: r.d, ...carried(s, r, fresh.text) }
       if (r.d) h.setTextDebounced(fresh.id, m.text)
-      replayIn(h, fresh.id, m)
+      replayIn(h, fresh.id, m, send ? kept : null)
     }
     return
   }
-  s.release?.(null)
   const m: Moved = { s, t1, d: r.d, ...carried(s, r, nb.text) }
   const text = m.text
   if (r.d) h.setTextDebounced(nb.id, text)
-  // The user left the block before the answer: the keys pressed meanwhile apply to the stored text.
-  if (!here) return replayIn(h, nb.id, m)
+  // The user left the block before the answer: the keys pressed meanwhile apply to the stored text. A click back into
+  // this block waits for that replay, which may merge into it.
+  if (!here) return replayIn(h, nb.id, m, null)
+  s.release?.(null)
   await h.edit(nb.id, Math.min(caretIn(m, h.editor!.ed.cursor16()), text.length), text)
   // Left (or clicked elsewhere) while the new row's editor opened: the keys go on without it.
-  if (h.editor?.id !== nb.id || h.editingId !== nb.id) return replayIn(h, nb.id, m)
+  if (h.editor?.id !== nb.id || h.editingId !== nb.id) return replayIn(h, nb.id, m, null)
   // The carried text may end in a query (`[[Pro`): a fresh editor would wait for the next key.
   // Outline keys pressed during the split close the menus anyway.
   if (r.d && !s.queued.length) h.refreshMenus()
@@ -133,9 +136,10 @@ function queueIn(m: Moved): Queued[] {
 /**
  * Replays the keys pressed during the split `m.s` on the stored text of the new row `id`, without an editor. A key
  * left of the split caret goes to the row before, at its own caret, when that row's text is known and not being edited;
- * else (or on a blank the core trimmed off either row) the replay ends at it.
+ * else (or on a blank the core trimmed off either row) the replay ends at it. The row before stays held (`s.release`)
+ * until the replay ends, then opens on `text` (null: the text the core shows), unless the replay worked on it.
  */
-function replayIn(h: SplitHost, id: BlockId, m: Moved) {
+function replayIn(h: SplitHost, id: BlockId, m: Moved, text: string | null) {
   const s = m.s
   // The row before as shown; only a shown text that is the split one (the old text up to the split caret, its blanks
   // trimmed) gives a key its place.
@@ -153,7 +157,8 @@ function replayIn(h: SplitHost, id: BlockId, m: Moved) {
   const rows: Row[] = [{ id, text: m.text, known: true }]
   if (two) rows.unshift({ id: s.id, text: before!, known: true })
   const queue = keys.map(({ q, old }) => ({ a: q.a, at: old ? q.at : offset + caretIn(m, q.at) }))
-  void replayStored(h, rows, queue).catch((e) => console.error('stored replay failed', e))
+  const held = s.release ? { id: s.id, release: s.release, text } : undefined
+  void replayStored(h, rows, queue, held).catch((e) => console.error('stored replay failed', e))
 }
 
 /**
@@ -352,10 +357,18 @@ function locate(rows: Row[], x: number): { k: number; start: number } {
  * row has no place: the replay ends there); one refused inside a fence is a newline; the other outline keys are sent
  * as in the editor. A key that needs the editor, a merge, a block delete, an undo or redo, a refusal or another notes
  * folder ends it. Nothing opens an editor; a click into a row being worked on waits for it (`SplitHost.hold`).
+ * `held`: a block already held (the row before the new rows), released when the replay ends, on `text` unless the
+ * replay worked on it.
  */
-export async function replayStored(h: SplitHost, rows: Row[], queue: Queued[]): Promise<void> {
+export async function replayStored(
+  h: SplitHost,
+  rows: Row[],
+  queue: Queued[],
+  held?: { id: BlockId; release: (text: string | null) => void; text: string | null },
+): Promise<void> {
   const folder = h.folder
   const releases = new Map<BlockId, (text: string | null) => void>()
+  if (held) releases.set(held.id, held.release)
   const hold = (id: BlockId) => {
     if (!releases.has(id)) releases.set(id, h.hold(id))
   }
@@ -447,7 +460,9 @@ export async function replayStored(h: SplitHost, rows: Row[], queue: Queued[]): 
     await h.flush()
     for (const [id, release] of releases) {
       const row = rows.find((r) => r.id === id)
-      release(known && row?.known ? row.text : null)
+      if (!known) release(null)
+      else if (row) release(row.known ? row.text : null)
+      else release(held?.text ?? null)
     }
   }
 }

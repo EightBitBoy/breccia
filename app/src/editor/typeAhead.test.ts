@@ -466,6 +466,40 @@ describe('leaving the block while its new rows save (#106)', () => {
     })
   }
 
+  test('a click back into the row a stored merge goes into opens it on the merged text', async () => {
+    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+    await core.host.edit(1, 0)
+    core.pair('a')
+    expect(core.hooks().onDelete?.(false, { cursor16: 1 })).toBe(true)
+    core.ed().insert('b')
+    core.host.leave()
+    const opened = core.host.edit(1, 1)
+    await core.drain()
+    await opened
+    expect(core.texts()).toEqual(['ab', 'z'])
+    expect(core.host.editingId).toBe(1)
+    expect(core.ed().text()).toBe('ab')
+    core.ed().insert('x')
+    await core.drain()
+    expect(core.texts()).toEqual(['axb', 'z'])
+  })
+
+  test('a click back into the row a stored merge goes into opens it on the merged text when the new row is not shown', async () => {
+    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }], hideFirstNew: true })
+    await core.host.edit(1, 0)
+    core.pair('a')
+    expect(core.hooks().onDelete?.(false, { cursor16: 1 })).toBe(true)
+    core.ed().insert('b')
+    core.host.leave()
+    const opened = core.host.edit(1, 1)
+    await core.drain()
+    await opened
+    expect(core.texts()).toEqual(['ab', 'z'])
+    expect(core.host.editingId).toBe(1)
+    expect(core.ed().text()).toBe('ab')
+  })
+
+
   test('Ctrl Enter pressed before a click is sent for its row and keeps the clicked block edited', async () => {
     const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
     await core.host.edit(1, 0)
