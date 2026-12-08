@@ -6279,19 +6279,7 @@ try {
     await page166.keyboard.press('Escape')
     await expectFile(
       '180 Enters typed fast are kept when Esc comes before they save',
-      '- opened
-- a
-- b
-- c
-- d
-- e
-- f
-- g
-- h
-- i
-- j
-- k
-',
+      '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n',
       journal180,
     )
     await rows180.last().click()
@@ -6308,22 +6296,7 @@ try {
     await page166.keyboard.type('!')
     await expectFile(
       '180 Enters typed fast are kept when a click on another row comes before they save',
-      '- opened!
-- a
-- b
-- c
-- d
-- e
-- f
-- g
-- h
-- i
-- j
-- k
-- l
-- m
-- n
-',
+      '- opened!\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n- l\n- m\n- n\n',
       journal180,
     )
   } finally {
