@@ -437,8 +437,9 @@ test('every vividness is readable in every theme', () => {
       }
     }
   }
-  // Over 200,000 shades: about 2 s alone, over 5 s while the whole suite runs in parallel.
-}, 20_000)
+  // Over 200,000 shades, CPU-bound: 11 s alone and 23 s while `cargo test` runs alongside (measured, plan 25), so
+  // the old 20 s limit timed out under load. 60 s keeps a real hang finite.
+}, 60_000)
 
 test('the readability guard is reported as limited', () => {
   const light = tokensOf(THEME_SELECTORS[0])

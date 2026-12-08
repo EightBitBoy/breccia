@@ -17,8 +17,11 @@ export default defineConfig({
     css: true,
     passWithNoTests: true,
     projects: [
-      { extends: true, test: { name: 'unit', environment: 'node', exclude: ['**/node_modules/**', '**/*.svelte.test.ts'] } },
+      { extends: true, test: { name: 'unit', environment: 'node', exclude: ['**/node_modules/**', '**/*.svelte.test.ts', 'scripts/**'] } },
       { extends: true, test: { name: 'client', environment: './vitest-client-env.ts', include: ['src/**/*.svelte.test.ts'] } },
+      // The release and changelog tests run git, git-cliff and node in child processes (up to 9 s each while
+      // `cargo test` runs alongside; 5 s default). A finite limit, not a retry.
+      { extends: true, test: { name: 'scripts', environment: 'node', include: ['scripts/**/*.test.mjs'], testTimeout: 30_000 } },
     ],
   },
 })
