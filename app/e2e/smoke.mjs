@@ -696,7 +696,7 @@ try {
     `- TODO Release version 2\n\t- ${write} Write release notes\n\t- ${update} Update the changelog\n\t  done:: [[${older}]]\n${archived ? `\t  archived:: ${archived}\n` : ''}\t- Check with [[Anna]] about the date\n`
   const column = (state) => page.locator(`[data-testid="column"][data-state="${state}"]`)
   const cardTitled = (text) =>
-    page.locator('[data-testid="card"]').filter({ has: page.locator('[data-testid="card-title"]', { hasText: new RegExp(`^\s*${text}\s*$`) }) })
+    page.locator('[data-testid="card"]').filter({ has: page.locator('[data-testid="card-title"]', { hasText: new RegExp(`^${text}$`) }) })
   const titlesIn = (state) => column(state).locator('[data-testid="card-title"]').allInnerTexts()
 
   // 25: the board shows tasks from every page; a page added on disk appears
