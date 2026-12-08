@@ -5045,6 +5045,72 @@ try {
   await dView.waitFor({ state: 'detached' })
   console.log('PASS 177 in a short row the keyboard stops at the first dot that shows; a click on a half-cut dot marks it and keeps the focus; Space never marks a hidden day')
 
+  // 179: a right-click on a task's state chip opens the "Set to" list: the other states in Settings order; a pick sets
+  // the task (page and linked references), Esc writes nothing, a right-click on the row's text opens the task menu,
+  // and a pick while another block is being edited keeps what was typed there
+  const states179 = [...readAt(configFile).matchAll(/^keyword = "([^"]+)"$/gm)].map((m) => m[1])
+  const others179 = states179.filter((s) => s !== 'TODO')
+  // WAITING was renamed BLOCKED by step 55: the states are TODO, DOING, BLOCKED, DONE (both middle ones unfinished)
+  const unfinished179 = others179[0]
+  assert(states179[0] === 'TODO' && unfinished179 === 'DOING' && others179[1] === 'BLOCKED' && others179.at(-1) === 'DONE', `179 states in Settings: ${states179}`)
+  const file179 = join(pagesDir, 'State list 179.md')
+  writeFileSync(file179, '- TODO step 179\n- note 179\n')
+  await openSearch()
+  await searchInput.fill('State list 179')
+  await waitFor('179 the page is found', () => rows('page').count(), 1)
+  await kb.press('Enter')
+  await title.filter({ hasText: 'State list 179' }).waitFor()
+  const task179 = page.locator('.block .content', { hasText: 'step 179' }).first()
+  const note179 = page.locator('.block .content', { hasText: 'note 179' }).first()
+  const menu179 = page.locator('[data-testid="state-menu"]')
+  const items179 = () => menu179.locator('[data-testid="state-menu-item"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))
+  await task179.locator('.st').click({ button: 'right' })
+  await menu179.waitFor()
+  await waitFor('179 the list holds the other states in Settings order', items179, others179)
+  assert((await menu179.innerText()).includes('Set to'), '179 the list has no "Set to" heading')
+  await menu179.locator(`[data-testid="state-menu-item"][data-state="${unfinished179}"]`).click()
+  await menu179.waitFor({ state: 'hidden' })
+  await expectFile('179 a pick in the list sets the task on a page', `- ${unfinished179} step 179\n- note 179\n`, file179)
+  // Esc closes the list and writes nothing
+  await task179.locator('.st').click({ button: 'right' })
+  await menu179.waitFor()
+  await kb.press('Escape')
+  await menu179.waitFor({ state: 'hidden' })
+  await frames()
+  assert(readAt(file179) === `- ${unfinished179} step 179\n- note 179\n`, `179 Esc changed the file: ${JSON.stringify(readAt(file179))}`)
+  // A right-click on the row's text, away from the chip, opens the task menu and not the list
+  const box179 = await task179.boundingBox()
+  await task179.click({ button: 'right', position: { x: box179.width - 4, y: box179.height / 2 } })
+  await page.locator('[data-task-menu]').waitFor()
+  assert((await menu179.count()) === 0, '179 a right-click on the text opened the state list')
+  await kb.press('Escape')
+  await page.locator('[data-task-menu]').waitFor({ state: 'hidden' })
+  assert(readAt(file179) === `- ${unfinished179} step 179\n- note 179\n`, `179 the task menu changed the file: ${JSON.stringify(readAt(file179))}`)
+  // Another block is being edited: what is typed there stays, and the pick finishes the task
+  await note179.click()
+  await page.locator('.cm-content').waitFor()
+  await kb.type('x')
+  await task179.locator('.st').click({ button: 'right' })
+  await menu179.waitFor()
+  await menu179.locator('[data-testid="state-menu-item"][data-state="DONE"]').click()
+  await menu179.waitFor({ state: 'hidden' })
+  await expectFileLike('179 a pick while another block is edited keeps the typed text', `- DONE step 179\n  done:: [[${today}]] ${TIME}\n- note 179x\n`, file179)
+  await kb.press('Escape')
+  // The same list on a task in a journal day's linked reference; the keyboard moves through it
+  const journal179 = join(folder, 'journals', `${dayKey(60)}.md`)
+  writeFileSync(journal179, '- TODO call [[State list 179]]\n')
+  const ref179 = page.locator('[data-testid="linked-refs"] .block .content', { hasText: 'call' }).first()
+  await ref179.waitFor({ timeout: 10_000 })
+  await ref179.locator('.st').click({ button: 'right' })
+  await menu179.waitFor()
+  await kb.press('ArrowDown')
+  await kb.press('ArrowDown')
+  await kb.press('Enter')
+  await menu179.waitFor({ state: 'hidden' })
+  await expectFile('179 ArrowDown, ArrowDown, Enter in the list from a linked reference sets the second state', `- ${others179[1]} call [[State list 179]]\n`, journal179)
+  assert(readAt(file179).startsWith('- DONE step 179\n'), `179 the page file changed: ${JSON.stringify(readAt(file179))}`)
+  console.log('PASS 179 a right-click on a task\'s state chip lists the other states; a pick sets the task on a page and in a linked reference, Esc writes nothing, the keyboard picks')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay
