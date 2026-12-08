@@ -172,6 +172,9 @@
     // likewise: a pick gives the focus back to the edited block. The task menu too: the due date calendar it opens
     // gives the focus back to the edited block, and a press on it leaves a multi-block selection as it is. The state
     // chip's "Set to" list as well: a pick sets the state and the edited block stays as it is.
+    // A right press while the list is open lands on the page's root (the list makes the page take no pointer events)
+    // and does not close the list: it leaves the edited block alone too, so Esc gives that block the focus back.
+    if (stateMenuAt && e.button === 2) return
     if (search.shown || overlays.is('help') || !t?.closest || t.closest('.slash-menu') || t.closest('[data-date-picker]') || t.closest('[data-due-picker]') || t.closest('[data-theme-menu]') || t.closest('[data-task-menu]') || t.closest('[data-state-menu]')) return
     // The ? button opens the list, and the theme button its menu, without taking the focus (or the editing) from
     // the block.

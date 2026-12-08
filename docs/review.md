@@ -606,3 +606,9 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    in between still indents its row. A click back into a row that is still being split opens it once its saves end.
    By hand: as item 177's route, then `Esc` straight after the last letter, and once with a click on another row.
    Covered by e2e step 180.
+
+179. [ ] **A second right-click while the "Set to" list is open keeps the edited block:** while you edit a block,
+   right-click a task's state chip, then right-click another task's chip: the list stays open (for the first task),
+   `Esc` closes it, and typing goes on in the block you were editing. Before, the second right-click left the block
+   and the typing went nowhere. Covered by e2e step 181. By hand: edit a row on a page with two tasks, right-click one
+   chip, then the other, `Esc`, type a letter.

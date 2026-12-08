@@ -5111,6 +5111,37 @@ try {
   assert(readAt(file179).startsWith('- DONE step 179\n'), `179 the page file changed: ${JSON.stringify(readAt(file179))}`)
   console.log('PASS 179 a right-click on a task\'s state chip lists the other states; a pick sets the task on a page and in a linked reference, Esc writes nothing, the keyboard picks')
 
+  // 181: while a block is edited, a right-click on a task's state chip opens the list; a second right-click, on
+  // another task's chip, keeps the edited block: Esc closes the list, the focus goes back to that block and what is
+  // typed next goes on in it.
+  const before181 = readAt(file179)
+  assert(before181.startsWith('- DONE step 179\n') && before181.endsWith('- note 179x\n'), `181 the page file before: ${JSON.stringify(before181)}`)
+  await note179.click()
+  await page.locator('.block', { hasText: 'note 179' }).locator('.cm-content').first().waitFor()
+  await kb.press('End')
+  await task179.locator('.st').click({ button: 'right' })
+  await menu179.waitFor()
+  await waitFor('181 the first right-click lists the states other than DONE', items179, states179.filter((s) => s !== 'DONE'))
+  // The open list makes the page under it take no pointer events, so a user's right-click on the other chip lands on
+  // the page's root there; Playwright's click on the chip would refuse, so the mouse is pressed at the chip's place.
+  const chip181 = await ref179.locator('.st').boundingBox()
+  await page.mouse.click(chip181.x + chip181.width / 2, chip181.y + chip181.height / 2, { button: 'right' })
+  await frames()
+  assert(await menu179.isVisible(), '181 the second right-click closed the list')
+  await kb.press('Escape')
+  await menu179.waitFor({ state: 'hidden' })
+  const editing181 = () =>
+    page.evaluate(() => {
+      const a = document.activeElement
+      return !!a?.matches('.cm-content') && !!a.closest('.block')?.textContent.includes('note 179')
+    })
+  await waitFor('181 after Esc the edited block has the focus', editing181, true)
+  await kb.type('y')
+  await expectFileLike('181 a second right-click on another chip keeps the typing place in the edited block', `- DONE step 179\n  done:: [[${today}]] ${TIME}\n- note 179xy\n`, file179)
+  await kb.press('Escape')
+  assert(readAt(journal179) === `- ${others179[1]} call [[State list 179]]\n`, `181 the journal file changed: ${JSON.stringify(readAt(journal179))}`)
+  console.log('PASS 181 a second right-click on another task\'s state chip while the list is open keeps the edited block; Esc gives it the focus back')
+
   // 147: refused numbers in config.toml (read as their defaults, with a notice) are written back when the default
   // shown in Settings is typed again and the field is left with Enter and then a click elsewhere; the comments above
   // them and every other byte stay
