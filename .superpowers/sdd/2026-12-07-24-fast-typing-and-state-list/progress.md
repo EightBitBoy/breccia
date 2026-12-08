@@ -183,3 +183,8 @@ Task 3 review (opus): spec ✅, quality Approved, 0 Critical/Important, 3 Minor 
 Ruling: ⚠️ keyboard navigation in the list and Q3 places beyond the journal are routed to Task 4 — step 179 adds one pick by ArrowDown+Enter and one pick on a page (or linked reference), asserting bytes — Task 4 is the e2e task for the list — cost if wrong: one more PASS line or two.
 Ruling: ⚠️ dark theme and 125 % zoom are by-hand checks for the owner — Task 5's review item 176 names them — cost if wrong: none (visual only, colours come from existing .st[data-color]).
 Task 3: complete (commits 3a2b087..40d8ebf, review clean)
+Task 4: dispatched (sonnet implementer), BASE a9ed173
+Task 4: implementer DONE, commit 1d4b111; e2e 304 PASS, highest 179 (step 179 = 4 PASS lines). RED by wrong expected byte only (no build without Task 3). States at that point are TODO, DOING, BLOCKED, DONE (step 55 renamed WAITING). Review dispatched (sonnet).
+Task 4 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 3 Minor (→ follow-ups: RED covers only part 1's byte check; one unscoped `.cm-content` wait; journal file not cleaned up). Also follow-up: step 179 depends on step 55's state set (TODO, DOING, BLOCKED, DONE).
+Ruling: ⚠️ PASS count (304, 4 lines from step 179 via expectFile helpers) is confirmed by the controller's own `just e2e` at finish — cost if wrong: STATUS count corrected then.
+Task 4: complete (commits a9ed173..1d4b111, review clean)
