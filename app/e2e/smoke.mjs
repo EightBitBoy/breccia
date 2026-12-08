@@ -6283,7 +6283,7 @@ try {
       journal180,
     )
     await rows180.last().locator('.content').click()
-    await rows180.last().locator('.cm-content').waitFor()
+    await waitFor('180 the clicked last row is edited and has the focus', () => rows180.last().locator('.cm-content').evaluate((el) => el === document.activeElement), true)
     await page166.keyboard.press('End')
     for (const letter of 'lmn') {
       await page166.keyboard.press('Enter', { delay: 40 })
@@ -6291,7 +6291,7 @@ try {
     }
     await rows180.first().locator('.content').click()
     await settled()
-    await rows180.first().locator('.cm-content').waitFor()
+    await waitFor('180 the clicked first row is edited and has the focus', () => rows180.first().locator('.cm-content').evaluate((el) => el === document.activeElement), true)
     await page166.keyboard.press('End')
     await page166.keyboard.type('!')
     await expectFile(
