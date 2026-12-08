@@ -168,3 +168,7 @@ reached only by a pointer click into the queued text.
 Controller: all pre-flight rulings F1–F12 accepted as written above; implementers and reviewers get them via the brief addendum.
 
 F8 done: npm ci, bits-ui 2.20.6.
+Task 1: dispatched (opus implementer), BASE 30bba84
+Task 1: implementer DONE_WITH_CONCERNS, commit c8da948 (fix(app): Editor: letters typed fast between Enters no longer land in the wrong row). Concerns noted: F4 differs (n=1,2 fail at RED; all 9 fail under mutation); added F2 trim case and answerSplit(); `!nb` branch of `carried` untested; new block's caret off by trimmed leading blanks (pre-existing) → follow-ups. Review dispatched (opus).
+Task 1 review (opus): spec ✅, quality Approved, 0 Critical/Important, 4 Minor (→ follow-ups: `!nb` branch untested; new-block caret off by trimmed blanks (pre-existing); caret left of replayed Enter untested; Delete between split caret and typing place not held — F9 side effect). ⚠️ push/test evidence: controller checked main is in sync with origin after c8da948.
+Task 1: complete (commits 30bba84..c8da948, review clean)
