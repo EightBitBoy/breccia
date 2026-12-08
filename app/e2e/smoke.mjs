@@ -696,7 +696,7 @@ try {
     `- TODO Release version 2\n\t- ${write} Write release notes\n\t- ${update} Update the changelog\n\t  done:: [[${older}]]\n${archived ? `\t  archived:: ${archived}\n` : ''}\t- Check with [[Anna]] about the date\n`
   const column = (state) => page.locator(`[data-testid="column"][data-state="${state}"]`)
   const cardTitled = (text) =>
-    page.locator('[data-testid="card"]').filter({ has: page.locator('[data-testid="card-title"]', { hasText: new RegExp(`^${text}$`) }) })
+    page.locator('[data-testid="card"]').filter({ has: page.locator('[data-testid="card-title"]', { hasText: new RegExp(`^\s*${text}\s*$`) }) })
   const titlesIn = (state) => column(state).locator('[data-testid="card-title"]').allInnerTexts()
 
   // 25: the board shows tasks from every page; a page added on disk appears
@@ -6271,7 +6271,9 @@ try {
     // block is not reopened (backlog #106).
     const journal180 = join(folder166, 'journals', `${today}.md`)
     const day180 = page166.locator(`[data-testid="day"][data-day="${today}"]`)
-    const row180 = (text) => day180.locator('.block').filter({ hasText: new RegExp(`^${text}$`) })
+    // Text with blanks and a line break around it, as the row's text shows.
+    const pad180 = `[ ${String.fromCharCode(10)}]*`
+    const row180 = (text) => day180.locator('.block').filter({ hasText: new RegExp(`^${pad180}${text}${pad180}$`) })
     await page166.keyboard.press('End')
     for (const letter of 'ijk') {
       await page166.keyboard.press('Enter', { delay: 40 })
