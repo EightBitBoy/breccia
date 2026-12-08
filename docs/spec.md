@@ -279,20 +279,19 @@ editing). Deleted pages are skipped; renamed ones are followed. A second click o
   is not opened again; a key that moves to another block ends them, as do a merge, a block delete, `Ctrl Z` and
   `Ctrl Y`. A click back into a row that is still being split opens it once its saves end.
 - **Due date of a task.** A task with a due date shows a small **chip** after its text, in place of the `due::` line
-  when the line holds only the date; the line stays in the file but is not shown. A due line with other text
-  (`due:: [[2026-12-01]] client waits`) stays visible, dimmed like other properties, next to the chip. Picking a new date
-  makes the task's `due::` lines one fresh `due:: [[YYYY-MM-DD]]` line where the first one stood (even a line with
-  words only): the words go, and Ctrl Z brings them back, as for `done::`. In a journal day and on a page the right-click menu of a task has "Set due
-  date…", which opens the due date calendar: the month calendar of the date picker, with the day of a set date marked;
-  a pick saves at once, and "Remove due date" (shown only when the task has a date) removes it. Linked references and
-  an open card show the chip but have no task menu (a card has its card menu, §7.6). The state chip has its own menu,
-  the "Set to" list (§7.5), on a right-click. Any further `due::` line shows
-  dimmed like any other property. The chip says, for an unfinished task: "due today", "due tomorrow", "due in 2 days"
-  up to "due in 5 days", then the date ("due 29 Nov", with the year when it is not this year); a day in the past says
-  "overdue 22 Nov". A finished task always shows the date ("due 22 Nov"). A chip in words (today to 5 days) has the
-  date as its tooltip ("1 Dec 2026"). The chip's tone: muted more than 2 days away, amber from today to 2 days away,
-  red when overdue, muted again on a finished task. It changes at midnight and after the computer wakes, with the app
-  open.
+  when the line holds only the date; the line stays in the file but is not shown. A due line with other text (`due::
+  [[2026-12-01]] client waits`) stays visible, dimmed like other properties, next to the chip. Picking a new date makes
+  the task's `due::` lines one fresh `due:: [[YYYY-MM-DD]]` line where the first one stood (even a line with words
+  only): the words go, and `Ctrl Z` brings them back, as for `done::`. In a journal day and on a page the right-click
+  menu of a task has "Set due date…", which opens the due date calendar: the month calendar of the date picker, with the
+  day of a set date marked; a pick saves at once, and "Remove due date" (shown only when the task has a date) removes
+  it. Linked references and an open card show the chip but have no task menu (a card has its card menu, §7.6). The state
+  chip has its own menu, the "Set to" list (§7.5), on a right-click. Any further `due::` line shows dimmed like any
+  other property. The chip says, for an unfinished task: "due today", "due tomorrow", "due in 2 days" up to "due in 5
+  days", then the date ("due 29 Nov", with the year when it is not this year); a day in the past says "overdue 22 Nov".
+  A finished task always shows the date ("due 22 Nov"). A chip in words (today to 5 days) has the date as its tooltip
+  ("1 Dec 2026"). The chip's tone: muted more than 2 days away, amber from today to 2 days away, red when overdue, muted
+  again on a finished task. It changes at midnight and after the computer wakes, with the app open.
 - Blocks with children have a fold arrow; folding is remembered per block for the session. *(my call: Logseq writes
   `collapsed:: true` into the file; Breccia does not, to keep files clean)*
 - **Autocomplete:** typing `[[` lists page names (fuzzy) and offers "create page"; typing `#` lists only the existing
@@ -421,8 +420,8 @@ a **finished** flag and an **in cycle** flag. Defaults:
   and inside the block being edited the native menu stays. A board card keeps its card menu, which has "Move to …"
   (§7.6). The list has no key of its own: the arrow keys and `Enter` work inside it while it is open, and it closes
   on `Esc`, a click outside it or a scroll.
-- **Rename** a state: after confirmation, every block using the old keyword is rewritten. **Remove** a state: blocks keep
-  their text; the word is simply no longer a state. *(my call)*
+- **Rename** a state: after confirmation, every block using the old keyword is rewritten. **Remove** a state: blocks
+  keep their text; the word is simply no longer a state. *(my call)*
 - Rename changes only the keyword at the start of each block in that state, and the boards' columns. Changing the
   finished or in-cycle flag rewrites no block. A board column naming a removed state stays and is shown as missing.
   Settings writes `breccia/config.toml` in place: comments, unknown keys and order stay.

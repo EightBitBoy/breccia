@@ -5088,7 +5088,7 @@ try {
   assert(readAt(file179) === `- ${unfinished179} step 179\n- note 179\n`, `179 the task menu changed the file: ${JSON.stringify(readAt(file179))}`)
   // Another block is being edited: what is typed there stays, and the pick finishes the task
   await note179.click()
-  await page.locator('.cm-content').waitFor()
+  await note179.locator('.cm-content').waitFor()
   await kb.type('x')
   await task179.locator('.st').click({ button: 'right' })
   await menu179.waitFor()
@@ -6223,6 +6223,7 @@ try {
       BRECCIA_OFFSCREEN: '1',
       BRECCIA_NO_TRAY: '1',
       BRECCIA_TEST_OPEN_DELAY: '3000',
+      // Steps 178 and 180 need the delay for the app's whole life.
       BRECCIA_TEST_SPLIT_DELAY: '300',
       WEBVIEW2_USER_DATA_FOLDER: join(config166, 'webview'),
       BRECCIA_DEVTOOLS_PORT: String(port166),
@@ -6265,6 +6266,65 @@ try {
       '178 letters typed fast between Enters each land in their own row',
       '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n',
       join(folder166, 'journals', `${today}.md`),
+    )
+    // 180: the same typing pace, but the block is left before the new rows saved: the queued Enters are kept and the
+    // block is not reopened (backlog #106).
+    const journal180 = join(folder166, 'journals', `${today}.md`)
+    const rows180 = page166.locator('[data-testid="day"] .block .content')
+    await page166.keyboard.press('End')
+    for (const letter of 'ijk') {
+      await page166.keyboard.press('Enter', { delay: 40 })
+      await page166.keyboard.type(letter, { delay: 40 })
+    }
+    await page166.keyboard.press('Escape')
+    await expectFile(
+      '180 Enters typed fast are kept when Esc comes before they save',
+      '- opened
+- a
+- b
+- c
+- d
+- e
+- f
+- g
+- h
+- i
+- j
+- k
+',
+      journal180,
+    )
+    await rows180.last().click()
+    await rows180.last().locator('.cm-content').waitFor()
+    await page166.keyboard.press('End')
+    for (const letter of 'lmn') {
+      await page166.keyboard.press('Enter', { delay: 40 })
+      await page166.keyboard.type(letter, { delay: 40 })
+    }
+    await rows180.first().click()
+    await settled()
+    await rows180.first().locator('.cm-content').waitFor()
+    await page166.keyboard.press('End')
+    await page166.keyboard.type('!')
+    await expectFile(
+      '180 Enters typed fast are kept when a click on another row comes before they save',
+      '- opened!
+- a
+- b
+- c
+- d
+- e
+- f
+- g
+- h
+- i
+- j
+- k
+- l
+- m
+- n
+',
+      journal180,
     )
   } finally {
     await browser166.close().catch(() => {})
