@@ -6270,7 +6270,7 @@ try {
     // 180: the same typing pace, but the block is left before the new rows saved: the queued Enters are kept and the
     // block is not reopened (backlog #106).
     const journal180 = join(folder166, 'journals', `${today}.md`)
-    const rows180 = page166.locator('[data-testid="day"] .block .content')
+    const rows180 = page166.locator('[data-testid="day"] .block')
     await page166.keyboard.press('End')
     for (const letter of 'ijk') {
       await page166.keyboard.press('Enter', { delay: 40 })
@@ -6282,14 +6282,14 @@ try {
       '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n',
       journal180,
     )
-    await rows180.last().click()
+    await rows180.last().locator('.content').click()
     await rows180.last().locator('.cm-content').waitFor()
     await page166.keyboard.press('End')
     for (const letter of 'lmn') {
       await page166.keyboard.press('Enter', { delay: 40 })
       await page166.keyboard.type(letter, { delay: 40 })
     }
-    await rows180.first().click()
+    await rows180.first().locator('.content').click()
     await settled()
     await rows180.first().locator('.cm-content').waitFor()
     await page166.keyboard.press('End')
