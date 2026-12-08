@@ -325,7 +325,10 @@ while new rows are still saving drops the queued `Enter`s; older than this plan)
 176 (176 includes a dark theme, 125 % zoom, a page and a linked reference). Follow-ups:
 `docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md`. e2e passed with 304 PASS lines.
 
-Candidates for the plan after it, to settle with the owner:
+Plan 25 (owner, 2026-12-08): the follow-ups of plan 24 (`docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md`),
+with backlog #106. The plan is being written; the owner reviews it next.
+
+Other candidates, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
   61 to 63 the website);
