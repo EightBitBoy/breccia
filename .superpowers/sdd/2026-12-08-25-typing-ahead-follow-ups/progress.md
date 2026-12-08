@@ -198,3 +198,12 @@ Task 2: minor (deferred): an Enter between two trimmed blanks ends the replay th
 Task 2: minor (deferred): with a stale view and nothing right of the split, a key on trailing blanks could send those blanks back (only blanks the user typed; very rare).
 Task 2: minor (deferred): the guard's Backspace branch is unprobed (reached only via re-queued keys).
 Task 2: complete (commits 6f2c103..b7a5b26, review clean after 2 fix rounds)
+Task 3: dispatched (sonnet implementer), BASE f478d10
+Task 3: implementer DONE, commits d436a96..cffa7c1 (7); RED part 1 with Task 2 reverted: '- ijk' instead of '- i - j - k'; part 2 (click) not run against old code; e2e 306 PASS, highest 180. Concern: rows clicked by position (nth(11)). Review dispatched (sonnet).
+Task 3 review (sonnet): spec ✅ with 2 ⚠️ (Q1 a "block not reopened" not asserted; part 2 click never shown RED), quality Approved, 4 Minor (positional nth(11) selector; no "no .cm-content" wait after Esc; part 2 RED; review.md:607 ~130 cols).
+Ruling: both ⚠️ are confirmed gaps (Q1 a is an owner decision; CLAUDE.md: every test must be able to fail) → fix round 1, with Minors 1, 2, 4 folded in (cheap, same step) — cost: two more e2e runs.
+Task 3: fix round 1/5 dispatched (resume implementer), FIX_BASE cffa7c1
+Task 3: fix round 1 implementer DONE, commits 269dada, 5130a38, 3e3c3ed; part 2 RED shown (with part 1 slowed locally, not committed): '- lmn' and '- opened!'; no-editor wait after Esc; rows by text in today's day; review.md rewrapped; e2e 306, highest 180. Re-review dispatched (sonnet).
+Task 3: fix round 1/5 (4 addressed, 0 open; commits cffa7c1..3e3c3ed)
+Task 3: minor (deferred): the "no editor after Esc" wait is weak against a late reopen (the later focus wait would expose a stray editor).
+Task 3: complete (commits f478d10..3e3c3ed, review clean after 1 fix round)
