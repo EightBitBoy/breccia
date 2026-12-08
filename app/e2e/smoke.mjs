@@ -6270,6 +6270,7 @@ try {
     // 180: the same typing pace, but the block is left before the new rows saved: the queued Enters are kept and the
     // block is not reopened (backlog #106).
     const journal180 = join(folder166, 'journals', `${today}.md`)
+    // The feed shows other days below today's rows: `opened`, `a` .. `k` are the first twelve.
     const rows180 = page166.locator('[data-testid="day"] .block')
     await page166.keyboard.press('End')
     for (const letter of 'ijk') {
@@ -6282,8 +6283,8 @@ try {
       '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n',
       journal180,
     )
-    await rows180.last().locator('.content').click()
-    await waitFor('180 the clicked last row is edited and has the focus', () => rows180.last().locator('.cm-content').evaluate((el) => el === document.activeElement), true)
+    await rows180.nth(11).locator('.content').click()
+    await waitFor('180 the clicked row `k` is edited and has the focus', () => rows180.nth(11).locator('.cm-content').evaluate((el) => el === document.activeElement), true)
     await page166.keyboard.press('End')
     for (const letter of 'lmn') {
       await page166.keyboard.press('Enter', { delay: 40 })
