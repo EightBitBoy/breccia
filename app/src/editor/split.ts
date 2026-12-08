@@ -301,12 +301,24 @@ export function replay(h: SplitHost, queue: Queued[]) {
   if (h.editor?.id === start) h.editor.ed.setText(h.editor.ed.text(), resume)
 }
 
-/** Keys that need the editor the user left (to another block, a selection, the due date calendar): they end a stored replay. */
-const NEEDS_EDITOR: ReadonlySet<Action | Held> = new Set<Action>(['focusPrev', 'focusNext', 'extendUp', 'extendDown', 'setDue', 'leave'])
+/**
+ * Keys that end a stored replay unsent: those that need the editor the user left (to another block, a selection, the
+ * due date calendar), and undo and redo, which act on the page's last change: by then that may be typing elsewhere.
+ */
+const NOT_STORED: ReadonlySet<Action | Held> = new Set<Action>([
+  'focusPrev',
+  'focusNext',
+  'extendUp',
+  'extendDown',
+  'setDue',
+  'leave',
+  'undo',
+  'redo',
+])
 /** Keys whose answer changes the block's text: a stored replay goes on with the text the core answers. */
 const SETS_STATE: ReadonlySet<Action | Held> = new Set<Action>(['cycleState', 'removeState'])
-/** Keys after which the block's text is not known (merged, deleted, undone): a stored replay sends them and ends. */
-const LAST: ReadonlySet<Action | Held> = new Set<Action>(['merge', 'deleteBlock', 'undo', 'redo'])
+/** Keys after which the block's text is not known (merged, deleted): a stored replay sends them and ends. */
+const LAST: ReadonlySet<Action | Held> = new Set<Action>(['merge', 'deleteBlock'])
 
 /** The length of the character before `at` in `t`: a surrogate pair is one character. */
 function charBefore(t: string, at: number): number {
@@ -355,8 +367,8 @@ function locate(rows: Row[], x: number): { k: number; start: number } {
  * `Backspace` at a row's start is a merge; `Enter` splits the row: a later caret right of it keeps its distance from
  * the end of the new row, one left of it keeps its place in the row before (one on a blank the core trimmed off that
  * row has no place: the replay ends there); one refused inside a fence is a newline; the other outline keys are sent
- * as in the editor. A key that needs the editor, a merge, a block delete, an undo or redo, a refusal or another notes
- * folder ends it. Nothing opens an editor; a click into a row being worked on waits for it (`SplitHost.hold`).
+ * as in the editor. A key that needs the editor or an undo or redo (both not sent), a merge, a block delete, a refusal or
+ * another notes folder ends it. Nothing opens an editor; a click into a row being worked on waits for it (`SplitHost.hold`).
  * `held`: a block already held (the row before the new rows), released when the replay ends, on `text` unless the
  * replay worked on it.
  */
@@ -437,7 +449,7 @@ export async function replayStored(
         hold(r.id)
         continue
       }
-      if (NEEDS_EDITOR.has(q.a)) return
+      if (NOT_STORED.has(q.a)) return
       const after = await h.actStored(row.id, q.a as Action)
       if (h.folder !== folder) return
       if (LAST.has(q.a)) {

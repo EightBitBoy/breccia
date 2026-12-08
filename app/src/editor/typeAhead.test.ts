@@ -499,6 +499,21 @@ describe('leaving the block while its new rows save (#106)', () => {
     expect(core.ed().text()).toBe('ab')
   })
 
+  for (const key of ['undo', 'redo'] as const) {
+    test(`${key === 'undo' ? 'an undo' : 'a redo'} pressed during a split and then left is not sent, so it cannot touch typing elsewhere`, async () => {
+      const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
+      await core.host.edit(1, 0)
+      core.pair('a')
+      core.ed().insert('b')
+      core.hooks().onAction(key, { cursor16: 2 })
+      await core.host.edit(2, 1)
+      core.ed().insert('q')
+      await core.drain()
+      expect(core.texts()).toEqual(['a', 'b', 'zq'])
+      expect(core.sent.filter((c) => c.type === 'history.undo' || c.type === 'history.redo')).toEqual([])
+      expect(core.host.editingId).toBe(2)
+    })
+  }
 
   test('Ctrl Enter pressed before a click is sent for its row and keeps the clicked block edited', async () => {
     const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })

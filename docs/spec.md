@@ -276,8 +276,12 @@ editing). Deleted pages are skipped; renamed ones are followed. A second click o
   written. `Ctrl Shift D` still opens the go-to-a-day calendar.
 - Letters typed faster than Breccia saves the new rows are kept in order, each in its row; `Enter` and the outline keys
   pressed meanwhile still apply when the block is left (`Esc` or a click elsewhere) before the saves end, and the block
-  is not opened again; a key that moves to another block ends them, as do a merge, a block delete, `Ctrl Z` and
-  `Ctrl Y`. A click back into a row that is still being split opens it once its saves end.
+  is not opened again. The keys after a merge or a block delete (both still done) are dropped, and so are a key that is
+  not applied then and the keys after it: one that moves to another block, `Shift ↑/↓`, `Ctrl D`, `Ctrl Z`, `Ctrl Y`,
+  an `Enter` or a state key Breccia refuses (an `Enter` inside a code fence is a new line instead), and a key whose
+  place in the saved text is not known; no text is changed by them. If the text before the typing place is edited
+  while the rows save, the block keeps the text as typed and the keys pressed meanwhile are dropped. A click back into
+  a row that a save or one of these keys may still change opens it once they end.
 - **Due date of a task.** A task with a due date shows a small **chip** after its text, in place of the `due::` line
   when the line holds only the date; the line stays in the file but is not shown. A due line with other text (`due::
   [[2026-12-01]] client waits`) stays visible, dimmed like other properties, next to the chip. Picking a new date makes

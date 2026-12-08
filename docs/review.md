@@ -603,7 +603,9 @@ Small fixes to the day dots beside each daily, left open by plan 21.
 
 178. [ ] **`Enter`s typed fast are kept when you leave the block:** `a Enter b Enter c` typed fast and `Esc` (or a click
    on another row) before the saves end gives the rows `a`, `b`, `c`, and the block is not opened again; `Tab` pressed
-   in between still indents its row. A click back into a row that is still being split opens it once its saves end.
+   in between still indents its row. A click back into a row that is still being split opens it once its saves end;
+   after `a Enter Backspace b Esc` it opens on `ab`, the merged text. A `Ctrl Z` or `Ctrl Y` pressed before leaving
+   is not applied (it would undo the page's last change, which may be typing in another row by then): press it again.
    By hand: as item 177's route, then `Esc` straight after the last letter, and once with a click on another row.
    Covered by e2e step 180.
 
