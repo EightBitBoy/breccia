@@ -327,7 +327,7 @@ Other candidates, to settle with the owner later:
 
 ## Test baseline
 
-- `just test`: Vitest (1561 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 102) pass
+- `just test`: Vitest (1576 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
 - `just e2e`: 304 PASS lines, the highest step is 179 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen

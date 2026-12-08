@@ -281,7 +281,8 @@ editing). Deleted pages are skipped; renamed ones are followed. A second click o
   words only): the words go, and Ctrl Z brings them back, as for `done::`. In a journal day and on a page the right-click menu of a task has "Set due
   date…", which opens the due date calendar: the month calendar of the date picker, with the day of a set date marked;
   a pick saves at once, and "Remove due date" (shown only when the task has a date) removes it. Linked references and
-  an open card show the chip but have no task menu (a card has its card menu, §7.6). The state chip has its own menu, the "Set to" list (§7.5), on a right-click. Any further `due::` line shows
+  an open card show the chip but have no task menu (a card has its card menu, §7.6). The state chip has its own menu,
+  the "Set to" list (§7.5), on a right-click. Any further `due::` line shows
   dimmed like any other property. The chip says, for an unfinished task: "due today", "due tomorrow", "due in 2 days"
   up to "due in 5 days", then the date ("due 29 Nov", with the year when it is not this year); a day in the past says
   "overdue 22 Nov". A finished task always shows the date ("due 22 Nov"). A chip in words (today to 5 days) has the
@@ -403,18 +404,19 @@ a **finished** flag and an **in cycle** flag. Defaults:
 | DONE | yes | yes | green |
 
 - `Ctrl Enter` cycles through the "in cycle" states in list order; the others are set via `/`, the board, drag and
-  drop or the state chip's "Set to" list (below). *(my call; matches Logseq's TODO → DOING → DONE)* After the last one it starts again at the first; a state
-  outside the cycle goes on to the next in-cycle state after it in the list (WAITING → DONE), wrapping at the end. With
-  no state in the cycle, `Ctrl Enter` and a click on the state chip change nothing and show a note. Cycling never removes
-  the state: `Ctrl Shift Enter` does, or deleting the keyword.
+  drop or the state chip's "Set to" list (below). *(my call; matches Logseq's TODO → DOING → DONE)* After the last one
+  it starts again at the first; a state outside the cycle goes on to the next in-cycle state after it in the list
+  (WAITING → DONE), wrapping at the end. With no state in the cycle, `Ctrl Enter` and a click on the state chip change
+  nothing and show a note. Cycling never removes the state: `Ctrl Shift Enter` does, or deleting the keyword.
 - **Set to.** A click on a task's state chip steps to the next state, as `Ctrl Enter` does. A right-click on the chip
   opens a short list headed "Set to" with every other state, in the order of Settings and in its colour; the task's
   current state is left out. A pick sets that state and writes the same `created::` and `done::` lines as `Ctrl Enter`
-  or the slash menu, and Ctrl Z undoes it. The list works wherever a click on the chip works: in a journal day, on a
-  page, in linked references and in an open card. A right-click elsewhere in a task row keeps the task menu (§7.2), and
-  inside the block being edited the native menu stays. A board card keeps its card menu, which has "Move to …" (§7.6).
-  The list has no key of its own: the arrow keys and `Enter` work inside it while it is open, and it closes on `Esc`,
-  a click outside it or a scroll.
+  or the slash menu. Like `Ctrl Enter`, it is an undo step of the page that holds the task (undo is kept per page,
+  §7.2): `Ctrl Z` there takes it back. The list works wherever a click on the chip works: in a journal day, on a
+  page, in linked references and in an open card. A right-click elsewhere in a task row keeps the task menu (§7.2),
+  and inside the block being edited the native menu stays. A board card keeps its card menu, which has "Move to …"
+  (§7.6). The list has no key of its own: the arrow keys and `Enter` work inside it while it is open, and it closes
+  on `Esc`, a click outside it or a scroll.
 - **Rename** a state: after confirmation, every block using the old keyword is rewritten. **Remove** a state: blocks keep
   their text; the word is simply no longer a state. *(my call)*
 - Rename changes only the keyword at the start of each block in that state, and the boards' columns. Changing the

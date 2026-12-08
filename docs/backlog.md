@@ -196,3 +196,12 @@ with `Ctrl Enter` or retyping the keyword. Today a right-click on a task in a jo
 menu ("Set due date…" and the like, spec §7); to settle in a plan: whether "Set to…" is its own menu on the chip or
 entries in that task menu, whether board cards get it too, and which states are listed (all states from Settings >
 Task states, finished ones included, the current one left out).
+
+## 106. Leaving a block while its splits are still saving drops the queued Enters (Editor)
+
+Plan 24's final review, 2026-12-08: when a block is left (`Esc` or a click elsewhere) while `Enter` splits typed
+quickly are still saving, the splits still waiting are dropped. Typing `a Enter b Enter c` and pressing `Esc` before the
+first split's answer ends as rows `a` and `bc` instead of `a`, `b`, `c`. No letter is lost, only an `Enter`. The same
+happens to a queued `Enter` after a click into the old text. Older than plan 24 (`app/src/editor/split.ts`, the early
+returns at lines 61-63 and 75: with no editor open the split stops before it replays the queue), but a user would
+report it like #102. Possible fix: on leaving, run the queued splits against the stored text without an editor.
