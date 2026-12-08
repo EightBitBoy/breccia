@@ -178,7 +178,7 @@ disks there are two options: a count in the status bar ("Opening: 1,200 of 5,000
 typeable while the rest of the folder is read (this one needs the editor to accept edits before the folder is loaded,
 which is the larger change).
 
-## 106. Leaving a block while its splits are still saving drops the queued Enters (Editor)
+## 106. Leaving a block while its splits are still saving drops the queued Enters (Editor) (partly closed, plan 25)
 
 Plan 24's final review, 2026-12-08: when a block is left (`Esc` or a click elsewhere) while `Enter` splits typed
 quickly are still saving, the splits still waiting are dropped. Typing `a Enter b Enter c` and pressing `Esc` before the
@@ -186,3 +186,14 @@ first split's answer ends as rows `a` and `bc` instead of `a`, `b`, `c`. No lett
 happens to a queued `Enter` after a click into the old text. Older than plan 24 (`app/src/editor/split.ts`, the early
 returns at lines 61-63 and 75: with no editor open the split stops before it replays the queue), but a user would
 report it like #102. Possible fix: on leaving, run the queued splits against the stored text without an editor.
+
+Plan 25, 2026-12-08: leaving the block is fixed (owner decision Q1 (a)): `Esc` or a click elsewhere keeps the waiting
+`Enter`s, and the block is not reopened (e2e step 180). Still open (plan 25 ruling R3): a click back into the old text
+that changes it during a save still drops the waiting `Enter`s. A key with no exact place (on blanks the core trims, or
+left of an earlier `Enter` while the block stays open) ends the replay instead of guessing; no text changes.
+
+## 107. macOS: `Ctrl`+click on a state chip does not save the focus (Tasks)
+
+From plan 24's follow-up 4 (plan 25 table). On macOS a `Ctrl`+click opens the "Set to" list without saving where the
+focus was, so the focus does not go back to the edited block when the list closes. Possible fix: save the focus on
+`contextmenu` with `Ctrl` held. Do it with the macOS port; there is no macOS build to test it on today.

@@ -47,6 +47,7 @@ on 2026-11-06 (https://github.com/EightBitBoy/breccia/releases/tag/v1.0.0), and 
 | 22 | Dailies streaks polish | done 2026-12-03 | `docs/plans/2026-12-03-22-dailies-streaks-polish.md` | `docs/plans/2026-12-03-22-dailies-streaks-polish-followups.md` |
 | 23 | Dailies streaks follow-ups 2 | done 2026-12-04 | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2.md` | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md` |
 | 24 | Fast typing and the state list | done 2026-12-08 | `docs/plans/2026-12-07-24-fast-typing-and-state-list.md` | `docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md` |
+| 25 | Typing ahead follow-ups | done 2026-12-08 | `docs/plans/2026-12-08-25-typing-ahead-follow-ups.md` | `docs/plans/2026-12-08-25-typing-ahead-follow-ups-followups.md` |
 
 Plan 2's design is `docs/superpowers/specs/2026-11-07-custom-page-colors-design.md` (ledger
 `.superpowers/sdd/2026-11-07-02-custom-page-colors/progress.md`). Plan 1's design is `docs/superpowers/specs/2026-11-07-page-colors-design.md`; the owner's decisions are in the design
@@ -325,10 +326,20 @@ while new rows are still saving drops the queued `Enter`s; older than this plan)
 176 (176 includes a dark theme, 125 % zoom, a page and a linked reference). Follow-ups:
 `docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md`. e2e passed with 304 PASS lines.
 
-Plan 25 (owner, 2026-12-08): the follow-ups of plan 24 (`docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md`),
-with backlog #106. The plan is being written; the owner reviews it next.
+Plan 25 (Typing ahead follow-ups: plan 24's 17 follow-ups and backlog #106) is done (2026-12-08; owner decision Q1 (a)
+in the plan, pre-flight and controller rulings in the ledger
+`.superpowers/sdd/2026-12-08-25-typing-ahead-follow-ups/progress.md`), not yet released. Leaving a block (`Esc` or a
+click elsewhere) while new rows are still saving keeps the waiting `Enter`s, and the block is not reopened; a click
+back into a row still being saved opens it once its saves are done. A key with no exact place ends the replay instead
+of editing the wrong letter; an undo pressed before leaving is not sent late. A new row that starts with blanks gets the
+caret in the right place. A second right-click on another chip while the "Set to" list is open no longer loses the
+typing place. Vitest's script tests and the slowest colour test got time limits that hold under a busy `just test`. e2e
+steps 180 and 181. Backlog #106 is partly closed (a click back into the old text that changes it during a save still
+drops the waiting `Enter`s), #107 is new (macOS `Ctrl`+click). The owner checks review items 177 to 179. Follow-ups:
+`docs/plans/2026-12-08-25-typing-ahead-follow-ups-followups.md` (item 6a is flagged: a rare window where text a stored
+command merged can be overwritten). e2e passed with 308 PASS lines.
 
-Other candidates, to settle with the owner:
+Candidates for the plan after it, to settle with the owner:
 
 - the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
   61 to 63 the website);
@@ -340,9 +351,9 @@ Other candidates, to settle with the owner:
 
 ## Test baseline
 
-- `just test`: Vitest (1576 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
+- `just test`: Vitest (1611 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
-- `just e2e`: 304 PASS lines, the highest step is 179 (`expectFile` prints its own PASS lines besides a
+- `just e2e`: 308 PASS lines, the highest step is 181 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen
   and unfocused (`BRECCIA_OFFSCREEN=1`, set by `smoke.mjs`). `BRECCIA_TRACE=1 just e2e` prints the timing summary; it reports
   12 unparsed lines, the `trace git state=…` lines, which predate plan 6.
