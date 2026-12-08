@@ -12,7 +12,7 @@ type Entry = { cmd: Command; res: (o: Output) => void; rej: (e: unknown) => void
 
 /**
  * A core holding rows `{ id, text }` (ASCII, so UTF-8 offsets equal UTF-16 ones) behind a FIFO, as `lib/api.ts` sends.
- * A split trims the new row's leading spaces and tabs, as the core does.
+ * A split trims the new row's leading and the old row's trailing spaces and tabs, as the core does.
  */
 function fakeCore() {
   const rows: { id: number; text: string }[] = [{ id: 1, text: '' }]
@@ -79,7 +79,7 @@ function fakeCore() {
       const i = rows.findIndex((r) => r.id === cmd.id)
       const t = rows[i].text
       const nb = { id: next++, text: t.slice(cmd.at).replace(/^[ 	]+/, '') }
-      rows[i] = { id: cmd.id, text: t.slice(0, cmd.at) }
+      rows[i] = { id: cmd.id, text: t.slice(0, cmd.at).replace(/[ 	]+$/, '') }
       rows.splice(i + 1, 0, nb)
       const out = emptyOutput({ focus: { id: nb.id, at: 0 } })
       e.res(out)
@@ -187,5 +187,44 @@ describe('typing ahead of the splits', () => {
     await core.answerSplit('insideFence')
     await core.drain()
     expect(core.texts()).toEqual(['a', 'b\ncd'])
+  })
+
+  /** `foo  bar` split after `foo`: the new row `bar` lost the two spaces; the caret is now between `b` and `a`. */
+  async function splitBeforeBlanks() {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.ed().insert('foo  bar')
+    core.ed().setText(core.ed().text(), 3)
+    core.hooks().onAction('split', { cursor16: 3 })
+    core.ed().setText(core.ed().text(), 6)
+    return core
+  }
+
+  test("a caret moved into the new row's trimmed blanks stays where it was", async () => {
+    const core = await splitBeforeBlanks()
+    await core.answerSplit()
+    expect(core.ed().text()).toBe('bar')
+    expect(core.ed().cursor16()).toBe(1)
+  })
+
+  test('a queued Enter right of trimmed blanks splits where it was pressed', async () => {
+    const core = await splitBeforeBlanks()
+    core.hooks().onAction('split', { cursor16: 6 })
+    await core.answerSplit()
+    await core.drain()
+    expect(core.texts()).toEqual(['foo', 'b', 'ar'])
+  })
+
+  test('a caret clicked left of a replayed Enter keeps every letter', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.pair('b')
+    core.ed().insert('c')
+    await core.answerSplit()
+    core.ed().setText(core.ed().text(), 1)
+    core.ed().insert('x')
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'bx', 'c'])
   })
 })

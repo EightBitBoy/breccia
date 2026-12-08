@@ -593,3 +593,10 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    `Esc`, a click outside and a scroll close it. Covered by e2e step 179. By hand: try it on a task in each of those
    places, in light and dark themes; look at the list in a dark theme and at 125 % zoom (not checked by hand); check
    that `Esc` and a click outside give the focus back.
+
+## Typing ahead follow-ups (plan 25)
+
+177. [ ] **The caret in a new row after `Enter` before spaces:** after `Enter` before text that starts with spaces,
+   moving the caret into the new row while it saves (or pressing `Enter` there) lands where the caret was. By hand:
+   `BRECCIA_TEST_SPLIT_DELAY=300 just dev` (PowerShell: `$env:BRECCIA_TEST_SPLIT_DELAY='300'; just dev`), type
+   `foo  bar`, put the caret after `foo`, press `Enter`, `→` `→` `→`, `Enter` at once: rows `foo`, `b`, `ar`.

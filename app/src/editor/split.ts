@@ -66,30 +66,50 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
     // it): what was typed at the typing place still goes there, and the old
     // editor stops showing the part that moved.
     const fresh = out.focus && out.page?.blocks.find((b) => b.id === out.focus!.id)
-    if (fresh && r.kind === 'carry' && r.d) h.setTextDebounced(fresh.id, carried(s, r, fresh.text))
+    if (fresh && r.kind === 'carry' && r.d) h.setTextDebounced(fresh.id, carried(s, r, fresh.text).text)
     if (here) h.editor!.ed.setText(kept, Math.min(h.editor!.ed.cursor16(), kept.length))
     return
   }
-  const text = carried(s, r, nb.text)
+  const m: Moved = { s, t1, d: r.d, ...carried(s, r, nb.text) }
+  const text = m.text
   if (r.d) h.setTextDebounced(nb.id, text)
   if (!here) return
-  // The new block starts where the split was: old-editor carets shift by `c`.
-  const caret = h.editor!.ed.cursor16() - s.c
-  await h.edit(nb.id, Math.max(0, Math.min(caret, text.length)), text)
+  await h.edit(nb.id, Math.min(caretIn(m, h.editor!.ed.cursor16()), text.length), text)
   // The carried text may end in a query (`[[Pro`): a fresh editor would wait for the next key.
   // Outline keys pressed during the split close the menus anyway.
   if (r.d && !s.queued.length) h.refreshMenus()
-  replay(h, s.queued.map((q) => ({ a: q.a, at: q.at - s.c })))
+  replay(h, s.queued.map((q) => ({ a: q.a, at: caretIn(m, q.at) })))
 }
 
 /**
  * The new block's text `text` with the carried `r.d` inserted at its typing place. Counted from the end, since the
  * core trims the new block's leading spaces and tabs.
  */
-function carried(s: Splitting, r: { d: string; at: number }, text: string): string {
+function carried(s: Splitting, r: { d: string; at: number }, text: string): { text: string; pos: number } {
   const after = s.t0.length - s.c - r.at
   const pos = Math.max(0, text.length - after)
-  return text.slice(0, pos) + r.d + text.slice(pos)
+  return { text: text.slice(0, pos) + r.d + text.slice(pos), pos }
+}
+
+/** A split moved to the new row: the old editor's text `t1`, the carried text `d`, the new row's `text` with `d` at `pos`. */
+interface Moved {
+  s: Splitting
+  t1: string
+  d: string
+  text: string
+  pos: number
+}
+
+/**
+ * Where an old-editor caret `x` is in the new row. The core trims the new row's leading spaces and tabs, so a caret
+ * right of the typing place is counted from the end; one inside the carried text moves with it; one left of it keeps
+ * its distance from it, down to the row's start.
+ */
+function caretIn(m: Moved, x: number): number {
+  const { s, t1, d, text, pos } = m
+  if (x >= s.at + d.length) return Math.max(pos + d.length, text.length - (t1.length - x))
+  if (x >= s.at) return pos + (x - s.at)
+  return Math.max(0, pos - (s.at - x))
 }
 
 /** The split was refused; returns whether the refusal is handled (inside a fence). */
