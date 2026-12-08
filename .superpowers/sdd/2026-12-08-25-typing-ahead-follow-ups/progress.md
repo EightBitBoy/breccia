@@ -171,3 +171,30 @@ Task 1: dispatched (sonnet implementer), BASE af52547
 Task 1: implementer DONE, commit 471818d; RED 2 tests (caret 3 vs 1; queued Enter misplaced), pin shown failing by mutation; just test 1579 + cargo, lint clean. Helper: split.ts caretIn(m: Moved, x) with Moved {s,t1,d,text,pos}; carried returns {text,pos}. Review dispatched (sonnet).
 Task 1 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 2 Minor (Moved repeats `d`; dropped max(0) clamp safe) → follow-ups. Reviewer regenerated the diff with git (package read garbled).
 Task 1: complete (commits af52547..471818d, review clean)
+Task 2: dispatched (opus implementer), BASE 6f2c103
+Task 2: implementer DONE, commit a312d0b; 18/19 new tests RED (refused split passed, as predicted), 7 mutations caught; typeAhead 32/32; just test Vitest 1599, core 53+980, shell 103; lint clean; e2e 304.
+Ruling (implementer, accepted): actStored returns Promise<string|null> so Ctrl Enter during a stored replay continues on the new text — cost if wrong: none found.
+Ruling (implementer, accepted): undo/redo during a stored replay are sent and end the replay (like merge/delete); spec bullet says so — cost if wrong: Enters queued after a Ctrl Z are dropped, letters stay.
+Ruling (implementer, accepted): switching notes folder ends a stored replay — cost if wrong: none (old ids would be invalid anyway).
+Ruling (implementer, accepted): P8's spec wording landed in Task 2; Task 3 has nothing left for P8 — cost: none.
+Ruling: P13's amendment recorded — the Global Constraint "every letter in its row, every Enter kept" has R3 (keep branch after editing old text) as its exception — cost: none.
+Concern for review: a click waiting on a row being split waits for everything queued; if a live split's answer never arrives, the click waits forever (pre-existing stuck split). Review dispatched (opus).
+Task 2 review (opus): spec ✅ (+⚠️), quality Needs fixes — 1 Important (plan-mandated): split.ts:309 `max(0, newText.length - (text.length - x))` maps a queued key whose caret is left of a queued Enter to the start of the new row; `a` Enter `bc`, Enter at 2, held Delete at 1 → rows a, b, '' instead of a, '', c (wrong letter deleted), both stored and live paths. Implementer rulings judged sound. Named risks: no hang (a later click or Esc wins; waiting forever only on a never-applied live split, which before lost the typed letters); no doubling/reordering/wrong block; holds cleaned on refusal, folder switch and reload.
+Task 2: minor (deferred): a click into a row still being split gives no sign it waits.
+Task 2: minor (deferred): no test of a folder switch during a stored replay.
+Task 2: minor (deferred): the replay's final flush also waits on unrelated commands.
+Ruling: Important 1 is fixed now in both paths, against the brief's formula — spec anti-goal §2 is binding over the plan's formula — preferred fix: a queued key whose caret lies left of the split caret applies to the old row at its own caret (it was typed there); if that cannot be done exactly, end the replay at that key (Enters after it dropped, no text changed) — cost if wrong: a few queued Enters dropped in a rare sequence.
+Task 2: fix round 1/5 dispatched (resume implementer), FIX_BASE a312d0b
+Task 2: fix round 1 implementer DONE, commit cc2a482: stored path applies a key left of a queued Enter in the row before, exactly (row list in replayStored; splitStored returns `before`); ends the replay at a key with no exact place. Live path ends the replay at the first such key (ruling's fallback). 5 new tests RED→GREEN, typeAhead 37/37, editor+lib 1395, lint clean; e2e not re-run (no host wiring change).
+Implementer concern: a click into the row before a stored split now waits for the whole replay.
+Task 2: fix round 1/5 (1 addressed, 1 new open — Important: a key on blanks the core trims off the start of the new row lands on its first letter, stored split.ts:292 and live caretIn split.ts:181; `a` Enter `b  cd`, Enter at 2, Delete at 3 → a, b, d instead of a, b, cd; commits a312d0b..cc2a482)
+Task 2: minor (deferred): replayIn reads the row before from the view (blockOf) without a prefix check (split.ts:139) — sent to round 2 as a cheap guard.
+Task 2: minor (deferred): a state key can clamp a caret to the end of the row before (split.ts:316-320), very rare.
+Ruling: the trimmed-blank finding is fixed in this task (round 2), same rule as round 1 — the mapping was written by Tasks 1–2 of this plan and the spec's anti-goal §2 binds — a key on a trimmed blank has no exact place: in both paths the replay ends at it, no text changed (as the stored path already does for the row before) — cost if wrong: queued keys after such a key dropped in a rare sequence.
+Task 2: fix round 2/5 dispatched (resume implementer), FIX_BASE cc2a482
+Task 2: fix round 2 implementer DONE, commit b7a5b26: trimmedIn/onTrimmed end the replay on a key acting on a trimmed blank (both paths); shown-text prefix guard in replayIn, core row-before prefix check in replayStored. 3 new tests RED (a,b,d; guard a,c,c doubled) → GREEN; typeAhead 40/40, editor+lib 1398, lint clean. Re-review dispatched (opus).
+Task 2: fix round 2/5 (2 addressed, 0 open; commits cc2a482..b7a5b26)
+Task 2: minor (deferred): an Enter between two trimmed blanks ends the replay though splitting at the row start would give the same rows.
+Task 2: minor (deferred): with a stale view and nothing right of the split, a key on trailing blanks could send those blanks back (only blanks the user typed; very rare).
+Task 2: minor (deferred): the guard's Backspace branch is unprobed (reached only via re-queued keys).
+Task 2: complete (commits 6f2c103..b7a5b26, review clean after 2 fix rounds)
