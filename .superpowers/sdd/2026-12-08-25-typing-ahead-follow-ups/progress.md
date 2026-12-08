@@ -1,0 +1,169 @@
+# SDD ledger — plan: docs/plans/2026-12-08-25-typing-ahead-follow-ups.md
+
+Started 2026-12-08 on main at 474f81d. Spec: docs/spec.md. Owner answered Q1 (a) and approved on 2026-12-08.
+
+## Pre-flight (opus, 2026-12-08)
+
+# Plan 25 pre-flight scan
+
+Scanned at HEAD `474f81d` (code identical to the plan's `63d8d94`; only the plan file differs). Read: the plan,
+`split.ts`, `host.svelte.ts`, `lib/sync.ts` (`carryOver`, `afterOutput`), `lib/commands.ts` (kinds), `lib/cardKeys.ts`,
+`lib/app.svelte.ts:1510`, `typeAhead.test.ts`, `edit.rs:220-229`, `commands.rs:235`, `smoke.mjs` (steps 166/178/179),
+`vite.config.ts`, `theme.test.ts`, `App.svelte:132-159`, spec §7.2/§7.5, plan 24's follow-ups and ledger F1-F12.
+
+**Verdict: not clean.** The #106 design is sound in shape (stored replay one answer at a time, FIFO keeps setText before
+split, carry then replay cannot double text), but it has one hole that breaks R2 and can move the editor (P1), a test
+that cannot pass as written (P2), a fake core that cannot catch P1 (P3), and gaps in R4 that can lose letters (P4).
+
+## Facts checked against the code
+
+All line references in "Root cause of #106" hold: `host.svelte.ts` 365-368, 422, 563, 569, 571, 644, 660; `split.ts`
+52, 57-64, 65-71, 75, 77, 82, 89, 117; `lib/sync.ts:149`; `edit.rs:226`; `commands.rs:235`. `smoke.mjs:6226`
+(`BRECCIA_TEST_SPLIT_DELAY`) and `:5091` (unscoped `.cm-content` wait) hold. Highest step 179, 304 PASS lines
+(STATUS.md:345), review items end at 176, backlog at 106 (backlogged at 105), 138 Vitest files: all hold. Vitest
+projects are `unit` and `client` with no `testTimeout` (`vite.config.ts:19-22`). Spec line 281 (unquoted `Ctrl Z`,
+149 chars) is in §7.2, not §7.5 as follow-up 17 said; the plan's line number is right. Line 420 is 121 chars.
+
+Wrong or stale:
+- `edit.rs:225` also trims the **old** row's trailing blanks (`text[..at].trim_end_matches`). The fake core trims only
+  the new row's leading blanks. No planned test depends on it (P10).
+- Step 178 does not wait on the save state; it relies on `expectFile` alone (Task 3 says "as step 178 does").
+- Task 5: "every script test spawns `git`, `git-cliff` or `node`" is false (`docs.test.mjs`, `cliff_tag_pattern`, ...
+  read files only); harmless for the change. "The vivid sweeps" names no test; `vivid shades: pinned values` is a pin.
+- Task 4's expected bytes: after step 179, `file179` holds a `done:: [[today]] TIME` line, so step 181 needs
+  `expectFileLike`, not `expectFile`.
+- Q1 (b) says "the spec says so" about dropped Enters; the spec says nothing about it (moot, Q1 is (a)).
+
+## Pairs of tasks sharing a file or interface
+
+| Pair | Shared | Producer gives | Consumer expects | Finding |
+|------|--------|----------------|------------------|---------|
+| T1 → T2 | `split.ts` `Moved`, `carried` → `{text,pos}`, `caretIn` | R6 mapping from the old editor's carets | queue mapped by `caretIn` before `replayStored` | Agrees. Checked by hand: `foo  bar` caret 6 → 1; `a E b E c` caret 2 → 1; `é😀c` caret 3 → 2 |
+| T1 ↔ T2 | `typeAhead.test.ts` fake core | T1 uses the ASCII fake | T2 reads `at` as UTF-8, adds rows/`sent`/`out.page` options | Agrees (T1 runs first). T2's fake must also route **every** command through `host.apply` (P3) |
+| T1 ↔ T2 | `docs/review.md` 177 / 178 | heading + 177 | 178 | Agrees |
+| T2 → T3 | step 180 needs T2's code; RED by checking out `<T2>^ -- split.ts host.svelte.ts` | T2's commit | T1's `split.ts` stays (T2^ includes T1) | Agrees. RED bytes are timing-dependent; serial 300 ms splits make Esc land before the last answer, so it reproduces |
+| T2 ↔ T3 | `docs/spec.md` | T2 inserts a sentence after the §7.2 keys bullet (line ~268) | T3 edits "line 281" | Line 281 moves down after T2: locate by text (P9) |
+| T2 ↔ T3 | `docs/review.md` 178 | item 178 | "Covered by e2e step 180" | Agrees |
+| T3 ↔ T4 | `smoke.mjs` | step 180 in app166's block; step 179's wait | step 181 after step 179 in the main app | Disjoint regions. Agrees |
+| T4 ↔ T3 | `docs/review.md` 179 | only if T4 changes code | — | Agrees |
+| T5 ↔ T1/T2 | Vitest count | T1/T2 add tests | "1576 + new tests" | Agrees |
+
+## Each task against itself
+
+| Task | Consistent? | Notes |
+|------|-------------|-------|
+| T1 | Yes | RED claims hold (today caret 3; rows `['foo','bar','']`). Pin (follow-up 10) clicks *at* the Enter's caret (1), not left of it; still exercises `keep` |
+| T2 | No | P1 (R2 broken for non-split stored commands), P2 (Backspace test), P3 (fake), P4 (R4 gaps), P5 (await race), P6 (delete shift), P7 (R5 vs interface), P8 (spec sentence), P11 (`splitUnder`) |
+| T3 | Mostly | Step 178 fact (above); spec line shift (P9) |
+| T4 | Mostly | `expectFileLike`; mutation choice (P12) |
+| T5 | Mostly | Name the sweeps from Step 1's measurement; fix the "every script test spawns" reason |
+
+## Findings
+
+**P1. Stored non-split commands can open or move an editor (high; breaks R2).** The plan skips `apply` only for stored
+splits (a `WeakSet`). `actStored` sends `block.merge`, `block.delete`, `block.cycleState`, `blocks.setState`,
+`history.undo/redo` through `exec`, which sets `issuedFrom` to the user's *current* `editingId` (null after `Esc`, the
+clicked block after a click). All are kind `text` (`commands.ts`): `afterOutput` then sees `left === false` and returns
+`{ do: 'edit', ...focus }` when the answer has a focus (merge, undo; delete via `deleteFocusOf`). So `a E b E Ctrl Enter
+c Esc` reopens a block, and after a click the user is pulled out of the clicked block. `exec` also locks the user's
+other editor for these. Note the `issuedFrom` rule already does what R2 needs: with `issuedFrom` = the stored row,
+`left` is true when the user is elsewhere or nowhere, so `split`/`text` → `none` and `structure` → `keep` (re-focus).
+Ruling: every stored command (splits included) is sent with `issuedFrom` = its row and without the editor lock (an
+`exec` option); the existing `left` rule then never opens or moves an editor, and the `WeakSet` is not needed — reuses
+the path built for "the user left while the command ran" instead of a second skip list — cost if wrong: a stale editor
+when a stored merge or undo changes the very block the user went to (the same behaviour a live merge has today when the
+user clicks away), or an editor pulled to a stored row.
+
+**P2. Test "a Backspace held before leaving still deletes" cannot pass as written (high).** `onDelete(false,
+{ cursor16: 3 })` is Backspace at 3; `heldDelete` holds a Backspace only at `s.at` (= 1 here), so it returns false, not
+true, and nothing is queued. Ruling: use `Delete` at the start of `c`: `onDelete(true, { cursor16: 2 })` → true,
+`leave()`, `drain()` → `['a', 'b', '']`; rename "a Delete held before leaving still deletes" — it is the reachable held
+key (Backspace is held only at the typing place, where it becomes a merge) — cost if wrong: one test renamed.
+
+**P3. The fake core cannot catch P1 (high).** `serve` calls `host.apply` only for `block.split`; other commands get
+`emptyOutput()` with no focus and no `apply`. A test of R2 for `Ctrl Enter`/merge/undo after leaving passes whatever
+the code does. Ruling: in Task 2 the fake applies every answer through `host.apply` and answers merge/delete/undo with
+a focus like the core, and Task 2 adds one RED test: `a E b E`, `Ctrl Enter`, `c`, click row `z` (and once with `Esc`)
+→ `editingId` stays `z` (null) — a test that can fail for the R2 promise — cost if wrong: one test.
+
+**P4. R4 has gaps that can lose or misplace letters (medium-high).**
+(a) The first, *live* split after leaving is not covered: `Esc`, then a click back into the original row before the
+first answer. `edit` opens it from the view (`a`, without `bc`), `onChange` sends nothing (`splitting.id` matches),
+and at the answer `textAfter` sees `here === true` and uses `s.t1`: letters typed in the reopened editor are lost and
+the editor is pulled to the new row. Pre-existing, but it is the same "come back" case R4 is about, and the most likely
+one (the row the user just left).
+(b) One slot for "the row a stored replay is working on" is not enough: a second leave during the first replay starts
+a second stored replay on another row.
+(c) `leave()` after a click that is waiting must cancel it (else `Esc` is undone when the replay ends).
+(d) The editor must open on the replay's final text for that row (held deletes may still be pending in
+`setTextDebounced`), not `blockOf(id).text`.
+Ruling: R4 covers every row whose split runs without its editor (a live split with `t1` set, and each stored replay's
+current row), kept per row (a map row → promise resolving to the row's final text); `edit` waits on it and opens with
+that text; a later `edit` or a `leave` cancels the wait; add the RED test `Esc, click back into the first row before
+its answer, type x` → `['ax', 'b', 'c']` or equivalent — closes the letter loss in the case users hit first — cost if
+wrong: a click into a row being saved opens up to one save later.
+
+**P5. `finishSplit` races a leave during `await h.edit(nb…)` (medium).** Between the answer and `replay` (line 78-82)
+`reconcile` awaits a tick. An `Esc` there leaves no editor and the queue is dropped (#106 again); a click there leaves
+the *clicked* block's editor in `h.editor`, and `replay` moves its caret and sends the queued Enters/Tabs for the wrong
+block (`replay` never checks `h.editor.id`). Ruling: after the `await`, replay in the editor only if `h.editor?.id ===
+nb.id && h.editingId === nb.id`, else `replayStored(nb.id, text, queue)`; `replay` also stops when the editor is not
+the block it started in — the stored path makes this a two-line guard — cost if wrong: a rare key sent to the wrong
+block.
+
+**P6. A held delete must shift later queued carets (medium).** Queued carets are recorded in the old editor, where the
+held delete did not happen. After it is applied, later carets right of it are one character (two for a surrogate pair)
+too far right, so a later `Enter` splits one letter off (`foo|bar`: Enter, Delete, →→, Enter gives `ar`/`` instead of
+`a`/`r`). `replay` has the same flaw today (it shifts only `resume`); the plan's `replayStored` text shifts carets for
+`'fence'` but not for deletes. Ruling: one helper shifts later carets after a held delete and after a fence newline,
+used by both `replay` and `replayStored`, with one `typeAhead` test for each path — it keeps the two replays from
+diverging (a reviewer would flag a copied rule) — cost if wrong: one Enter one letter off, as today.
+
+**P7. R5 contradicts Task 2's interface on fences (low).** R5: "A refused stored split ends the replay"; the
+interface: `'fence'` inserts `\n` and shifts later carets (continues, like `splitFailed`). Ruling: `insideFence`
+continues the replay (as in the editor), any other refusal ends it; reword R5 — matches `splitFailed` — cost if wrong:
+keys after a fenced Enter dropped.
+
+**P8. The new spec sentence overclaims (low).** "Keys typed faster than Breccia saves the new rows are kept in order,
+each in its row, also when the block is left" contradicts R1 (keys after `↑`/`↓`/selection/due are dropped) and R3
+(Enters dropped after an edit before the typing place). Ruling: "Letters typed faster than Breccia saves the new rows
+are kept in order, each in its row; `Enter` and the outline keys pressed meanwhile still apply when the block is left
+(`Esc` or a click elsewhere) before the saves end, and the block is not opened again; a key that moves to another
+block ends them" — the spec is binding, so it must not promise more than the code — cost if wrong: one sentence.
+
+**P9. Task 3's "line 281" moves after Task 2's spec insertion (low).** Ruling: find the `Ctrl Z` line by its text
+(`and Ctrl Z brings them back`) — cost if wrong: none.
+
+**P10. Fake core fidelity (low).** The core also trims the old row's trailing blanks (`edit.rs:225`) and refuses an
+offset off a char boundary (`InvalidOffset`). Ruling: Task 2's fake trims both sides as the core does; no new test —
+keeps the fake honest for later plans — cost if wrong: none now.
+
+**P11. `splitStored` and `cardKey`'s `splitUnder` (low).** The interface has no `under`. A stored row is always a new
+row, never the open card's task, so `cardKey('split', row)` is `asIs`. Ruling: `actStored`/`splitStored` apply
+`cardKey`; `'none'` skips the key, `'splitUnder'` cannot occur and is sent as a plain split — state it in Task 2 —
+cost if wrong: none.
+
+**P12. Task 4's mutation (low).** `stateFocus = null` in `onContextMenu` also breaks the *first* right-click, so step
+179 (earlier in the run) may fail before 181 runs, showing nothing about 181. Ruling: mutate only the second open
+(`if (stateMenuAt) stateFocus = null`), and use `expectFileLike` for the `done::` line — shows the step guards exactly
+follow-up 3 — cost if wrong: none.
+
+**P13. Global Constraint vs R3 (note).** "Every letter typed ends in the row it was typed into" is not true in R3's
+`keep` case (letters typed after a dropped Enter join the row before). Ruling: add "except R3's case" to the
+constraint — owner-approved exception, stated once — cost if wrong: none.
+
+**P14. `splitStored` off the shown page (note).** After a click to another page, `out.page`/`blockOf` may not hold the
+new row; the plan returns null and ends the replay (letters kept, later Enters dropped). Ruling: accept; resolve the id
+from `out.focus` and the text from `out.page`, else `blockOf`, else end — no core change — cost if wrong: queued Enters
+dropped after a jump to another page during a save.
+
+## Anti-goal §2 judgment
+
+No doubling: the carried text goes in by one `setTextDebounced` (whole-text replace) before `replayStored` starts, and
+`run` flushes pending text before each `block.split`, so every stored split cuts the text the core holds. No reorder:
+stored commands are awaited one split answer at a time through the FIFO. Loss risks are P4 (a) (letters typed into a
+row reopened before its split answers), P1 (an editor pulled away, typing then going to the wrong block), and P5 (keys
+for the wrong block). With P1, P4 and P5 ruled as above, the design is complete for #106.
+
+Controller: all pre-flight rulings P1–P14 accepted as written. Routing: Task 1 ← P10; Task 2 ← P1–P7, P10, P11, P13, P14; Task 3 ← P8, P9 and the step 178 fact; Task 4 ← P12; Task 5 ← the script/theme fact errors.
+
