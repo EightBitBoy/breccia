@@ -167,3 +167,7 @@ for the wrong block). With P1, P4 and P5 ruled as above, the design is complete 
 
 Controller: all pre-flight rulings P1–P14 accepted as written. Routing: Task 1 ← P10; Task 2 ← P1–P7, P10, P11, P13, P14; Task 3 ← P8, P9 and the step 178 fact; Task 4 ← P12; Task 5 ← the script/theme fact errors.
 
+Task 1: dispatched (sonnet implementer), BASE af52547
+Task 1: implementer DONE, commit 471818d; RED 2 tests (caret 3 vs 1; queued Enter misplaced), pin shown failing by mutation; just test 1579 + cargo, lint clean. Helper: split.ts caretIn(m: Moved, x) with Moved {s,t1,d,text,pos}; carried returns {text,pos}. Review dispatched (sonnet).
+Task 1 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 2 Minor (Moved repeats `d`; dropped max(0) clamp safe) → follow-ups. Reviewer regenerated the diff with git (package read garbled).
+Task 1: complete (commits af52547..471818d, review clean)
