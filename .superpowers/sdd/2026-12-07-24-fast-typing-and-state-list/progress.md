@@ -177,3 +177,9 @@ Task 2: implementer DONE, commit 94a2de8; RED step 178 failed with Task 1 revert
 Task 2 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 2 Minor (→ follow-ups: no unit test that the delay applies only to block.split; delay stays on for app166's life).
 Ruling: ⚠️ expectFile settle for step 178 accepted — expectFile polls 3 s; 8×300 ms splits ≈ 2.4 s, partly overlapped by typing (~1.2 s margin), and settled() watches mainPage, not page166 — e2e passed — cost if wrong: step 178 flakes on a busy machine; fix by waiting on page166's busy flag (→ follow-ups).
 Task 2: complete (commits 4bc5d12..94a2de8, review clean)
+Task 3: dispatched (opus implementer), BASE 3a2b087
+Task 3: implementer DONE, commit 40d8ebf; stateMenu 5/5 (RED shown), just test/lint green (2 unrelated timeouts on first run, green on rerun), e2e 300. Deviations: StateMenu extra focus prop; list closes on scroll. Not hand-checked: dark theme/125% zoom, linked refs/pages, keyboard in list (→ Task 4). Review dispatched (opus).
+Task 3 review (opus): spec ✅, quality Approved, 0 Critical/Important, 3 Minor (→ follow-ups: second right-click while list open may move focus; macOS Ctrl+click skips focus save; `current` read from chip text, a data-state attribute would be sturdier). Both deviations (focus prop, close on scroll) judged sound.
+Ruling: ⚠️ keyboard navigation in the list and Q3 places beyond the journal are routed to Task 4 — step 179 adds one pick by ArrowDown+Enter and one pick on a page (or linked reference), asserting bytes — Task 4 is the e2e task for the list — cost if wrong: one more PASS line or two.
+Ruling: ⚠️ dark theme and 125 % zoom are by-hand checks for the owner — Task 5's review item 176 names them — cost if wrong: none (visual only, colours come from existing .st[data-color]).
+Task 3: complete (commits 3a2b087..40d8ebf, review clean)
