@@ -172,3 +172,8 @@ Task 1: dispatched (opus implementer), BASE 30bba84
 Task 1: implementer DONE_WITH_CONCERNS, commit c8da948 (fix(app): Editor: letters typed fast between Enters no longer land in the wrong row). Concerns noted: F4 differs (n=1,2 fail at RED; all 9 fail under mutation); added F2 trim case and answerSplit(); `!nb` branch of `carried` untested; new block's caret off by trimmed leading blanks (pre-existing) → follow-ups. Review dispatched (opus).
 Task 1 review (opus): spec ✅, quality Approved, 0 Critical/Important, 4 Minor (→ follow-ups: `!nb` branch untested; new-block caret off by trimmed blanks (pre-existing); caret left of replayed Enter untested; Delete between split caret and typing place not held — F9 side effect). ⚠️ push/test evidence: controller checked main is in sync with origin after c8da948.
 Task 1: complete (commits 30bba84..c8da948, review clean)
+Task 2: dispatched (sonnet implementer), BASE 4bc5d12
+Task 2: implementer DONE, commit 94a2de8; RED step 178 failed with Task 1 reverted (F5), GREEN e2e 300 PASS, highest 178. Review dispatched (sonnet).
+Task 2 review (sonnet): spec ✅, quality Approved, 0 Critical/Important, 2 Minor (→ follow-ups: no unit test that the delay applies only to block.split; delay stays on for app166's life).
+Ruling: ⚠️ expectFile settle for step 178 accepted — expectFile polls 3 s; 8×300 ms splits ≈ 2.4 s, partly overlapped by typing (~1.2 s margin), and settled() watches mainPage, not page166 — e2e passed — cost if wrong: step 178 flakes on a busy machine; fix by waiting on page166's busy flag (→ follow-ups).
+Task 2: complete (commits 4bc5d12..94a2de8, review clean)
