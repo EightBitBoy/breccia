@@ -582,3 +582,12 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    rows, also while the first index build runs. Covered by e2e step 178. By hand: open a big folder for the first time
    (or `just perf-scale` with its row wait removed locally) and type `a`, `Enter`, `b`, `Enter`, ... quickly; every
    letter in its own row.
+176. [ ] **The "Set to" list on a task's state chip:** a right-click on the coloured state word at the start of a task
+   opens a list headed "Set to" with every other state, in the order of Settings and in its colour; the task's current
+   state is not listed. A pick sets the state and writes the same `created::` and `done::` lines as `Ctrl Enter` or the
+   slash menu, and `Ctrl Z` undoes it. It works in a journal day, on a page, on a linked reference and in an open card.
+   A right-click elsewhere in a task row still opens the task menu ("Set due date…"); inside the block being edited the
+   native menu stays; a board card keeps its card menu. The list has no key; arrows and `Enter` work inside it, and
+   `Esc`, a click outside and a scroll close it. Covered by e2e step 179. By hand: try it on a task in each of those
+   places, in light and dark themes; look at the list in a dark theme and at 125 % zoom (not checked by hand); check
+   that `Esc` and a click outside give the focus back, and that it opens on a linked reference and on a page.

@@ -32,7 +32,8 @@ words today; the preferred word is a proposal until the owner confirms it (`docs
 | **due date** | The day a task should be finished by: a `due::` line with a link to that day. Shown as a chip; a line with any other text besides the date stays visible next to it. | Task right-click menu, the due chip, `docs/format.md` §8 |
 | **due chip** | The small label after a task, or on its card, that shows its due date ("due tomorrow", "overdue 22 Nov"). | Page view, journal, board cards |
 | **due date calendar** | The month calendar that sets or removes a task's due date. Not the date picker, which goes to a day. | "Set due date…" in the task and card menus, `Ctrl D` |
-| **state** | The keyword a task starts with (`TODO`, `DOING`, `WAITING`, `DONE` by default). A state can be *finished* and *in the cycle* (what `Ctrl Enter` steps through). | Settings > Task states, the slash menu |
+| **state** | The keyword a task starts with (`TODO`, `DOING`, `WAITING`, `DONE` by default). A state can be *finished* and *in the cycle* (what `Ctrl Enter` steps through). | Settings > Task states, the slash menu, the state chip |
+| **state chip** | The coloured keyword at the start of a task (TODO, DOING, …), shown as a small label. A click steps to the next state; a right-click opens "Set to", a list of the other states. | Page view, journal, linked references, an open card |
 | **board** | A view of the tasks of the whole folder in columns. Boards are listed in `breccia/config.toml`. | Sidebar "Boards" |
 | **column** | One state of a board: it lists the tasks in that state. A column can be hidden. | A board |
 | **card** | A task as shown on a board. Say "card" on a board and "task" everywhere else. | A board |
