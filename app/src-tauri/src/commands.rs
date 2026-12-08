@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use breccia_core::git::{Discovered, Git, GitView, discover};
 use breccia_core::session::Notice;
-use breccia_core::{Answer, CommandError, ErrorCode, Output, Request};
+use breccia_core::{Answer, Command, CommandError, ErrorCode, Output, Request};
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, State};
 
@@ -232,6 +232,7 @@ fn run_blocking(app: &AppHandle, request: serde_json::Value) -> Result<Output, C
     let writes_config = request.command.writes_config();
     let opened = request.command.opened_folder().map(Path::to_path_buf);
     let panic_for = take_test_panic(&state.test_panic, &request.command);
+    let is_split = matches!(request.command, Command::BlockSplit { .. });
     let clock = state.clock();
     let asked = Instant::now();
     let guarded = with_session(&state.session, |session| {
@@ -255,6 +256,10 @@ fn run_blocking(app: &AppHandle, request: serde_json::Value) -> Result<Output, C
         log::trace!(target: "trace", "{}", trace_line("run", &name, wait, run));
     }
     let mut output = result?;
+    // The test hook: a split answers late, as during a slow first index build.
+    if is_split && let Some(delay) = state.split_delay {
+        std::thread::sleep(delay);
+    }
     if let Some(path) = &opened {
         state.remember_folder(path.clone());
     }

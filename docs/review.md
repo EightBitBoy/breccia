@@ -575,3 +575,10 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    the mouse). By hand: give a daily a `done::` range of over 1000 days ending yesterday, narrow the window slowly and
    check that its streak never sticks out past the row, in light and dark themes; then narrow the window until a few
    dots drop off, `Tab` to the dots, press `Home` and `Space`, then click a half-cut dot and press `Space`.
+
+## Fast typing and the state list (plan 24)
+
+175. [ ] **Fast typing with Enter between letters:** letters typed fast with `Enter` between them land in their own
+   rows, also while the first index build runs. Covered by e2e step 178. By hand: open a big folder for the first time
+   (or `just perf-scale` with its row wait removed locally) and type `a`, `Enter`, `b`, `Enter`, ... quickly; every
+   letter in its own row.

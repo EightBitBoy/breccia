@@ -73,6 +73,8 @@ struct App {
     log_dir: Option<PathBuf>,
     /// `BRECCIA_TEST_PANIC`: the search text whose `search.query` panics, once.
     test_panic: Mutex<Option<String>>,
+    /// `BRECCIA_TEST_SPLIT_DELAY`: how much later every `block.split` answers.
+    split_delay: Option<Duration>,
 }
 
 /// The log folder, made if it is missing, ready to be opened; or the message
@@ -95,15 +97,21 @@ fn today_override(var: Option<OsString>) -> Option<NaiveDate> {
     parsed
 }
 
-/// `BRECCIA_TEST_OPEN_DELAY` (the e2e hook) in milliseconds: how long the
-/// startup open waits before it opens the folder. Anything else is ignored.
-fn open_delay(var: Option<OsString>) -> Option<Duration> {
+/// A test hook's delay (`BRECCIA_TEST_OPEN_DELAY`, `BRECCIA_TEST_SPLIT_DELAY`)
+/// in milliseconds. Anything else is ignored.
+fn test_delay(var: Option<OsString>, name: &str) -> Option<Duration> {
     let var = var.filter(|v| !v.is_empty())?;
     let ms = var.to_str().and_then(|s| s.parse::<u64>().ok());
     if ms.is_none() {
-        log::warn!("BRECCIA_TEST_OPEN_DELAY must be a number of milliseconds; ignored");
+        log::warn!("{name} must be a number of milliseconds; ignored");
     }
     ms.map(Duration::from_millis)
+}
+
+/// `BRECCIA_TEST_OPEN_DELAY` (the e2e hook): how long the startup open waits
+/// before it opens the folder.
+fn open_delay(var: Option<OsString>) -> Option<Duration> {
+    test_delay(var, "BRECCIA_TEST_OPEN_DELAY")
 }
 
 impl App {
@@ -230,6 +238,10 @@ pub fn run() {
                 notes_root: Mutex::new(None),
                 log_dir,
                 test_panic: Mutex::new(test_panic(std::env::var_os("BRECCIA_TEST_PANIC"))),
+                split_delay: test_delay(
+                    std::env::var_os("BRECCIA_TEST_SPLIT_DELAY"),
+                    "BRECCIA_TEST_SPLIT_DELAY",
+                ),
             };
             app.manage(state);
             // The window shows at once; the folder opens in the background.
@@ -502,6 +514,18 @@ mod tests {
         assert_eq!(
             open_delay(Some("3000".into())),
             Some(Duration::from_millis(3000))
+        );
+    }
+
+    #[test]
+    fn split_delay_needs_milliseconds() {
+        let name = "BRECCIA_TEST_SPLIT_DELAY";
+        assert_eq!(test_delay(None, name), None);
+        assert_eq!(test_delay(Some("".into()), name), None);
+        assert_eq!(test_delay(Some("3s".into()), name), None);
+        assert_eq!(
+            test_delay(Some("300".into()), name),
+            Some(Duration::from_millis(300))
         );
     }
 

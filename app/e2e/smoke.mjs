@@ -6157,6 +6157,7 @@ try {
       BRECCIA_OFFSCREEN: '1',
       BRECCIA_NO_TRAY: '1',
       BRECCIA_TEST_OPEN_DELAY: '3000',
+      BRECCIA_TEST_SPLIT_DELAY: '300',
       WEBVIEW2_USER_DATA_FOLDER: join(config166, 'webview'),
       BRECCIA_DEVTOOLS_PORT: String(port166),
     },
@@ -6187,6 +6188,18 @@ try {
     await page166.locator('.cm-content').waitFor()
     await page166.keyboard.type('opened')
     await expectFile('166 the window shows "Opening…" first, then the journal takes typing', '- opened\n', join(folder166, 'journals', `${today}.md`))
+    // 178: every split answers 300 ms late (BRECCIA_TEST_SPLIT_DELAY), as during a slow first index build, and the
+    // letters come at a typing pace with Enter between them: each letter must end in its own row (backlog #102).
+    await page166.keyboard.press('End')
+    for (const letter of 'abcdefgh') {
+      await page166.keyboard.press('Enter', { delay: 40 })
+      await page166.keyboard.type(letter, { delay: 40 })
+    }
+    await expectFile(
+      '178 letters typed fast between Enters each land in their own row',
+      '- opened\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n',
+      join(folder166, 'journals', `${today}.md`),
+    )
   } finally {
     await browser166.close().catch(() => {})
   }
