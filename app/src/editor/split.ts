@@ -117,13 +117,14 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
 
 /**
  * The keys pressed during the split `m.s`, with their carets in the new row, for the editor there. A key left of the
- * split caret (pressed after an earlier queued `Enter`, left of it) belongs to the row before, which has no editor now:
- * the replay ends at it, and the keys after it are dropped.
+ * split caret (pressed after an earlier queued `Enter`, left of it) belongs to the row before, which has no editor now,
+ * and a key on a blank the core trimmed off the new row has no place there: the replay ends at either, and the keys
+ * after it are dropped.
  */
 function queueIn(m: Moved): Queued[] {
   const queue: Queued[] = []
   for (const q of m.s.queued) {
-    if (q.at < m.s.c) break
+    if (q.at < m.s.c || onTrimmed(q.a, q.at, (i) => trimmedIn(m, i))) break
     queue.push({ a: q.a, at: caretIn(m, q.at) })
   }
   return queue
@@ -132,15 +133,18 @@ function queueIn(m: Moved): Queued[] {
 /**
  * Replays the keys pressed during the split `m.s` on the stored text of the new row `id`, without an editor. A key
  * left of the split caret goes to the row before, at its own caret, when that row's text is known and not being edited;
- * else (or on a blank the core trimmed off the row before) the replay ends at it.
+ * else (or on a blank the core trimmed off either row) the replay ends at it.
  */
 function replayIn(h: SplitHost, id: BlockId, m: Moved) {
   const s = m.s
-  const before = h.editingId === s.id ? undefined : h.blockOf(s.id)?.text
+  // The row before as shown; only a shown text that is the split one (the old text up to the split caret, its blanks
+  // trimmed) gives a key its place.
+  const shown = h.editingId === s.id ? undefined : h.blockOf(s.id)?.text
+  const before = shown !== undefined && shown.length <= s.c && s.t0.startsWith(shown) ? shown : undefined
   const keys: { q: Queued; old: boolean }[] = []
   for (const q of s.queued) {
-    if (q.at >= s.c) keys.push({ q, old: false })
-    else if (before !== undefined && q.at < before.length) keys.push({ q, old: true })
+    if (q.at >= s.c && !onTrimmed(q.a, q.at, (i) => trimmedIn(m, i))) keys.push({ q, old: false })
+    else if (q.at < s.c && before !== undefined && q.at < before.length) keys.push({ q, old: true })
     else break
   }
   // With a key for the row before, the carets run over both rows' texts, the row before first.
@@ -181,6 +185,30 @@ function caretIn(m: Moved, x: number): number {
   if (x >= s.at + d.length) return Math.max(pos + d.length, text.length - (t1.length - x))
   if (x >= s.at) return pos + (x - s.at)
   return Math.max(0, pos - (s.at - x))
+}
+
+/**
+ * Whether character `i` of the old editor's text `m.t1` is a blank the core trimmed off the start of the new row, or
+ * may be one (the new row is not the end of the old text).
+ */
+function trimmedIn(m: Moved, i: number): boolean {
+  const { s, d, text, pos } = m
+  if (i >= s.at && i < s.at + d.length) return false
+  const j = i < s.at ? i : i - d.length
+  const kept = text.slice(0, pos) + text.slice(pos + d.length)
+  const rest = s.t0.slice(s.c)
+  return j >= s.c && (!rest.endsWith(kept) || j < s.c + rest.length - kept.length)
+}
+
+/**
+ * Whether key `a` at caret `x` acts on a character `trimmed` says the core trimmed: then it has no exact place. A
+ * delete takes that character; `Enter` falls between two of them. Other keys act on the row, wherever the caret is.
+ */
+function onTrimmed(a: Action | Held, x: number, trimmed: (i: number) => boolean): boolean {
+  if (a === 'deleteForward') return trimmed(x)
+  if (a === 'deleteBack') return trimmed(x - 1)
+  if (a === 'split') return trimmed(x - 1) && trimmed(x)
+  return false
 }
 
 /** The split was refused; returns whether the refusal is handled (inside a fence). */
@@ -367,9 +395,14 @@ export async function replayStored(h: SplitHost, rows: Row[], queue: Queued[]): 
           continue
         }
         const before = r.before ?? ''
+        // The core trims the row before's trailing blanks and the new row's leading ones; a text not cut that way
+        // gives the keys on its side no place.
+        const beforeOk = r.before !== null && text.slice(0, at).startsWith(r.before)
+        const rest = text.slice(at)
+        const lead = rest.endsWith(r.text) ? rest.length - r.text.length : Infinity
         const delta = before.length + r.text.length - text.length
-        for (let i = 0; i < queue.length; i++) {
-          const x = queue[i]
+        for (let n = 0; n < queue.length; n++) {
+          const x = queue[n]
           const j = locate(rows, x.at).k
           if (j < k) continue
           if (j > k) {
@@ -377,13 +410,15 @@ export async function replayStored(h: SplitHost, rows: Row[], queue: Queued[]): 
             continue
           }
           const l = x.at - start
-          // Right of the split: the core trims the new row's leading blanks, so it keeps its distance from the end.
-          if (l >= at) x.at = start + before.length + Math.max(0, r.text.length - (text.length - l))
-          // Left of it, in the row before: its place there, unless that text is not known or was trimmed.
-          else if (r.before === null || l >= before.length) {
-            queue.length = i
-            break
+          // Right of the split: off the blanks the core trimmed, it keeps its distance from the new row's end.
+          if (l >= at && !onTrimmed(x.a, l, (i) => i >= at && i < at + lead)) {
+            x.at = start + before.length + Math.max(0, r.text.length - (text.length - l))
+            continue
           }
+          // Left of it, in the row before: its place there, unless that text is not known or was trimmed.
+          if (l < at && beforeOk && l < before.length) continue
+          queue.length = n
+          break
         }
         rows.splice(k, 1, { id: row.id, text: before, known: row.known && r.before !== null }, { id: r.id, text: r.text, known: true })
         hold(r.id)

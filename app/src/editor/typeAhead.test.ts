@@ -18,6 +18,8 @@ interface FakeOptions {
   rows?: { id: number; text: string }[]
   /** The first split's new row is left out of `blocks()`: only that split's `out.page` holds it. */
   hideFirstNew?: boolean
+  /** The text the window shows for a row, given the core's (a view not yet updated); the core's by default. */
+  view?(id: number, text: string): string
 }
 
 /**
@@ -43,7 +45,7 @@ function fakeCore(o: FakeOptions = {}) {
   const view = (r: { id: number; text: string }): BlockView => ({
     id: r.id,
     depth: 0,
-    text: r.text,
+    text: o.view ? o.view(r.id, r.text) : r.text,
     html: '',
     state: null,
     finished: false,
@@ -576,4 +578,44 @@ describe('a key pressed left of a queued Enter belongs to the row before it', ()
     await core.drain()
     expect(core.texts()).toEqual(['a', 'b', 'cd'])
   })
+})
+
+describe('a key on blanks the core trimmed off the new row has no place', () => {
+  /** `a` Enter, `b  cd`, Enter after `b`, then Delete on the second blank: the new row's leading blanks are trimmed. */
+  async function deleteOnTrimmedBlank() {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.ed().insert('b  cd')
+    core.hooks().onAction('split', { cursor16: 2 })
+    expect(core.hooks().onDelete?.(true, { cursor16: 3 })).toBe(true)
+    return core
+  }
+
+  test('after leaving, the replay ends there and no letter is deleted', async () => {
+    const core = await deleteOnTrimmedBlank()
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'cd'])
+  })
+
+  test('in the editor, the replay ends there and no letter is deleted', async () => {
+    const core = await deleteOnTrimmedBlank()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'cd'])
+  })
+})
+
+test('a row before whose shown text is not yet the split one gets no key', async () => {
+  // The window still shows `bc` for the row the replayed split cut to `b`.
+  const core = fakeCore({ view: (id, text) => (id === 2 && text === 'b' ? 'bc' : text) })
+  await core.host.edit(1, 0)
+  core.pair('a')
+  core.ed().insert('bc')
+  core.hooks().onAction('split', { cursor16: 2 })
+  expect(core.hooks().onDelete?.(true, { cursor16: 1 })).toBe(true)
+  await core.answerSplit()
+  core.host.leave()
+  await core.drain()
+  expect(core.texts()).toEqual(['a', 'b', 'c'])
 })
