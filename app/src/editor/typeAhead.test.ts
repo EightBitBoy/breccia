@@ -519,3 +519,61 @@ describe('a held delete moves the queued carets after it', () => {
     expect(core.texts()).toEqual(['foo', 'a', 'r'])
   })
 })
+
+describe('a key pressed left of a queued Enter belongs to the row before it', () => {
+  /** `a` Enter, `bc`, Enter between `b` and `c`, then Delete before `b` (left of that Enter). */
+  async function deleteLeftOfEnter() {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.ed().insert('bc')
+    core.hooks().onAction('split', { cursor16: 2 })
+    expect(core.hooks().onDelete?.(true, { cursor16: 1 })).toBe(true)
+    return core
+  }
+
+  test('after leaving, the Delete takes the letter it was pressed at', async () => {
+    const core = await deleteLeftOfEnter()
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', '', 'c'])
+  })
+
+  test('in the editor, the replay ends at that key and no other letter is deleted', async () => {
+    const core = await deleteLeftOfEnter()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c'])
+  })
+
+  test('left while the replayed split saves, the Delete takes the letter it was pressed at', async () => {
+    const core = await deleteLeftOfEnter()
+    await core.answerSplit() // The first split; the second Enter is replayed in the new row's editor.
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', '', 'c'])
+  })
+
+  test('after leaving, an Enter left of a queued Enter splits the row before it', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.ed().insert('bc')
+    core.hooks().onAction('split', { cursor16: 3 })
+    core.hooks().onAction('split', { cursor16: 2 })
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'c', ''])
+  })
+
+  test('after leaving, a key in blanks the core trimmed ends the replay', async () => {
+    const core = fakeCore()
+    await core.host.edit(1, 0)
+    core.pair('a')
+    core.ed().insert('b  cd')
+    core.hooks().onAction('split', { cursor16: 4 }) // Before `c`: the row before keeps `b`, its blanks trimmed.
+    expect(core.hooks().onDelete?.(true, { cursor16: 3 })).toBe(true) // On a trimmed blank.
+    core.host.leave()
+    await core.drain()
+    expect(core.texts()).toEqual(['a', 'b', 'cd'])
+  })
+})

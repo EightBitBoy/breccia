@@ -181,15 +181,16 @@ export class EditorHost {
   }
 
   /** `SplitHost.splitStored`: a split of block `id`, which the user has left, at `at16` in its text `text`. */
-  private async splitStored(id: BlockId, text: string, at16: number): Promise<{ id: BlockId; text: string } | 'fence' | null> {
+  private async splitStored(id: BlockId, text: string, at16: number): Promise<{ id: BlockId; text: string; before: string | null } | 'fence' | null> {
     // A stored block is a new row, never an open card's task: its split is a plain one (`cardKey`).
     let fence = false
     const cmd: Command = { type: 'block.split', id, at: utf16ToUtf8(text, at16) }
     const out = await this.send(cmd, (code) => (fence = code === 'insideFence'), id)
     if (fence) return 'fence'
     const nid = out?.focus?.id
-    const b = nid === undefined ? undefined : (out?.page?.blocks.find((x) => x.id === nid) ?? this.blockOf(nid))
-    return b ? { id: b.id, text: b.text } : null
+    const find = (bid: BlockId) => out?.page?.blocks.find((x) => x.id === bid) ?? this.blockOf(bid)
+    const b = nid === undefined ? undefined : find(nid)
+    return b ? { id: b.id, text: b.text, before: find(id)?.text ?? null } : null
   }
 
   /** `SplitHost.actStored`: outline key `a` for block `id`, which the user has left. */

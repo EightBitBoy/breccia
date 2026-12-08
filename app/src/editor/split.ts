@@ -45,10 +45,11 @@ export interface SplitHost {
   refreshMenus(): void
   /**
    * Sends `block.split` for block `id`, whose text is `text` (already handed to `setTextDebounced`), at the UTF-16
-   * caret `at16`, without an editor: its answer opens no editor and moves no caret. Resolves the new row, `'fence'` when
-   * refused inside a fence, null for any other refusal (shown as any refused command) or a new row not found.
+   * caret `at16`, without an editor: its answer opens no editor and moves no caret. Resolves the new row and the text of
+   * block `id` after the split (`before`, null if not found), `'fence'` when refused inside a fence, null for any other
+   * refusal (shown as any refused command) or a new row not found.
    */
-  splitStored(id: BlockId, text: string, at16: number): Promise<{ id: BlockId; text: string } | 'fence' | null>
+  splitStored(id: BlockId, text: string, at16: number): Promise<{ id: BlockId; text: string; before: string | null } | 'fence' | null>
   /**
    * Sends the command `act` sends for `a` on block `id` (under the open card's rule), without an editor. Resolves the
    * block's text after the answer, or null when nothing was sent, the command was refused or the block is not found.
@@ -114,14 +115,41 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
   replay(h, queueIn(m))
 }
 
-/** The keys pressed during the split `m.s`, with their carets in the new row. */
+/**
+ * The keys pressed during the split `m.s`, with their carets in the new row, for the editor there. A key left of the
+ * split caret (pressed after an earlier queued `Enter`, left of it) belongs to the row before, which has no editor now:
+ * the replay ends at it, and the keys after it are dropped.
+ */
 function queueIn(m: Moved): Queued[] {
-  return m.s.queued.map((q) => ({ a: q.a, at: caretIn(m, q.at) }))
+  const queue: Queued[] = []
+  for (const q of m.s.queued) {
+    if (q.at < m.s.c) break
+    queue.push({ a: q.a, at: caretIn(m, q.at) })
+  }
+  return queue
 }
 
-/** Replays the keys pressed during the split `m.s` on the stored text of the new row `id`, without an editor. */
+/**
+ * Replays the keys pressed during the split `m.s` on the stored text of the new row `id`, without an editor. A key
+ * left of the split caret goes to the row before, at its own caret, when that row's text is known and not being edited;
+ * else (or on a blank the core trimmed off the row before) the replay ends at it.
+ */
 function replayIn(h: SplitHost, id: BlockId, m: Moved) {
-  void replayStored(h, id, m.text, queueIn(m)).catch((e) => console.error('stored replay failed', e))
+  const s = m.s
+  const before = h.editingId === s.id ? undefined : h.blockOf(s.id)?.text
+  const keys: { q: Queued; old: boolean }[] = []
+  for (const q of s.queued) {
+    if (q.at >= s.c) keys.push({ q, old: false })
+    else if (before !== undefined && q.at < before.length) keys.push({ q, old: true })
+    else break
+  }
+  // With a key for the row before, the carets run over both rows' texts, the row before first.
+  const two = keys.some((k) => k.old)
+  const offset = two ? before!.length : 0
+  const rows: Row[] = [{ id, text: m.text, known: true }]
+  if (two) rows.unshift({ id: s.id, text: before!, known: true })
+  const queue = keys.map(({ q, old }) => ({ a: q.a, at: old ? q.at : offset + caretIn(m, q.at) }))
+  void replayStored(h, rows, queue).catch((e) => console.error('stored replay failed', e))
 }
 
 /**
@@ -176,7 +204,7 @@ export function splitFailed(h: SplitHost, s: Splitting, code: string | null): bo
     replay(h, queue)
   } else {
     // The user left the block before the answer: the keys pressed meanwhile apply to the stored text.
-    void replayStored(h, s.id, text, queue).catch((e) => console.error('stored replay failed', e))
+    void replayStored(h, [{ id: s.id, text, known: true }], queue).catch((e) => console.error('stored replay failed', e))
     s.release?.(text)
   }
   return true
@@ -262,59 +290,107 @@ function charAfter(t: string, at: number): number {
 const isHigh = (c: number) => c >= 0xd800 && c <= 0xdbff
 const isLow = (c: number) => c >= 0xdc00 && c <= 0xdfff
 
+/** A row a stored replay works on: its block and text (`known` false: not known, and never given a key). */
+export interface Row {
+  id: BlockId
+  text: string
+  known: boolean
+}
+
 /**
- * Runs the keys pressed during a split on the stored text of block `id`, `text` (already handed to
- * `setTextDebounced`), when the user has left it (`Esc`, a click elsewhere): carets in `text` (UTF-16). In order, for
- * the block they were pressed in: a held delete edits the text and sends it; a held `Backspace` at the start is a
- * merge; `Enter` splits the block and goes on in the new row, each later caret keeping its distance from the end; one
- * refused inside a fence is a newline; the other outline keys are sent as in the editor. A key that needs the editor,
- * a merge, a block delete, an undo or redo, a refusal or another notes folder ends it. Nothing opens an editor; a
- * click into the block being worked on waits for it (`SplitHost.hold`).
+ * Where caret `x` is among `rows`, whose texts follow each other: the last row starting at or before it (so a caret
+ * between two rows is at the start of the later one, where `Enter` put it), and its start.
  */
-export async function replayStored(h: SplitHost, id: BlockId, text: string, queue: Queued[]): Promise<void> {
+function locate(rows: Row[], x: number): { k: number; start: number } {
+  let k = 0
+  let start = 0
+  let at = 0
+  rows.forEach((r, i) => {
+    if (at <= x) {
+      k = i
+      start = at
+    }
+    at += r.text.length
+  })
+  return { k, start }
+}
+
+/**
+ * Runs the keys pressed during a split on the stored text of `rows` (already handed to `setTextDebounced`), when the
+ * user has left them (`Esc`, a click elsewhere). Carets are in the rows' texts taken one after another (UTF-16), and a
+ * key goes to the row its caret is in (`locate`). In order: a held delete edits the text and sends it; a held
+ * `Backspace` at a row's start is a merge; `Enter` splits the row: a later caret right of it keeps its distance from
+ * the end of the new row, one left of it keeps its place in the row before (one on a blank the core trimmed off that
+ * row has no place: the replay ends there); one refused inside a fence is a newline; the other outline keys are sent
+ * as in the editor. A key that needs the editor, a merge, a block delete, an undo or redo, a refusal or another notes
+ * folder ends it. Nothing opens an editor; a click into a row being worked on waits for it (`SplitHost.hold`).
+ */
+export async function replayStored(h: SplitHost, rows: Row[], queue: Queued[]): Promise<void> {
   const folder = h.folder
-  let release = h.hold(id)
-  // Whether `text` is still the block's text when the replay ends.
+  const releases = new Map<BlockId, (text: string | null) => void>()
+  const hold = (id: BlockId) => {
+    if (!releases.has(id)) releases.set(id, h.hold(id))
+  }
+  rows.forEach((r) => hold(r.id))
+  // Whether the rows' texts are still theirs when the replay ends.
   let known = true
   try {
     while (queue.length) {
       const q = queue.shift()!
-      const at = Math.max(0, Math.min(q.at, text.length))
+      const { k, start } = locate(rows, q.at)
+      const row = rows[k]
+      const at = Math.max(0, Math.min(q.at - start, row.text.length))
+      const text = row.text
       if (q.a === 'deleteBack' || q.a === 'deleteForward') {
         if (q.a === 'deleteBack' && at === 0) {
-          // Backspace at the start of the new row merges it, as it would have.
+          // Backspace at the start of a row merges it, as it would have.
           known = false
-          await h.actStored(id, 'merge')
+          await h.actStored(row.id, 'merge')
           return
         }
         const from = q.a === 'deleteBack' ? at - charBefore(text, at) : at
         const to = q.a === 'deleteBack' ? at : at + charAfter(text, at)
         if (from === to) continue
-        text = text.slice(0, from) + text.slice(to)
-        h.setTextDebounced(id, text)
-        shift(queue, from, to, 0)
+        row.text = text.slice(0, from) + text.slice(to)
+        h.setTextDebounced(row.id, row.text)
+        shift(queue, start + from, start + to, 0)
         continue
       }
       if (q.a === 'split') {
-        const r = await h.splitStored(id, text, at)
+        const r = await h.splitStored(row.id, text, at)
         if (h.folder !== folder || r === null) return
         if (r === 'fence') {
           // Inside a fence, Enter is a newline at the caret.
-          text = text.slice(0, at) + '\n' + text.slice(at)
-          h.setTextDebounced(id, text)
-          shift(queue, at, at, 1)
+          row.text = text.slice(0, at) + '\n' + text.slice(at)
+          h.setTextDebounced(row.id, row.text)
+          shift(queue, start + at, start + at, 1)
           continue
         }
-        // The core trims the new row's leading blanks: a caret keeps its distance from the end.
-        for (const k of queue) k.at = Math.max(0, r.text.length - (text.length - k.at))
-        release(null)
-        id = r.id
-        text = r.text
-        release = h.hold(id)
+        const before = r.before ?? ''
+        const delta = before.length + r.text.length - text.length
+        for (let i = 0; i < queue.length; i++) {
+          const x = queue[i]
+          const j = locate(rows, x.at).k
+          if (j < k) continue
+          if (j > k) {
+            x.at += delta
+            continue
+          }
+          const l = x.at - start
+          // Right of the split: the core trims the new row's leading blanks, so it keeps its distance from the end.
+          if (l >= at) x.at = start + before.length + Math.max(0, r.text.length - (text.length - l))
+          // Left of it, in the row before: its place there, unless that text is not known or was trimmed.
+          else if (r.before === null || l >= before.length) {
+            queue.length = i
+            break
+          }
+        }
+        rows.splice(k, 1, { id: row.id, text: before, known: row.known && r.before !== null }, { id: r.id, text: r.text, known: true })
+        hold(r.id)
         continue
       }
       if (NEEDS_EDITOR.has(q.a)) return
-      const after = await h.actStored(id, q.a as Action)
+      const after = await h.actStored(row.id, q.a as Action)
       if (h.folder !== folder) return
       if (LAST.has(q.a)) {
         known = false
@@ -323,13 +399,20 @@ export async function replayStored(h: SplitHost, id: BlockId, text: string, queu
       if (SETS_STATE.has(q.a)) {
         // A state brings its keyword (and lines): the carets keep their place in the text around it.
         if (after === null) return
-        for (const k of queue) k.at = mapCaret(text, k.at, after)
-        text = after
+        for (const x of queue) {
+          const j = locate(rows, x.at).k
+          if (j === k) x.at = start + mapCaret(text, x.at - start, after)
+          else if (j > k) x.at += after.length - text.length
+        }
+        row.text = after
       }
     }
   } finally {
-    // A click into the block opens it on its text once that text is saved.
+    // A click into a row opens it on its text once that text is saved.
     await h.flush()
-    release(known ? text : null)
+    for (const [id, release] of releases) {
+      const row = rows.find((r) => r.id === id)
+      release(known && row?.known ? row.text : null)
+    }
   }
 }
