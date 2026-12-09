@@ -111,7 +111,11 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
   s.release?.(null)
   await h.edit(nb.id, Math.min(caretIn(m, h.editor!.ed.cursor16()), text.length), text)
   // Left (or clicked elsewhere) while the new row's editor opened: the keys go on without it.
-  if (h.editor?.id !== nb.id || h.editingId !== nb.id) return replayIn(h, nb.id, m, null)
+  if (h.editor?.id !== nb.id || h.editingId !== nb.id) {
+    // A click back into the row before waits for a stored merge into it; a click into it already, cannot wait.
+    if (h.editingId !== s.id) s.release = h.hold(s.id)
+    return replayIn(h, nb.id, m, null)
+  }
   // The carried text may end in a query (`[[Pro`): a fresh editor would wait for the next key.
   // Outline keys pressed during the split close the menus anyway.
   if (r.d && !s.queued.length) h.refreshMenus()

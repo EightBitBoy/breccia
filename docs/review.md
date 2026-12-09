@@ -614,3 +614,10 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    `Esc` closes it, and typing goes on in the block you were editing. Before, the second right-click left the block
    and the typing went nowhere. Covered by e2e step 181. By hand: edit a row on a page with two tasks, right-click one
    chip, then the other, `Esc`, type a letter.
+
+## Clean slate (plan 26)
+
+180. [ ] **A quick click back after `Esc` no longer overwrites a joined row:** type `a Enter Backspace b` fast in an
+   empty row, press `Esc` while the new row opens and click right back into the row: it opens on `ab`, and typing goes
+   into `ab` (nothing typed is lost). Rare by nature; check only that nothing breaks. By hand:
+   `$env:BRECCIA_TEST_SPLIT_DELAY='300'; just dev`, then as described.
