@@ -340,7 +340,8 @@ steps 180 and 181. The owner checks review items 177 to 179. Its follow-ups, bac
 plan 26 (6a fixed there). e2e passed with 308 PASS lines.
 
 Plan 26 (Clean slate) is done (2026-12-09; owner decisions in the plan, rulings in the ledger
-`.superpowers/sdd/2026-12-09-26-clean-slate/progress.md`), not yet released. A quick click back into the row above
+`.superpowers/sdd/2026-12-09-26-clean-slate/progress.md`), released as 1.11.1 (2026-12-09,
+https://github.com/EightBitBoy/breccia/releases/tag/v1.11.1). A quick click back into the row above
 after `Esc`, while a new row's editor is still opening, waits for a join into it to save, so the next key no longer
 overwrites the joined text (plan 25 follow-up 6a). Backlog #95 (a cut-off page-tree row dragging its neighbour) did not
 reproduce in the real app and is closed. Every other open follow-up of plans 14 to 19, 23 and 25, the audit's leftovers
