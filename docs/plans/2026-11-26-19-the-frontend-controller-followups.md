@@ -49,3 +49,19 @@ wave. Backlog #89 keeps only its two Git edges. The owner checks review items 15
 14. The README screenshots (`just screenshots`) differ with the date, so a rerun on another day changes the images
     without a change in the app (Task 10; same from the base). Keep them out of unrelated commits, or make the demo
     date fixed.
+
+## Closed by plan 26 (2026-12-09)
+
+2. won't do: tidy only.
+3. won't fix: an edge case.
+4. won't fix: an edge case.
+5. won't fix: it matters only after an internal error.
+6. won't do: tidy only.
+7. won't do: tidy only.
+8. won't fix: it matters only after a stuck save.
+9. not needed: a note.
+10. won't do: a test gap; the behaviour works.
+11. won't do: a test gap; the behaviour works.
+12. won't do: tidy only.
+13. won't do: a test gap; the behaviour works.
+14. not needed: a note; keep the README screenshots out of unrelated commits.

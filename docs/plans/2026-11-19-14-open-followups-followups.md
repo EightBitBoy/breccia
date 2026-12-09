@@ -39,3 +39,17 @@ in the fix wave.
 
 11. **Two commit subjects are off:** `e5c3796` (the log fix) holds only its test, with the code in `aae140b`; the
     `chore` subject of `c81d3fe` is 117 characters. Both were pushed, so they stay.
+
+## Closed by plan 26 (2026-12-09)
+
+1. owner's review list: review items 127 to 131 hold the by-hand checks.
+2. owner's review list: review item 131 holds the ruling to confirm.
+3. won't fix: touch only.
+4. won't do: it cannot happen today.
+5. won't do: tidy only.
+6. won't do: a test gap; the behaviour works.
+7. won't do: a test gap; the behaviour works.
+8. won't do: a test gap; the behaviour works.
+9. won't do: a test gap; the behaviour works.
+10. won't do: tidy only.
+11. not needed: pushed commits stay as they are.

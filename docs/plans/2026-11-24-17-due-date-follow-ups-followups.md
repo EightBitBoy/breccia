@@ -39,3 +39,12 @@ Plan 16's follow-ups 4, 12, 13 and 16 stay open in their own file. The owner che
 
 8. Some lines run past the 120-column wrap: `docs/spec.md` around lines 258 and 337, `docs/format.md` around 854 to 856,
    `docs/backlog.md` around 313 and 320. Rewrap them with the next edit of each file.
+
+## Closed by plan 26 (2026-12-09)
+
+3. won't fix: rare and harmless.
+4. won't do: a test gap; the behaviour works.
+5. won't do: a test gap; the behaviour works.
+6. won't do: tidy only.
+7. won't do: the flake has not been seen since; fix the wait if it flakes again.
+8. won't do: only line widths in docs.

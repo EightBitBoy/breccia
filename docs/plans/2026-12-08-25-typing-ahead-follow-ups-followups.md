@@ -50,3 +50,23 @@ pre-flight scan, the per-task reviews, the final whole-plan review (2026-12-08) 
 ## Plan 24's follow-ups with no action
 
 Plan 24's items 2, 5, 7, 8, 11, 13 and 15 needed no action (reasons in plan 25's table). Its item 4 is now #107.
+
+## Closed by plan 26 (2026-12-09)
+
+1. won't fix: backlog #106 is closed.
+2. won't fix: backlog #107 is closed; do it with the macOS port.
+3. won't fix: rare, and nothing is lost.
+4. won't fix: rare, and nothing is lost.
+5. won't do: tidy only.
+6. won't fix: a split-second case; the case in 6a is fixed.
+6a. fixed by plan 26: the replay no longer overwrites a joined row (commit 6785fac).
+7. not needed: a note.
+8. won't fix: rare, and nothing is lost.
+9. not needed: a note.
+10. won't fix: rare, and nothing is lost.
+11. won't do: tidy only.
+12. won't do: tidy only.
+13. won't do: a test gap; the behaviour works.
+14. won't do: a test gap; the behaviour works.
+15. won't do: a test gap; the behaviour works.
+16. won't do: a test gap; the behaviour works.

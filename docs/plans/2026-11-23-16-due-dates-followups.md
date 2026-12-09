@@ -62,3 +62,9 @@ due date chip, amber when near and red when overdue". Items 1, 3 and 5 to 17 go 
 
 17. ~~`docs/compatibility.md` says a `due::` line is text in Obsidian; with the Dataview plugin `due::` is an inline field.
     Add "(not verified)" or check it.~~ (done by plan 17)
+
+## Closed by plan 26 (2026-12-09)
+
+12. won't do: a test gap; the behaviour works.
+13. won't do: a test gap; the behaviour works.
+16. won't do: a test gap; the behaviour works.

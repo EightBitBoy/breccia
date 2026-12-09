@@ -56,3 +56,19 @@ items 147 to 157.
 
 15. Plan 17 follow-up 2 (a color change re-sends every linking page): measured by plan 18. `page.setColor` on a page
     linked from 1,000 days takes 131 to 142 ms, within its 300 ms bar. Closed.
+
+## Closed by plan 26 (2026-12-09)
+
+2. won't fix: it matters only in big repositories with a nested notes folder.
+3. not needed: a note.
+4. won't fix: it heals at the next commit or rebase.
+5. not needed: a note.
+6. won't do: a test gap; the behaviour works.
+7. not needed: a note.
+8. won't do: a test gap; the behaviour works.
+9. won't do: a test gap; the behaviour works.
+10. won't do: a test gap; the behaviour works.
+11. not needed: a note.
+12. won't fix: closed together with backlog #85.
+13. won't do: tidy only.
+14. not needed: a note.

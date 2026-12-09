@@ -36,3 +36,11 @@ items 5 and 6 are items 5 and 6 here.
    into `breccia/dailies.md`, which a user who reads the file or syncs it with other tools sees. The `feat` lines speak
    only of the dots, the streak and the setting. Add one sentence to the changelog: "Ticking a daily now also records
    the day in a `done::` line in breccia/dailies.md".
+
+## Closed by plan 26 (2026-12-09)
+
+1. won't fix: touch only.
+2. won't fix: a Tab lands right a moment later.
+3. won't do: a test gap; the behaviour works.
+4. won't do: a test gap; the behaviour works.
+5. won't do: a test gap; not reproduced.

@@ -83,6 +83,11 @@ Plans 6 (backlog #75) and the theme work (#76) that `docs/STATUS.md` names as ne
 do not conflict with plan 1 above; plans 3 and 4 above touch the same files as any frontend feature, so they are
 best done in a quiet stretch between features.
 
+**Closed by plan 26 (2026-12-09).** Plans 1 to 4 are done (plans 6, 9, 15 and 19); M34 won't do. Plan 5's moves (M45,
+M48, M50, M51, M46) won't do; M53 is closed as backlog #87; Q4 is answered (review item 67). Plan 6's measured part is
+done by plan 18 (B3 fixed); B1, M15, M21, M32 and T21 are not needed at today's numbers. B2 and B4 won't fix until a
+macOS or Linux build. Q2 stays on the owner's review list (item 65).
+
 ## Open questions
 
 These are for the owner. They are also in `docs/review.md` (items 64 to 69).

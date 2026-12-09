@@ -339,15 +339,9 @@ drops the waiting `Enter`s), #107 is new (macOS `Ctrl`+click). The owner checks 
 `docs/plans/2026-12-08-25-typing-ahead-follow-ups-followups.md` (item 6a is flagged: a rare window where text a stored
 command merged can be overwritten). e2e passed with 308 PASS lines.
 
-Candidates for the plan after it, to settle with the owner:
-
-- the by-hand checks in `docs/review.md` (items 1 to 63; 25 to 41 are page colors, 46 to 50 vividness, 51 to 58 plan 4,
-  61 to 63 the website);
-- the follow-ups of plans 1 to 3 (`docs/plans/*-followups.md`);
-- backlog items the owner picks (`docs/backlog.md` holds the open ones; the closed ones are in
-  `docs/backlogged.md`);
-- automatic updates (backlog #52);
-- the plans the audit proposes (`docs/audit/2026-11-10/README.md`, "Priorities").
+Nothing is open except the owner's by-hand checks in `docs/review.md` and the feature ideas in `docs/backlog.md`: #83
+(graph) and #84 (assets). Closed items are in `docs/backlogged.md` and in each follow-ups file's "Closed by plan 26"
+section.
 
 ## Test baseline
 

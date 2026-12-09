@@ -29,3 +29,12 @@ Nothing a user sees changed, so there are no owner checks.
 
 7. **M34** (one command for machine settings) stays open in the audit; the audit's plans 4 and 5 still wait for the
    owner.
+
+## Closed by plan 26 (2026-12-09)
+
+1. won't do: tidy only; the generated types are right.
+3. won't do: tidy only; the generated types are right.
+4. won't do: a test gap; the behaviour works.
+5. won't do: a test gap; the behaviour works.
+6. won't do: a test gap; the behaviour works.
+7. won't do: M34 (one command for machine settings) is closed in the audit as won't do.
