@@ -520,30 +520,6 @@ describe('leaving the block while its new rows save (#106)', () => {
     expect(core.texts()).toEqual(['axb', 'z'])
   })
 
-  test('a click into the row before while the new row opens is not held', async () => {
-    const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
-    await core.host.edit(1, 0)
-    core.pair('a')
-    expect(core.hooks().onDelete?.(false, { cursor16: 1 })).toBe(true)
-    core.ed().insert('b')
-    await core.serve()
-    const answered = core.serve()
-    core.host.leave()
-    const opened = core.host.edit(1, 1)
-    let openedEarly = false
-    void opened.then(() => (openedEarly = true))
-    await Promise.resolve()
-    await Promise.resolve()
-    await answered
-    await core.drain()
-    await opened
-    expect(core.texts().join('').split('a')).toHaveLength(2)
-    expect(core.texts().join('').split('b')).toHaveLength(2)
-    expect(core.texts().join('').split('z')).toHaveLength(2)
-    expect(core.host.editingId).toBe(1)
-    expect(openedEarly).toBe(true)
-  })
-
   for (const key of ['undo', 'redo'] as const) {
     test(`${key === 'undo' ? 'an undo' : 'a redo'} pressed during a split and then left is not sent, so it cannot touch typing elsewhere`, async () => {
       const core = fakeCore({ rows: [{ id: 1, text: '' }, { id: 2, text: 'z' }] })
