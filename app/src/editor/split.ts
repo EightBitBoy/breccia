@@ -15,7 +15,10 @@ export interface Splitting {
   c: number
   /** The old editor's text, if it was destroyed before the output arrived. */
   t1?: string
-  /** Set with `t1`: ends the block's hold (`SplitHost.hold`) with its text, null for the text the core shows. */
+  /**
+   * Set with `t1`, or without it when the user leaves while the new row's editor opens: ends the block's hold
+   * (`SplitHost.hold`) with its text, null for the text the core shows.
+   */
   release?: (text: string | null) => void
   /** Actions pressed meanwhile, with the caret in the old editor. */
   queued: Queued[]

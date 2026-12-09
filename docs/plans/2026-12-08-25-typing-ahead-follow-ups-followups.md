@@ -59,7 +59,8 @@ Plan 24's items 2, 5, 7, 8, 11, 13 and 15 needed no action (reasons in plan 25's
 4. won't fix: rare, and nothing is lost.
 5. won't do: tidy only.
 6. won't fix: a split-second case; the case in 6a is fixed.
-6a. fixed by plan 26: the replay no longer overwrites a joined row (commit 6785fac).
+6a. fixed by plan 26: the replay no longer overwrites a joined row (commit 6785fac). The live replay's window was left
+    alone on purpose; it is follow-up 6, won't fix.
 7. not needed: a note.
 8. won't fix: rare, and nothing is lost.
 9. not needed: a note.

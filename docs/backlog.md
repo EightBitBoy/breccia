@@ -1,15 +1,12 @@
 # Backlog
 
-Ideas and open work not yet in a plan. Items are numbered; a number is never reused, so plans and commits can cite
-"backlog #N". When a plan picks an item up, note the plan next to its heading.
+Feature ideas and open work not yet in a plan; today it holds two feature ideas, #83 and #84. Items are numbered; a
+number is never reused, so plans and commits can cite "backlog #N". When a plan picks an item up, note the plan next
+to its heading.
 
 This file holds open work only. When an item is closed (done, decided, not a bug, or won't fix), move it with its notes
 and its heading to `docs/backlogged.md`, keeping its number, and say in the heading how and when it closed. An item
 that is only partly closed stays here, with a note on what is left.
-
-Items marked "accepted" are rare edge cases earlier reviews chose to live with because no text is lost. They are listed
-so they are not forgotten, and the owner can close any of them as "won't fix". "(to check: ...)" marks a claim that was
-not verified when the list was written.
 
 ## 83. Re-implement the graph feature (Graph)
 

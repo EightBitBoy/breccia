@@ -969,9 +969,10 @@ follow-ups 9 and 15 and old #59 are answered by these numbers.
 - Per keystroke on a journal, `PageView::of` parses the links of every top-level block again and `index_page`
   allocates a key for every colored page (within noise: `block.setText` 7 ms).
 
-Owner, 2026-12-09 (plan 26): won't fix; fine at today's sizes, and the bars missed (caret down, `pages.table`, the
-window's first show) were missed on a noisy machine. Reopen when a folder of the user's own feels slow, or a
-quiet-machine `just perf-scale` misses a bar.
+Owner, 2026-12-09 (plan 26): won't fix; fine at today's sizes. Caret down, `pages.table` and the window's first show
+missed their bars on a noisy machine only. 1c (the notes lock during a pull) and 2c (`git.log`) missed their bars on
+every run; they are accepted misses. Reopen when a folder of the user's own feels slow, or a quiet-machine
+`just perf-scale` misses a bar not named here.
 
 ## 89. Recovery after an internal error: edges left (Safety net) (closed 2026-12-09: won't fix)
 
@@ -994,8 +995,9 @@ deleted by hand, as deleting it after the reload could hit a line the user wrote
   window (user-paced). Edits made before the failure are not scheduled for a commit until the next change or sync click
   (closing the app still commits them); no test records this.
 
-Owner, 2026-12-09 (plan 26): won't fix; the two Git edges only follow an internal error, and the window recovers from
-it by itself. Reopen when Git sync stays stuck after an internal error for a user.
+Owner, 2026-12-09 (plan 26): won't fix; the two Git edges only follow an internal error, and none has been reported.
+After a failure in the middle of a rebase, Git sync can stay stuck until the user resolves the rebase. Reopen when Git
+sync stays stuck after an internal error for a user.
 
 ## 90. Log Git failures, and maybe window errors (Safety net) (closed 2026-12-09: won't fix)
 
@@ -1053,7 +1055,7 @@ which is the larger change).
 Owner, 2026-12-09 (plan 26): won't fix; the window shows at about half a second at 5,000 pages and says "Opening...".
 Reopen when folders much bigger than 5,000 pages or slow disks make the wait noticeable.
 
-## 106. Leaving a block while its splits are still saving drops the queued Enters (Editor) (closed 2026-12-09: won't fix)
+## 106. Leaving a block while its splits still save drops the queued Enters (Editor) (closed 2026-12-09: won't fix)
 
 Plan 24's final review, 2026-12-08: when a block is left (`Esc` or a click elsewhere) while `Enter` splits typed
 quickly are still saving, the splits still waiting are dropped. Typing `a Enter b Enter c` and pressing `Esc` before the
