@@ -112,7 +112,7 @@ export async function finishSplit(h: SplitHost, s: Splitting, out: Output) {
   await h.edit(nb.id, Math.min(caretIn(m, h.editor!.ed.cursor16()), text.length), text)
   // Left (or clicked elsewhere) while the new row's editor opened: the keys go on without it.
   if (h.editor?.id !== nb.id || h.editingId !== nb.id) {
-    // A click back into the row before waits for a stored merge into it; a click into it already, cannot wait.
+    // A click back into the row before waits for a stored merge into it; a click into the row already opened it and must not wait.
     if (h.editingId !== s.id) s.release = h.hold(s.id)
     return replayIn(h, nb.id, m, null)
   }
