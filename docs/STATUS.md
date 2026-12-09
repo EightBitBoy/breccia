@@ -48,6 +48,7 @@ on 2026-11-06 (https://github.com/EightBitBoy/breccia/releases/tag/v1.0.0), and 
 | 23 | Dailies streaks follow-ups 2 | done 2026-12-04 | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2.md` | `docs/plans/2026-12-04-23-dailies-streaks-follow-ups-2-followups.md` |
 | 24 | Fast typing and the state list | done 2026-12-08 | `docs/plans/2026-12-07-24-fast-typing-and-state-list.md` | `docs/plans/2026-12-07-24-fast-typing-and-state-list-followups.md` |
 | 25 | Typing ahead follow-ups | done 2026-12-08 | `docs/plans/2026-12-08-25-typing-ahead-follow-ups.md` | `docs/plans/2026-12-08-25-typing-ahead-follow-ups-followups.md` |
+| 26 | Clean slate | done 2026-12-09 | `docs/plans/2026-12-09-26-clean-slate.md` | `docs/plans/2026-12-09-26-clean-slate-followups.md` |
 
 Plan 2's design is `docs/superpowers/specs/2026-11-07-custom-page-colors-design.md` (ledger
 `.superpowers/sdd/2026-11-07-02-custom-page-colors/progress.md`). Plan 1's design is `docs/superpowers/specs/2026-11-07-page-colors-design.md`; the owner's decisions are in the design
@@ -328,16 +329,24 @@ while new rows are still saving drops the queued `Enter`s; older than this plan)
 
 Plan 25 (Typing ahead follow-ups: plan 24's 17 follow-ups and backlog #106) is done (2026-12-08; owner decision Q1 (a)
 in the plan, pre-flight and controller rulings in the ledger
-`.superpowers/sdd/2026-12-08-25-typing-ahead-follow-ups/progress.md`), not yet released. Leaving a block (`Esc` or a
+`.superpowers/sdd/2026-12-08-25-typing-ahead-follow-ups/progress.md`), released as 1.11.0 with plan 24 (2026-12-08,
+https://github.com/EightBitBoy/breccia/releases/tag/v1.11.0). Leaving a block (`Esc` or a
 click elsewhere) while new rows are still saving keeps the waiting `Enter`s, and the block is not reopened; a click
 back into a row still being saved opens it once its saves are done. A key with no exact place ends the replay instead
 of editing the wrong letter; an undo pressed before leaving is not sent late. A new row that starts with blanks gets the
 caret in the right place. A second right-click on another chip while the "Set to" list is open no longer loses the
 typing place. Vitest's script tests and the slowest colour test got time limits that hold under a busy `just test`. e2e
-steps 180 and 181. Backlog #106 is partly closed (a click back into the old text that changes it during a save still
-drops the waiting `Enter`s), #107 is new (macOS `Ctrl`+click). The owner checks review items 177 to 179. Follow-ups:
-`docs/plans/2026-12-08-25-typing-ahead-follow-ups-followups.md` (item 6a is flagged: a rare window where text a stored
-command merged can be overwritten). e2e passed with 308 PASS lines.
+steps 180 and 181. The owner checks review items 177 to 179. Its follow-ups, backlog #106 and #107 were closed by
+plan 26 (6a fixed there). e2e passed with 308 PASS lines.
+
+Plan 26 (Clean slate) is done (2026-12-09; owner decisions in the plan, rulings in the ledger
+`.superpowers/sdd/2026-12-09-26-clean-slate/progress.md`), not yet released. A quick click back into the row above
+after `Esc`, while a new row's editor is still opening, waits for a join into it to save, so the next key no longer
+overwrites the joined text (plan 25 follow-up 6a). Backlog #95 (a cut-off page-tree row dragging its neighbour) did not
+reproduce in the real app and is closed. Every other open follow-up of plans 14 to 19, 23 and 25, the audit's leftovers
+and backlog #85, #89, #90, #93, #103, #104, #106 and #107 were closed with a verdict and a reason ("Closed by plan 26"
+sections, `docs/backlogged.md`). The owner checks review item 180. Follow-ups:
+`docs/plans/2026-12-09-26-clean-slate-followups.md` (none). e2e passed with 308 PASS lines.
 
 Nothing is open except the owner's by-hand checks in `docs/review.md` and the feature ideas in `docs/backlog.md`: #83
 (graph) and #84 (assets). Closed items are in `docs/backlogged.md` and in each follow-ups file's "Closed by plan 26"
@@ -345,7 +354,7 @@ section.
 
 ## Test baseline
 
-- `just test`: Vitest (1611 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
+- `just test`: Vitest (1612 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
 - `just e2e`: 308 PASS lines, the highest step is 181 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen

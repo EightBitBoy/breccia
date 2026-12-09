@@ -32,3 +32,7 @@ Task 3: minor (deferred): STATUS plan 25 paragraph still says "#106 partly close
 Task 3: minor (deferred): backlog.md intro's "accepted items" sentence no longer fits a file with only #83, #84 — tidy at the finish.
 Task 3: complete (commits 92c06ee..0cbe936, review clean)
 All tasks complete. Final review (opus) dispatched over aea1b60..HEAD.
+Final review (opus): verdict ready; 0 Critical/Important; Minors M1–M6. M1 (STATUS plan 25 paragraph) done by the controller in the finish's STATUS update. Fix wave (opus) dispatched for M2–M6.
+Ruling: no re-review of the fix wave beyond the controller's read — it is docs text plus one doc comment, verdict was "ready" — cost if wrong: a wording slip in a closed item's reason.
+Fix wave (opus): 10c682d, M2–M6 fixed (M5 is a doc comment; src/editor 135/135).
+Finish: just test (Vitest 1612, core 53 + 980 with 3 ignored, shell 103), just lint clean, just e2e 308 PASS, highest step 181 — run on 0cbe936; later commits are docs and one comment. STATUS updated, follow-ups doc written (none). Plan 26 done.
