@@ -2,6 +2,12 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.11.1] - 2026-12-09
+
+### Fixes
+
+- Typing ahead: a quick click back after Esc no longer overwrites a joined row
+
 ## [1.11.0] - 2026-12-08
 
 ### Features
