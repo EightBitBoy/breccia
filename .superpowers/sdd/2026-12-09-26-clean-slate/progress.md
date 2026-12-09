@@ -16,3 +16,19 @@ Owner approved 2026-12-09 ("Approve, start"). Spec: docs/spec.md. Base 895841e.
 Scan clean; no rulings needed.
 Task 1: dispatched (opus), BASE aea1b60
 Task 1: BLOCKED under R3 — step 182 passed without the fix (scrollTop 623→623, the right file moved). Owner asked: "Close: not reproduced". Trial code reverted, nothing committed. Task 1 dropped; #95 moves in Task 3 as not reproduced; Task 2's review item becomes 180 under the new heading `## Clean slate (plan 26)`.
+Task 2: dispatched (sonnet), BASE 0d4200e
+Task 2: implementer DONE_WITH_CONCERNS, 6785fac (pin not shown to fail by mutation). Review (sonnet): spec 1 issue, Important 1 (pin cannot fail for the editingId check), Minor 2.
+Task 2: minor (deferred): pin uses two Promise.resolve yields as a timing proxy (brittle).
+Task 2: fix round 1 sent to the implementer (Important + comment Minor).
+Task 2: fix round 1: d7d2786 (comment reworded); pin still cannot fail (16 runs, 0–8 yields, mutation stays green): implementer BLOCKED on the pin.
+Ruling: keep the `editingId` check in split.ts, delete the pin test — the check is the plan's design (never hold the row of an open editor) and no reachable timing was found; a test that cannot fail breaks the project rule — cost if wrong: the check is untested; if it were wrong, a click back into the row before could wait for the replay instead of opening at once (no text lost).
+Task 2: fix round 1 closed by 92c06ee (pin deleted per ruling); scoped re-review (sonnet) dispatched on 6785fac..92c06ee.
+Task 3: dispatched (sonnet), BASE 92c06ee; adds #95 move as not reproduced, 6a verdict fixed (6785fac).
+Task 2: re-review 1 (sonnet): both findings ADDRESSED, no new issues (its quote "editingId !== nb.id" is the outer condition; the new check at split.ts:116 is `h.editingId !== s.id`, verified by the controller).
+Task 2: complete (commits 0d4200e..92c06ee, review clean after 1 round)
+Task 3: implementer DONE 055b017 + controller rulings round (release-pause items not needed; #85/#89 reasons reworded) 0cbe936; review (sonnet) dispatched
+Task 3: review (sonnet): spec compliant, Approved, 0 Critical/Important.
+Task 3: minor (deferred): STATUS plan 25 paragraph still says "#106 partly closed" and "6a flagged" — fix in the finish's STATUS update.
+Task 3: minor (deferred): backlog.md intro's "accepted items" sentence no longer fits a file with only #83, #84 — tidy at the finish.
+Task 3: complete (commits 92c06ee..0cbe936, review clean)
+All tasks complete. Final review (opus) dispatched over aea1b60..HEAD.
