@@ -42,6 +42,7 @@ Plan 16's follow-ups 4, 12, 13 and 16 stay open in their own file. The owner che
 
 ## Closed by plan 26 (2026-12-09)
 
+1. not needed: handled at the release pause; that release is out (struck above).
 3. won't fix: rare and harmless.
 4. won't do: a test gap; the behaviour works.
 5. won't do: a test gap; the behaviour works.

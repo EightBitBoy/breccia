@@ -969,8 +969,9 @@ follow-ups 9 and 15 and old #59 are answered by these numbers.
 - Per keystroke on a journal, `PageView::of` parses the links of every top-level block again and `index_page`
   allocates a key for every colored page (within noise: `block.setText` 7 ms).
 
-Owner, 2026-12-09 (plan 26): won't fix; every bar measured at 5,000 pages is met, and no folder is known to be slow.
-Reopen when a folder of the user's own feels slow, or a quiet-machine `just perf-scale` misses a bar.
+Owner, 2026-12-09 (plan 26): won't fix; fine at today's sizes, and the bars missed (caret down, `pages.table`, the
+window's first show) were missed on a noisy machine. Reopen when a folder of the user's own feels slow, or a
+quiet-machine `just perf-scale` misses a bar.
 
 ## 89. Recovery after an internal error: edges left (Safety net) (closed 2026-12-09: won't fix)
 
@@ -993,8 +994,8 @@ deleted by hand, as deleting it after the reload could hit a line the user wrote
   window (user-paced). Edits made before the failure are not scheduled for a commit until the next change or sync click
   (closing the app still commits them); no test records this.
 
-Owner, 2026-12-09 (plan 26): won't fix; the two Git edges only follow an internal error, and none has been seen.
-Reopen when Git sync stays stuck after an internal error for a user.
+Owner, 2026-12-09 (plan 26): won't fix; the two Git edges only follow an internal error, and the window recovers from
+it by itself. Reopen when Git sync stays stuck after an internal error for a user.
 
 ## 90. Log Git failures, and maybe window errors (Safety net) (closed 2026-12-09: won't fix)
 

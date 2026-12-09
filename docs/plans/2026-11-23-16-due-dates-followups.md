@@ -65,6 +65,7 @@ due date chip, amber when near and red when overdue". Items 1, 3 and 5 to 17 go 
 
 ## Closed by plan 26 (2026-12-09)
 
+4. not needed: handled at the release pause; that release is out (the changelog line is short).
 12. won't do: a test gap; the behaviour works.
 13. won't do: a test gap; the behaviour works.
 16. won't do: a test gap; the behaviour works.

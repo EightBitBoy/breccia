@@ -44,3 +44,4 @@ items 5 and 6 are items 5 and 6 here.
 3. won't do: a test gap; the behaviour works.
 4. won't do: a test gap; the behaviour works.
 5. won't do: a test gap; not reproduced.
+6. not needed: handled at the release pause; that release is out (1.10.0 has the `done::` line).

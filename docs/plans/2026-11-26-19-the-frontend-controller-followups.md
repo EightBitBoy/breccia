@@ -52,6 +52,7 @@ wave. Backlog #89 keeps only its two Git edges. The owner checks review items 15
 
 ## Closed by plan 26 (2026-12-09)
 
+1. not needed: handled at the release pause; that release is out (1.9.2).
 2. won't do: tidy only.
 3. won't fix: an edge case.
 4. won't fix: an edge case.

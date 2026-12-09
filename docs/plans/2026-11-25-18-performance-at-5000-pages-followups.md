@@ -59,6 +59,7 @@ items 147 to 157.
 
 ## Closed by plan 26 (2026-12-09)
 
+1. not needed: handled at the release pause; that release is out (1.9.1).
 2. won't fix: it matters only in big repositories with a nested notes folder.
 3. not needed: a note.
 4. won't fix: it heals at the next commit or rebase.
