@@ -14,3 +14,5 @@ Owner approved 2026-12-09 ("Approve, start"). Spec: docs/spec.md. Base 895841e.
 | T3 self | verdict list per file, backlog moves, STATUS candidates; docs only | consistent |
 
 Scan clean; no rulings needed.
+Task 1: dispatched (opus), BASE aea1b60
+Task 1: BLOCKED under R3 — step 182 passed without the fix (scrollTop 623→623, the right file moved). Owner asked: "Close: not reproduced". Trial code reverted, nothing committed. Task 1 dropped; #95 moves in Task 3 as not reproduced; Task 2's review item becomes 180 under the new heading `## Clean slate (plan 26)`.
