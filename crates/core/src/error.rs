@@ -16,7 +16,7 @@ pub enum EditError {
     NoPrevious,
     #[error("offset is not a valid position in the text")]
     InvalidOffset,
-    #[error("the change would alter the outline around the block")]
+    #[error("The change would alter the outline around the block")]
     WouldChangeStructure,
     /// A block with several lines joined onto one whose text ends in property
     /// lines (a task's `created::`): its later lines would land after them.
