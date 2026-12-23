@@ -627,3 +627,15 @@ Small fixes to the day dots beside each daily, left open by plan 21.
 181. [ ] **"Move to" in a card's menu shows each target in its column's color:** open a board, click a card's `⋯`: in
    "Move to DOING", "Move to DONE" and so on, the state name has the color of that column's heading, also after a
    change of the state's color in the settings. Covered by e2e step 163.
+
+## Pasting into a code block
+
+182. [ ] **Lines starting with `- ` can be pasted into a code block:** type a block with only the two fence lines
+   (three backticks, `Shift Enter`, three backticks), put the caret at the end of the first line and paste `- foo` and
+   `- bar`: both lines land between the fence lines as code, and no new blocks are made. Before, the paste was refused.
+   The same holds with the caret at the start of the closing line, on a line inside, and in an open card. Still
+   refused: pasted text that holds a fence line itself and then bullet lines, because that fence line would end the
+   code block early. Covered by e2e step 182.
+
+183. [ ] **The refusal message starts with a capital:** "The change would alter the outline around the block". To see
+   it: paste a line of three backticks, then `- a`, into a code block.

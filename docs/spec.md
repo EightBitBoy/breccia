@@ -282,6 +282,9 @@ editing). Deleted pages are skipped; renamed ones are followed. A second click o
   place in the saved text is not known; no text is changed by them. If the text before the typing place is edited
   while the rows save, the block keeps the text as typed and the keys pressed meanwhile are dropped. A click back into
   a row that a save or one of these keys may still change opens it once they end.
+- Pasted bullet lines become blocks; inside a code fence they stay in the block as code, on lines of their own next to
+  the fence lines. A paste that would change the outline around the block (a pasted fence line that ends the fence
+  early, with bullet lines after it) is refused.
 - **Due date of a task.** A task with a due date shows a small **chip** after its text, in place of the `due::` line
   when the line holds only the date; the line stays in the file but is not shown. A due line with other text (`due::
   [[2026-12-01]] client waits`) stays visible, dimmed like other properties, next to the chip. Picking a new date makes

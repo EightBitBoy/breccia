@@ -750,8 +750,8 @@ fn paste_that_would_leave_a_fence_open_is_refused() {
         ("- x\n- y\n", 0, 1, "- a\n- ```"),
         // plain text opens a fence in a block that is not the last
         ("- x\n- y\n", 0, 0, "```"),
-        // the cursor is inside a fence: the pasted bullets would be code
-        ("- ```\n  code\n  ```\n", 0, 5, "- a\n- b"),
+        // a fence line in the pasted text closes the fence around the cursor: the bullets after it would be blocks
+        ("- ```\n  code\n  ```\n", 0, 4, "```\n- a\n"),
     ] {
         let mut ids = IdGen::new();
         let mut d = parse(src, &mut ids);
@@ -778,13 +778,76 @@ fn paste_fenced_bullets_stay_text() {
 fn paste_into_a_last_block_whose_fence_the_file_never_closes() {
     // the fence was open already and nothing follows it: no line is needed
     assert_eq!(paste("- ```\n  x", 0, 5, "y").0, "- ```\n  xy\n");
-    // but blocks after it would be swallowed
-    let mut ids = IdGen::new();
-    let mut d = parse("- ```\n  x", &mut ids);
-    let id = d.blocks()[0].id();
+    // bullet lines are code there too
     assert_eq!(
-        d.paste(id, 5, "- a\n- b", &mut ids),
-        Err(EditError::WouldChangeStructure)
+        paste("- ```\n  x\n", 0, 5, "\n- a\n- b").0,
+        "- ```\n  x\n  - a\n  - b\n"
+    );
+}
+
+#[test]
+fn paste_bullets_inside_a_fence_stay_code() {
+    for (src, at, text, out, cursor) in [
+        // on an empty line of the fence
+        (
+            "- ```\n  \n  ```\n- y\n",
+            4,
+            "- foo\n- bar",
+            "- ```\n  - foo\n  - bar\n  ```\n- y\n",
+            15,
+        ),
+        // at the end of the opening line, with no line between: the text starts a new line
+        (
+            "- ```\n  ```\n- y\n",
+            3,
+            "- foo\n- bar",
+            "- ```\n  - foo\n  - bar\n  ```\n- y\n",
+            15,
+        ),
+        (
+            "- ```js\n  ```\n",
+            5,
+            "- foo",
+            "- ```js\n  - foo\n  ```\n",
+            11,
+        ),
+        // at the start of the closing line: the closing line stays a line of its own
+        (
+            "- ```\n  ```\n- y\n",
+            4,
+            "- foo\n- bar",
+            "- ```\n  - foo\n  - bar\n  ```\n- y\n",
+            15,
+        ),
+        (
+            "- ```\n  ```\n",
+            4,
+            "- foo\n",
+            "- ```\n  - foo\n  ```\n",
+            10,
+        ),
+        // in the middle of a code line; nesting and blank lines are kept
+        (
+            "- ```\n  ab\n  ```\n",
+            5,
+            "- x\n\n\t- y\n    z",
+            "- ```\n  a- x\n\n  \t- y\n      zb\n  ```\n",
+            20,
+        ),
+    ] {
+        let (got, _, c) = paste(src, 0, at, text);
+        assert_eq!((got.as_str(), c), (out, cursor), "{src:?} {text:?}");
+    }
+}
+
+#[test]
+fn paste_under_inside_a_fence_stays_code() {
+    // the task of an open card (§7.6)
+    assert_eq!(
+        with("- t\n  ```\n  ```\n\t- old\n", |d, b, ids| {
+            d.paste_under(b[0], 6, "- foo\n- bar", ids).unwrap();
+        }),
+        "- t\n  ```\n  - foo\n  - bar\n  ```\n\t- old\n"
     );
 }
 

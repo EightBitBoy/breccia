@@ -6351,6 +6351,30 @@ try {
       '- opened!\n- a\n- b\n- c\n- d\n- e\n- f\n- g\n- h\n- i\n- j\n- k\n- l\n- m\n- n\n',
       journal180,
     )
+    // 182: bullet lines pasted into an empty code block (its two fence lines, the caret at the end of the first) are
+    // code: they stay in the block, between the fence lines.
+    const rest182 = 'abcdefghijklmn'.replace(/./g, '- $&\n')
+    await page166.keyboard.press('Enter')
+    await expectFile('182 a new row under the first', `- opened!\n-\n${rest182}`, journal180)
+    await page166.keyboard.type('```')
+    await page166.keyboard.press('Shift+Enter')
+    await page166.keyboard.type('```')
+    await expectFile('182 a code block with nothing in it', `- opened!\n- \`\`\`\n  \`\`\`\n${rest182}`, journal180)
+    await page166.keyboard.press('ArrowUp')
+    await page166.keyboard.press('End')
+    await page166.evaluate(() => {
+      const dt = new DataTransfer()
+      dt.setData('text/plain', '- foo\n- bar')
+      document
+        .querySelector('.cm-content')
+        .dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
+    })
+    await page166.keyboard.type('!')
+    await expectFile(
+      '182 bullet lines pasted into a code block stay in it as code',
+      `- opened!\n- \`\`\`\n  - foo\n  - bar!\n  \`\`\`\n${rest182}`,
+      journal180,
+    )
   } finally {
     await browser166.close().catch(() => {})
   }

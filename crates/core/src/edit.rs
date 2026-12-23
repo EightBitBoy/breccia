@@ -303,6 +303,8 @@ impl Document {
     /// its children, at their depth relative to the shallowest pasted block,
     /// and the text after the cursor goes onto the last of them. The
     /// block's children stay in place; re-reading decides their parent.
+    /// Inside a code fence every pasted line is code: the text goes in at
+    /// the cursor as it is, on lines of its own next to the fence's lines.
     /// A result that would re-read differently, or leave a fence open that
     /// was not open before, is refused with
     /// [`EditError::WouldChangeStructure`]: closing it would mean inventing
@@ -321,7 +323,8 @@ impl Document {
     /// whole text (a non-blank preamble goes in at the cursor) and every
     /// pasted block goes one level deeper, first under the block, keeping its
     /// nesting (a paste into the task of an open card, §7.6). The cursor ends
-    /// after the last pasted block's text.
+    /// after the last pasted block's text. Inside a code fence it is the same
+    /// as [`Self::paste`].
     pub fn paste_under(
         &mut self,
         id: BlockId,
@@ -351,8 +354,25 @@ impl Document {
         let text = user_text(text.strip_prefix('\u{feff}').unwrap_or(text));
         let pasted = parse(&text, &mut IdGen::new());
 
-        let under = under && !pasted.blocks.is_empty();
-        let mut pieces: Fragment = if pasted.blocks.is_empty() {
+        let in_fence = !pasted.blocks.is_empty() && self.ends_in_fence(before);
+        let under = under && !in_fence && !pasted.blocks.is_empty();
+        // Text that would end up on the fence's closing line would break it.
+        let closer = after.split('\n').next().unwrap_or_default();
+        let own_line =
+            in_fence && !text.ends_with('\n') && !self.ends_in_fence(&format!("{before}{closer}"));
+        let after = if own_line {
+            format!("\n{after}")
+        } else {
+            after.to_string()
+        };
+        let mut pieces: Fragment = if in_fence {
+            // At the end of the opening line the text starts a new line.
+            let opener_end = before.rfind('\n').map_or(0, |n| n + 1);
+            let on_opener = !self.ends_in_fence(&before[..opener_end])
+                && (after.is_empty() || after.starts_with('\n'));
+            let gap = if on_opener { "\n" } else { "" };
+            vec![(0, format!("{before}{gap}{text}"))]
+        } else if pasted.blocks.is_empty() {
             vec![(0, format!("{before}{text}"))]
         } else if under {
             let shallowest = pasted.blocks.iter().map(|b| b.depth).min().unwrap_or(0);
@@ -389,7 +409,7 @@ impl Document {
         let n = pieces.len() - 1;
         let cursor = pieces[n].1.len();
         if !under {
-            pieces[n].1.push_str(after);
+            pieces[n].1.push_str(&after);
         }
 
         // Each piece must re-read as itself, one block, with no fence left

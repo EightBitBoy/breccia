@@ -1,6 +1,6 @@
 # Breccia status
 
-Last updated: 2026-12-08. Keep this file current: update it when a plan starts, after each task while a plan is in
+Last updated: 2026-12-23. Keep this file current: update it when a plan starts, after each task while a plan is in
 progress, and when a plan finishes.
 
 ## Where the project stands
@@ -355,15 +355,19 @@ to date: Rust 1.100, Tauri 2.13, notify 9, rusqlite 0.44, sigma 4.1 and Svelte 5
 TypeScript stays at 6.0 until `svelte-check` supports 7 fully. `just release` now stops when `cargo audit` finds a known
 vulnerability. e2e passed with 308 PASS lines.
 
+After 1.12.0, not released yet, without a plan: bullet lines pasted into a code block stay in it as code (they were
+refused before), and the refusal "The change would alter the outline around the block" starts with a capital. The owner
+checks review items 182 and 183. e2e passed with 311 PASS lines (step 182).
+
 Nothing is open except the owner's by-hand checks in `docs/review.md`, the feature ideas in `docs/backlog.md`, #83
 (graph) and #84 (assets), and #110 (replace the date library `chrono`). Closed items are in `docs/backlogged.md` and in each follow-ups file's "Closed by plan 26"
 section.
 
 ## Test baseline
 
-- `just test`: Vitest (1617 tests) and cargo tests (core: lib 53, integration 981 with 3 ignored; shell 103) pass
+- `just test`: Vitest (1617 tests) and cargo tests (core: lib 53, integration 983 with 3 ignored; shell 103) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
-- `just e2e`: 308 PASS lines, the highest step is 181 (`expectFile` prints its own PASS lines besides a
+- `just e2e`: 311 PASS lines, the highest step is 182 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen
   and unfocused (`BRECCIA_OFFSCREEN=1`, set by `smoke.mjs`). `BRECCIA_TRACE=1 just e2e` prints the timing summary; it reports
   12 unparsed lines, the `trace git state=…` lines, which predate plan 6.
