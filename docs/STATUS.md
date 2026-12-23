@@ -349,13 +349,19 @@ and backlog #85, #89, #90, #93, #103, #104, #106 and #107 were closed with a ver
 sections, `docs/backlogged.md`). The owner checks review item 180. Follow-ups:
 `docs/plans/2026-12-09-26-clean-slate-followups.md` (none). e2e passed with 308 PASS lines.
 
-Nothing is open except the owner's by-hand checks in `docs/review.md` and the feature ideas in `docs/backlog.md`: #83
-(graph) and #84 (assets). Closed items are in `docs/backlogged.md` and in each follow-ups file's "Closed by plan 26"
+Released as 1.12.0 (2026-12-23, https://github.com/EightBitBoy/breccia/releases/tag/v1.12.0), without a plan: "Move to"
+in a card's menu shows each state in its column's color (the owner checks review item 181), and the dependencies are up
+to date: Rust 1.100, Tauri 2.13, notify 9, rusqlite 0.44, sigma 4.1 and Svelte 5.63 (backlog #108 and #109, closed).
+TypeScript stays at 6.0 until `svelte-check` supports 7 fully. `just release` now stops when `cargo audit` finds a known
+vulnerability. e2e passed with 308 PASS lines.
+
+Nothing is open except the owner's by-hand checks in `docs/review.md`, the feature ideas in `docs/backlog.md`, #83
+(graph) and #84 (assets), and #110 (replace the date library `chrono`). Closed items are in `docs/backlogged.md` and in each follow-ups file's "Closed by plan 26"
 section.
 
 ## Test baseline
 
-- `just test`: Vitest (1612 tests) and cargo tests (core: lib 53, integration 980 with 3 ignored; shell 103) pass
+- `just test`: Vitest (1617 tests) and cargo tests (core: lib 53, integration 981 with 3 ignored; shell 103) pass
   (git-cliff 2.14.2 must be on PATH). `just lint` is clean.
 - `just e2e`: 308 PASS lines, the highest step is 181 (`expectFile` prints its own PASS lines besides a
   step's). e2e uses its own WebView2 folder, so an open Breccia does not disturb it. The app window starts off-screen
