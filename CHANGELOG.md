@@ -8,7 +8,7 @@ User-visible changes to Breccia, newest first.
 
 - Boards: "Move to" in a card's menu shows each state in its column's color
 
-### Bug Fixes
+### Fixes
 
 - Updated the libraries Breccia is built on, which fixes five known security problems in them
 
