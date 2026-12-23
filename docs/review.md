@@ -621,3 +621,9 @@ Small fixes to the day dots beside each daily, left open by plan 21.
    empty row, press `Esc` while the new row opens and click right back into the row: it opens on `ab`, and typing goes
    into `ab` (nothing typed is lost). Rare by nature; check only that nothing breaks. By hand:
    `$env:BRECCIA_TEST_SPLIT_DELAY='300'; just dev`, then as described.
+
+## Colored "Move to" targets
+
+181. [ ] **"Move to" in a card's menu shows each target in its column's color:** open a board, click a card's `⋯`: in
+   "Move to DOING", "Move to DONE" and so on, the state name has the color of that column's heading, also after a
+   change of the state's color in the settings. Covered by e2e step 163.

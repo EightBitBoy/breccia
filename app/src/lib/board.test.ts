@@ -191,11 +191,14 @@ test('boardDialogAfterConfig follows the board by name, else closes with a notic
   })
 })
 
-test('cardMenu: the other columns, and Archive (no Unarchive)', () => {
-  const cols = ['TODO', 'DOING', 'DONE']
-  expect(cardMenu('DONE', cols)).toStrictEqual({ moveTo: ['TODO', 'DOING'], archive: true })
+test('cardMenu: the other columns with their colors, and Archive (no Unarchive)', () => {
+  const todo = { keyword: 'TODO', color: 'amber' }
+  const doing = { keyword: 'DOING', color: 'violet' }
+  const done = { keyword: 'DONE', color: 'green' }
+  const cols = [todo, doing, done]
+  expect(cardMenu('DONE', cols)).toStrictEqual({ moveTo: [todo, doing], archive: true })
   // Any column can archive.
-  expect(cardMenu('TODO', cols)).toStrictEqual({ moveTo: ['DOING', 'DONE'], archive: true })
+  expect(cardMenu('TODO', cols)).toStrictEqual({ moveTo: [doing, done], archive: true })
 })
 
 test('moveBoardNamed moves the board with that name, wherever it is now', () => {

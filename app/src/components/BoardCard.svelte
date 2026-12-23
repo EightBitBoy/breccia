@@ -1,7 +1,7 @@
 <script lang="ts">
   import { linkDisplay } from '../lib/linkDisplay.svelte'
   import { DropdownMenu } from 'bits-ui'
-  import { cardDue, clip, descriptionOf, sourceLine, subtaskHint } from '../lib/board'
+  import { cardDue, clip, descriptionOf, sourceLine, subtaskHint, type MoveTarget } from '../lib/board'
   import { today } from '../lib/today.svelte'
   import { focusedCardKey } from '../lib/cardKeys'
   import { cardDrag } from '../lib/dnd'
@@ -27,7 +27,7 @@
     /** The keyword of the card's column (its state). */
     column: string
     /** The menu's items (`cardMenu`): the columns for "Move to …", and whether "Archive" shows. */
-    menu: { moveTo: string[]; archive: boolean }
+    menu: { moveTo: MoveTarget[]; archive: boolean }
     /** Whether the card can be dragged now. */
     draggable: boolean
     /** "show more" was pressed: the whole description shows (for the session). */
@@ -148,9 +148,9 @@
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content class="menu" align="end" onCloseAutoFocus={menuClosed} oncontextmenu={(e) => e.preventDefault()}>
-          {#each menu.moveTo as k (k)}
-            <DropdownMenu.Item class="menu-item" data-testid="menu-move" data-state={k} onSelect={() => onmove(k)}>
-              Move to {k}
+          {#each menu.moveTo as t (t.keyword)}
+            <DropdownMenu.Item class="menu-item" data-testid="menu-move" data-state={t.keyword} onSelect={() => onmove(t.keyword)}>
+              Move to <span class="move-target" style:color="var(--c-{t.color})">{t.keyword}</span>
             </DropdownMenu.Item>
           {/each}
           <DropdownMenu.Item class="menu-item" data-testid="menu-due" onSelect={() => (pendingDue = true)}>

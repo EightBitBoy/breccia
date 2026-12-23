@@ -288,7 +288,7 @@
             <BoardCard
               card={c}
               column={col.keyword}
-              menu={cardMenu(col.keyword, keywords)}
+              menu={cardMenu(col.keyword, board.columns)}
               draggable={card === null}
               expanded={expanded.has(c.id)}
               onmore={() => boards.expand(c.id)}

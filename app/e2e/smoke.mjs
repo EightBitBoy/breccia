@@ -6017,6 +6017,23 @@ try {
   const firstItem163 = `item:${(await menu163.locator('[role="menuitem"]').first().innerText()).trim()}`
   await waitFor('163 Shift F10 opens the card menu on its first item', active163, firstItem163)
   assert((await menu163.locator('[data-testid="menu-due"]').count()) === 1, '163 the menu opened by Shift F10 lacks "Set due date…"')
+  // Each "Move to" target has the color of its column's heading (a hidden column has no heading to compare).
+  const targets163 = await menu163.locator('[data-testid="menu-move"]').evaluateAll((items) =>
+    items.map((i) => {
+      const target = i.querySelector('.move-target')
+      const heading = document.querySelector(`[data-testid="column"][data-state="${i.dataset.state}"] h4`)
+      return {
+        keyword: target?.textContent,
+        color: target && getComputedStyle(target).color,
+        heading: heading && getComputedStyle(heading).color,
+      }
+    }),
+  )
+  const compared163 = targets163.filter((t) => t.heading !== null)
+  assert(
+    compared163.length > 0 && compared163.every((t) => t.color === t.heading) && new Set(compared163.map((t) => t.color)).size > 1,
+    `163 the "Move to" targets do not have their columns' colors: ${JSON.stringify(targets163)}`,
+  )
   await kb.press('Escape')
   await menu163.waitFor({ state: 'detached' })
   await waitFor('163 Esc on the card menu gives the focus back to the card', active163, 'card:card 163')

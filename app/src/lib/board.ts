@@ -107,12 +107,16 @@ export function placeCommand(
   return { type: 'board.place', id: card.id, keyword: column.keyword, before }
 }
 
+/** A column a card can move to, with the color of its heading. */
+export type MoveTarget = { keyword: string; color: string }
+
 /**
  * The items of a card's menu in column `column`: "Move to" the other columns, and Archive. A card on a board is never
  * archived; a task leaves the archive only by a change of state, so there is no Unarchive.
  */
-export function cardMenu(column: string, columns: string[]): { moveTo: string[]; archive: boolean } {
-  return { moveTo: columns.filter((k) => k !== column), archive: true }
+export function cardMenu(column: string, columns: MoveTarget[]): { moveTo: MoveTarget[]; archive: boolean } {
+  const others = columns.filter((c) => c.keyword !== column)
+  return { moveTo: others.map(({ keyword, color }) => ({ keyword, color })), archive: true }
 }
 
 /** Whether an added card's text is still only its keyword, with the `created::` line "+ Add" writes. */
