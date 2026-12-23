@@ -163,7 +163,7 @@ describe('release workflow', () => {
     expect(notes).toContain('runs-on: ubuntu-latest')
     expect(notes).not.toMatch(/^\s+permissions:/m)
     expect(notes).toMatch(
-      /uses: taiki-e\/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2\.90\.3\n\s+with:\n\s+tool: git-cliff@2\.14\.2\n/,
+      /uses: taiki-e\/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2\.91\.7\n\s+with:\n\s+tool: git-cliff@2\.14\.2\n/,
     )
     expect(notes).toMatch(
       /uses: actions\/checkout@[^\n]*\n\s+with:\n\s+fetch-depth: 0\n\s+persist-credentials: false\n/,
@@ -195,7 +195,7 @@ describe('release workflow', () => {
   it('the_notes_job_has_node', () => {
     const notes = job('  notes:', '  release:')
     const node = notes.indexOf(
-      'uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n        with:\n          node-version: 24\n',
+      'uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\n        with:\n          node-version: 24\n',
     )
     expect(node).toBeGreaterThan(-1)
     expect(node).toBeLessThan(notes.indexOf('release.mjs notes'))
