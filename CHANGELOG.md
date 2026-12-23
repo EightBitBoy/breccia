@@ -2,6 +2,13 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.12.1] - 2026-12-23
+
+### Fixes
+
+- The notice "The change would alter the outline around the block" starts with a capital
+- Code blocks: lines starting with "- " can be pasted into a code block
+
 ## [1.12.0] - 2026-12-23
 
 ### Features
