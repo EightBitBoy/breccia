@@ -1,8 +1,8 @@
 # Backlog
 
-Feature ideas and open work not yet in a plan; today it holds two feature ideas, #83 and #84, and a security check, #109.
-Items are numbered; a number is never reused, so plans and commits can cite "backlog #N". When a plan picks an item up, note the plan next
-to its heading.
+Feature ideas and open work not yet in a plan; today it holds two feature ideas, #83 and #84, and dependency work, #109
+and #110. Items are numbered; a number is never reused, so plans and commits can cite "backlog #N". When a plan picks an
+item up, note the plan next to its heading.
 
 This file holds open work only. When an item is closed (done, decided, not a bug, or won't fix), move it with its notes
 and its heading to `docs/backlogged.md`, keeping its number, and say in the heading how and when it closed. An item
@@ -69,9 +69,18 @@ from the web, the app itself and `data:` (`app/src-tauri/tauri.conf.json`, `img-
 
 Owner, 2026-11-24: still thinking; stays open.
 
-## 109. Check the Rust packages for known security problems (Dependencies)
+## 109. Check the Rust packages for known security problems (Dependencies) (partly done 2026-12-23)
 
-From the dependency update of 2026-12-23. `npm audit` covers the frontend packages; nothing checks the Rust ones, and
-Dependabot alerts are off for the repository. `cargo audit` compares `Cargo.lock` with the RustSec advisory list. To do:
-install it, run it once, and handle what it finds. To decide: whether it also runs regularly (before a release, or in
-CI), and whether Dependabot alerts are turned on.
+Done: all Rust packages were updated and `cargo audit` was run. `Cargo.lock` has 0 known vulnerabilities; the one of
+release 1.11.1 has 5 (RUSTSEC-2026-0592, -0594, -0649, -0650, -0659, in `url`, `cookie` and `serde_json`), so the next
+release fixes them. Four "unmaintained" notices are left: `zbus_names`, `zvariant` and `zvariant_derive` are used on
+Linux only, and `chrono` is #110.
+
+Left for the owner to decide: whether `cargo audit` runs regularly (before each release, or in CI), and whether
+Dependabot alerts are turned on for the repository.
+
+## 110. Replace the date library chrono (Internals)
+
+From #109. `chrono` is no longer maintained (RUSTSEC-2026-0543). It has no known vulnerability, so this is not urgent,
+but a future one would not be fixed. The advisory suggests `jiff` or `time`. The core and the shell use `chrono` in 36
+files (journal days, due dates, dailies), so this needs its own plan.
