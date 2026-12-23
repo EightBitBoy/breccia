@@ -1,7 +1,7 @@
 # Backlog
 
-Feature ideas and open work not yet in a plan; today it holds two feature ideas, #83 and #84. Items are numbered; a
-number is never reused, so plans and commits can cite "backlog #N". When a plan picks an item up, note the plan next
+Feature ideas and open work not yet in a plan; today it holds two feature ideas, #83 and #84, and a security check, #109.
+Items are numbered; a number is never reused, so plans and commits can cite "backlog #N". When a plan picks an item up, note the plan next
 to its heading.
 
 This file holds open work only. When an item is closed (done, decided, not a bug, or won't fix), move it with its notes
@@ -37,6 +37,10 @@ first (its per-frame picking pass, a full re-process per step). The whole graph 
 change; the layout never settles and stops at 10 s; the graph code is larger than estimated and carries an unused
 helper. A few hundred pages are far below this. `just graph-scale` measures it.
 
+Measured again on 2026-12-23 with sigma 4.0.4 and 4.1.4, three runs each, alternating: no measurable difference between
+the two versions. Wheel zoom ran at 3 to 9 FPS (pan and zoom together 13 to 25, bar 50), and opening took 1.2 to 2.7 s
+(bar 1 s). The runs vary a lot, so compare several.
+
 Owner, 2026-11-24: stays open for a later rebuild; the graph stays as it is until then.
 
 ## 84. Assets: images and attachments in notes (Compatibility)
@@ -64,3 +68,10 @@ from the web, the app itself and `data:` (`app/src-tauri/tauri.conf.json`, `img-
 - Work: core (paths, copying), security rule, editor (paste and drop), format reference, tests, an e2e step.
 
 Owner, 2026-11-24: still thinking; stays open.
+
+## 109. Check the Rust packages for known security problems (Dependencies)
+
+From the dependency update of 2026-12-23. `npm audit` covers the frontend packages; nothing checks the Rust ones, and
+Dependabot alerts are off for the repository. `cargo audit` compares `Cargo.lock` with the RustSec advisory list. To do:
+install it, run it once, and handle what it finds. To decide: whether it also runs regularly (before a release, or in
+CI), and whether Dependabot alerts are turned on.

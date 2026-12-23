@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { DropdownMenu } from 'bits-ui'
   import { BOARD_COL_DEFAULT, BOARD_COL_MAX, BOARD_COL_MIN, BOARD_COL_SLIDER_STEP, stepColumn } from '../lib/boardWidth'
   import { cardMenu, cardRoot, placeCommand } from '../lib/board'
@@ -168,7 +169,7 @@
   </div>
 {/snippet}
 
-<section class="board" use:viewWidth use:edgeScroll>
+<section class="board" {@attach fromAction(viewWidth)} {@attach fromAction(edgeScroll)}>
   <div class="ptitle">
     <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
     <h1
@@ -214,7 +215,7 @@
   {#if board.unknown.length}
     <p class="board-note">Not shown, no such state: {board.unknown.join(', ')}</p>
   {/if}
-  <div class="cols" class:sized={columnWidth !== null} style:--col-w={columnWidth === null ? null : `${columnWidth}px`}>
+  <div class={['cols', { sized: columnWidth !== null }]} style:--col-w={columnWidth === null ? null : `${columnWidth}px`}>
     {#each board.columns as col (col.keyword)}
       {#if hidden.has(col.keyword) && !peek.has(col.keyword)}
         <button
@@ -224,17 +225,16 @@
           data-state={col.keyword}
           title={markerTitle(col.keyword, col.cards.length)}
           aria-label={markerTitle(col.keyword, col.cards.length)}
-          use:hiddenDrop={{ state: col.keyword, finished: col.finished }}
+          {@attach fromAction(hiddenDrop, () => ({ state: col.keyword, finished: col.finished }))}
           onclick={() => showColumn(col.keyword)}><span class="tri" aria-hidden="true">▾</span></button
         >
       {:else}
-      {@const hideable = canHide(col.keyword, keywords, hidden)}
+      {const hideable = $derived(canHide(col.keyword, keywords, hidden))}
       <div
-        class="col"
+        class={['col', { widen: widening.has(col.keyword) }]}
         data-testid="column"
         data-state={col.keyword}
-        use:columnDrop={{ state: col.keyword, finished: col.finished }}
-        class:widen={widening.has(col.keyword)}
+        {@attach fromAction(columnDrop, () => ({ state: col.keyword, finished: col.finished }))}
         onanimationend={() => widened(col.keyword)}
         out:narrow
       >

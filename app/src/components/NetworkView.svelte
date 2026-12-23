@@ -255,9 +255,8 @@
           {#each matches as n, i (n.key)}
             <button
               type="button"
-              class="graph-find-row"
+              class={['graph-find-row', { on: i === chosen }]}
               id={`graph-find-${i}`}
-              class:on={i === chosen}
               role="option"
               aria-selected={i === chosen}
               tabindex="-1"

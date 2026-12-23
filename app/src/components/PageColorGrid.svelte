@@ -306,11 +306,10 @@
     {#each PAGE_COLOR_ROWS as row, r (r)}
       <div class="pc-row" role="row">
         {#each row as name, c (name)}
-          {@const i = r * row.length + c}
+          {const i = $derived(r * row.length + c)}
           <span role="gridcell" aria-selected={i === current}>
             <button
-              class="pc-cell"
-              class:current={i === current}
+              class={['pc-cell', { current: i === current }]}
               style:background={`var(--pc-${name})`}
               data-testid="page-color-option"
               data-color={name}
@@ -328,8 +327,7 @@
     {/each}
   </div>
   <button
-    class="pc-none"
-    class:current={current === NO_COLOR}
+    class={['pc-none', { current: current === NO_COLOR }]}
     data-testid="page-color-none"
     data-index={NO_COLOR}
     data-current={current === NO_COLOR ? '' : undefined}
@@ -341,8 +339,7 @@
   <div class="pc-custom">
     <div class="pc-custom-label" aria-hidden="true">Custom</div>
     <div
-      class="pc-hue"
-      class:current={current === CUSTOM}
+      class={['pc-hue', { current: current === CUSTOM }]}
       bind:this={slider}
       style:background={track}
       role="slider"
@@ -362,7 +359,7 @@
       <div class="pc-hue-thumb" style:left={thumbLeft(hue / 359)} style:background={shown?.shade}></div>
     </div>
   </div>
-  <div class="pc-vivid-part" class:off={!vividOn}>
+  <div class={['pc-vivid-part', { off: !vividOn }]}>
     <div class="pc-custom-label" aria-hidden="true">Vividness</div>
     <div
       class="pc-hue pc-vivid"

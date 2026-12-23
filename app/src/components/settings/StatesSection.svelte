@@ -183,7 +183,7 @@
 </dl>
 <div class="state-list">
   {#each states as s, i (i)}
-    {@const problem = keywordProblem(normalizeKeyword(drafts[i] ?? ''), states, i)}
+    {const problem = $derived(keywordProblem(normalizeKeyword(drafts[i] ?? ''), states, i))}
     <div class="state-row" data-testid="state-row" data-keyword={s.keyword}>
       <div class="state-main">
         <input

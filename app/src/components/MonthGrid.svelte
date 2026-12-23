@@ -66,12 +66,16 @@
       {#each week as c (c.key)}
         <span role="gridcell" aria-selected={c.key === focused}>
           <button
-            class="dp-day"
-            class:out={!c.inMonth}
-            class:marked={c.marked}
-            class:today={c.today}
-            class:focused={c.key === focused}
-            class:chosen={c.key === chosen}
+            class={[
+              'dp-day',
+              {
+                out: !c.inMonth,
+                marked: c.marked,
+                today: c.today,
+                focused: c.key === focused,
+                chosen: c.key === chosen,
+              },
+            ]}
             data-key={c.key}
             data-marked={c.marked ? '' : undefined}
             data-today={c.today ? '' : undefined}

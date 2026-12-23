@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { linkDisplay } from '../lib/linkDisplay.svelte'
   import { DropdownMenu } from 'bits-ui'
   import { cardDue, clip, descriptionOf, sourceLine, subtaskHint, type MoveTarget } from '../lib/board'
@@ -132,7 +133,7 @@
   onclick={click}
   onkeydown={key}
   oncontextmenu={noContextMenu}
-  use:cardDrag={{ id: card.id, state: column, disabled: !draggable }}
+  {@attach fromAction(cardDrag, () => ({ id: card.id, state: column, disabled: !draggable }))}
 >
   <div class="tools">
     <button

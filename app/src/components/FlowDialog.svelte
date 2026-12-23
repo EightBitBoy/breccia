@@ -9,7 +9,7 @@
 </script>
 
 {#if flows.dialog}
-  {@const d = flows.dialog}
+  {const d = $derived(flows.dialog)}
   {#if d.kind === 'name'}
     <NameDialog title={d.title} initial={d.initial} onok={(name) => flows.answer(name)} oncancel={() => flows.close()} />
   {:else if d.kind === 'move'}

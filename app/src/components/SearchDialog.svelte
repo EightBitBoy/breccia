@@ -108,13 +108,12 @@
       <div class="search-list" bind:this={listEl} role="listbox" aria-label="Results">
         <div class="search-rows" style:height="{height}px">
           {#each items as it (it.key)}
-            {@const r = rows[it.index]}
+            {const r = $derived(rows[it.index])}
             {#if r}
-              {@const sel = it.index === search.selected}
+              {const sel = $derived(it.index === search.selected)}
               <!-- svelte-ignore a11y_click_events_have_key_events (the input takes the keys) -->
               <div
-                class="search-row"
-                class:selected={sel}
+                class={['search-row', { selected: sel }]}
                 data-testid="search-row"
                 data-kind={r.kind}
                 data-page={pageOf(r)}

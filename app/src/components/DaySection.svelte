@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { linkDisplay } from '../lib/linkDisplay.svelte'
   import type { Action } from 'svelte/action'
   import type { BlockId, JournalDay, PageView } from '../lib/types'
@@ -38,13 +39,13 @@
     /** The feed's row, position and size registration (set by `JournalFeed`). */
     index?: number
     style?: string
-    measure?: Action<HTMLElement>
+    measure?: Action<HTMLElement, void>
   } = $props()
 
-  const register: Action<HTMLElement> = (node) => measure?.(node)
+  const register: Action<HTMLElement, void> = (node) => measure?.(node)
 </script>
 
-<section class="day" data-testid="day" data-day={day.key} data-index={index} {style} use:register>
+<section class="day" data-testid="day" data-day={day.key} data-index={index} {style} {@attach fromAction(register)}>
   <div class="ptitle">
     <h2 class="day-title-h"><button class="day-title" data-testid="day-title" onclick={() => onopen(day.key)}>{day.title}</button></h2>
   </div>

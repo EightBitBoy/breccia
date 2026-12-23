@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { linkDisplay } from '../lib/linkDisplay.svelte'
   import type { BlockView } from '../lib/types'
   import type { RowWash } from '../lib/pageColors'
@@ -36,19 +37,23 @@
 </script>
 
 <div
-  class="block"
-  class:editing
-  class:selected
-  class:flash
-  class:wash={wash !== null}
-  class:wash-top={wash?.top}
-  class:wash-bottom={wash?.bottom}
-  class:wash-gap={wash?.gap}
+  class={[
+    'block',
+    {
+      editing,
+      selected,
+      flash,
+      wash: wash !== null,
+      'wash-top': wash?.top,
+      'wash-bottom': wash?.bottom,
+      'wash-gap': wash?.gap,
+    },
+  ]}
   data-block-id={block.id}
   data-wash={wash?.color}
   style:--depth={block.depth}
   style:--wash={wash ? washValue(wash.color, themeTokens.current) : undefined}
-  use:linkTarget={linkDrops ? { block: block.id } : null}
+  {@attach fromAction(linkTarget, () => linkDrops ? { block: block.id } : null)}
 >
   <span class="fold">
     {#if block.hasChildren}
@@ -60,7 +65,7 @@
       >
     {/if}
   </span>
-  <span class="dot" class:folded></span>
+  <span class={['dot', { folded }]}></span>
   {#if editing}
     <div class="editor-slot"></div>
   {:else}

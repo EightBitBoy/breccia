@@ -26,8 +26,7 @@
           {#each targets as t (t.path)}
             <button
               type="button"
-              class="target"
-              class:on={chosen === t.path}
+              class={['target', { on: chosen === t.path }]}
               role="option"
               aria-selected={chosen === t.path}
               data-target={t.path}

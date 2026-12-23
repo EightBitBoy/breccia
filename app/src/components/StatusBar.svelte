@@ -47,10 +47,7 @@
       {:else if item.action}
         <button
           type="button"
-          class="status-item"
-          class:warning={item.tone === 'warning'}
-          class:icon={item.icon !== undefined}
-          class:pressed={item.pressed === true}
+          class={['status-item', { warning: item.tone === 'warning', icon: item.icon !== undefined, pressed: item.pressed === true }]}
           aria-pressed={item.pressed}
           aria-label={item.label ?? (item.icon ? item.tip : undefined)}
           data-testid="status-item"
@@ -61,7 +58,7 @@
           {@render body(item)}
         </button>
       {:else}
-        <div class="status-item" class:warning={item.tone === 'warning'} data-testid="status-item" data-id={item.id} title={item.tip}>
+        <div class={['status-item', { warning: item.tone === 'warning' }]} data-testid="status-item" data-id={item.id} title={item.tip}>
           {@render body(item)}
         </div>
       {/if}

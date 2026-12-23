@@ -6,7 +6,7 @@
 {#if items.length}
   <div class="notices" role="status">
     {#each items as n (n.id)}
-      <div class="notice" class:error={n.error} class:conflict={n.detail} data-testid="notice" data-unsaved-page={n.unsavedPage}>
+      <div class={['notice', { error: n.error, conflict: n.detail }]} data-testid="notice" data-unsaved-page={n.unsavedPage}>
         <span>{n.text}</span>
         {#each n.actions ?? [] as a (a.label)}
           <button class="act" onclick={a.run}>{a.label}</button>

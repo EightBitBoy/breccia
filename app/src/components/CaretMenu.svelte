@@ -13,8 +13,7 @@
 <div class="slash-menu" data-testid={testid} role="listbox" style:left="{menu.left}px" style:top="{menu.top}px">
   {#each menu.items as item, i}
     <div
-      class="slash-item"
-      class:selected={i === menu.index}
+      class={['slash-item', { selected: i === menu.index }]}
       role="option"
       tabindex="-1"
       aria-selected={i === menu.index}

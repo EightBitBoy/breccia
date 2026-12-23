@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   // The Dailies view: open dailies in file order, then the checked ones (greyed, struck through), then "Add a daily".
   // A checked row slides to its group; rows are dragged within their group or moved with Alt ↑ / Alt ↓.
   import { onMount, tick } from 'svelte'
@@ -288,22 +289,21 @@
                 data-testid="dailies-fold"
                 aria-expanded={e.open}
                 onclick={() => (dailies.doneOpen = !dailies.doneOpen)}
-                ><span class="tri" class:open={e.open} aria-hidden="true">▸</span>{doneLabel(e.count)}</button
+                ><span class={['tri', { open: e.open }]} aria-hidden="true">▸</span>{doneLabel(e.count)}</button
               >
             {:else if 'd' in e}
-              {@const d = e.d}
-              {@const group = e.group}
-              {@const strip = dotStrip(d, dailies.now, dailies.reset, dailies.daysShown)}
+              {const d = $derived(e.d)}
+              {const group = $derived(e.group)}
+              {const strip = $derived(dotStrip(d, dailies.now, dailies.reset, dailies.daysShown))}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <div
-                class="daily"
-                class:checked={group === 'checked'}
+                class={['daily', { checked: group === 'checked' }]}
                 data-testid="daily-row"
                 data-daily={d.id}
                 data-checked={group === 'checked'}
                 title={group === 'checked' ? tickedTip(d.checked, dailies.now) : undefined}
-                use:dailyDrag={{ id: d.id, group, disabled: editing === d.id }}
-                use:dailyDrop={{ id: d.id, group }}
+                {@attach fromAction(dailyDrag, () => ({ id: d.id, group, disabled: editing === d.id }))}
+                {@attach fromAction(dailyDrop, () => ({ id: d.id, group }))}
                 onkeydown={(ev) => rowKey(ev, d, group)}
               >
                 <!-- A hint for the pointer: the whole row drags, the handle shows where to take it. -->
@@ -326,7 +326,7 @@
                     spellcheck="false"
                     aria-label="Daily"
                     bind:value={draft}
-                    use:focusField
+                    {@attach fromAction(focusField)}
                     onkeydown={editKey}
                     oncontextmenu={(ev) => ev.stopPropagation()}
                     onblur={() => void endEdit(true)}
@@ -343,7 +343,7 @@
                        has no Tab stop. -->
                   <!-- `draggable` makes the strip the drag source of a press on it, and cancelling that drag keeps a
                        dot click from dragging the row (the row's drag only starts from the row itself). -->
-                  {@const stop = dotStop(strip.dots.length, lastDot.get(d.id) ?? null)}
+                  {const stop = $derived(dotStop(strip.dots.length, lastDot.get(d.id) ?? null))}
                   <!-- The toolbar itself takes no focus: its dots carry the one Tab stop (a roving tabindex). -->
                   <!-- svelte-ignore a11y_interactive_supports_focus -->
                   <span
@@ -357,9 +357,7 @@
                   >
                     {#each strip.dots as dot, i (dot.day)}
                       <button
-                        class="daily-dot"
-                        class:done={dot.done}
-                        class:today={dot.today}
+                        class={['daily-dot', { done: dot.done, today: dot.today }]}
                         data-testid="daily-dot"
                         data-day={dot.day}
                         data-done={dot.done}
@@ -392,7 +390,7 @@
       </div>
     </ContextMenu.Trigger>
     {#if menuFor}
-      {@const d = menuFor}
+      {const d = $derived(menuFor)}
       <ContextMenu.Portal>
         <ContextMenu.Content
           class="menu"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { folds, type Row } from '../lib/treeRows'
   import { treeDrag, treeDrop, type TreeDropEnv } from '../lib/dnd'
   import { autoHideScrollbar } from '../lib/scrollFade'
@@ -36,12 +37,10 @@
   }
 </script>
 
-<div class="tree" role="tree" use:autoHideScrollbar>
+<div class="tree" role="tree" {@attach fromAction(autoHideScrollbar)}>
   {#each rows as r (r.id)}
     <div
-      class="nav"
-      class:on={r.key !== undefined && r.key === shown}
-      class:linked-only={r.linkedOnly}
+      class={['nav', { on: r.key !== undefined && r.key === shown, 'linked-only': r.linkedOnly }]}
       title={r.linkedOnly ? 'Only linked to: no text of its own yet' : undefined}
       style:padding-left="calc(10px + {r.depth} * 18px)"
       role="treeitem"
@@ -50,8 +49,8 @@
       tabindex="0"
       data-row={r.id}
       data-drop={r.kind === 'folder' ? r.id : undefined}
-      use:treeDrag={r}
-      use:treeDrop={{ over: r, env: dropEnv }}
+      {@attach fromAction(treeDrag, () => r)}
+      {@attach fromAction(treeDrop, () => ({ over: r, env: dropEnv }))}
       onclick={() => activate(r)}
       onkeydown={(e) => onkey(e, r)}
     >
@@ -62,9 +61,7 @@
     <div class="group group-tags" data-no-menu data-testid="tags-group">Tags</div>
     {#each tags as r (r.id)}
       <div
-        class="nav tag-row"
-        class:on={r.key === shown}
-        class:linked-only={r.linkedOnly}
+        class={['nav tag-row', { on: r.key === shown, 'linked-only': r.linkedOnly }]}
         title={r.linkedOnly ? 'No text of its own yet' : undefined}
         role="treeitem"
         aria-selected={r.key === shown}

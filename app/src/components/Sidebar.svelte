@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { SvelteSet } from 'svelte/reactivity'
   import { reveal, rows as makeRows, tagRows, type Row } from '../lib/treeRows'
   import { baseName, joinPath, type Op } from '../lib/pageOps'
@@ -147,8 +148,7 @@
   </div>
   <div class="nav-row">
     <div
-      class="nav"
-      class:active={journalShown}
+      class={['nav', { active: journalShown }]}
       data-testid="nav-journal"
       role="button"
       tabindex="0"
@@ -160,8 +160,7 @@
     <DatePicker bind:open={pickerOpen} {shown} marked={journalDays} onpick={onpickday} />
   </div>
   <div
-    class="nav"
-    class:active={dailiesShown}
+    class={['nav', { active: dailiesShown }]}
     data-testid="nav-dailies"
     role="button"
     tabindex="0"
@@ -172,8 +171,7 @@
     <span class="ic">☑</span>Dailies
   </div>
   <div
-    class="nav"
-    class:active={allPagesShown}
+    class={['nav', { active: allPagesShown }]}
     data-testid="nav-all-pages"
     role="button"
     tabindex="0"
@@ -185,8 +183,7 @@
   <div class="group">Boards</div>
   {#each boards as b, i (i)}
     <div
-      class="nav"
-      class:active={boardShown === i}
+      class={['nav', { active: boardShown === i }]}
       data-testid="nav-board"
       data-board={i}
       role="button"
@@ -198,8 +195,7 @@
     </div>
   {/each}
   <div
-    class="nav"
-    class:active={archiveShown}
+    class={['nav', { active: archiveShown }]}
     data-testid="nav-archive"
     role="button"
     tabindex="0"
@@ -220,7 +216,7 @@
     <span class="ic">+</span>New board
   </div>
   <TreeMenu rows={[...rows, ...tags]} {onop}>
-    <div class="group group-pages" data-testid="pages-group" data-drop={PAGES} use:treeDrop={{ over: PAGES, env: dropEnv }}>
+    <div class="group group-pages" data-testid="pages-group" data-drop={PAGES} {@attach fromAction(treeDrop, () => ({ over: PAGES as Over, env: dropEnv }))}>
       Pages
       <button class="group-add" data-testid="new-page" aria-label="New page" title="New page (Ctrl N)" onclick={onnewpage}>+</button>
     </div>
@@ -228,8 +224,7 @@
   </TreeMenu>
   <div class="side-foot">
     <div
-      class="nav"
-      class:active={graphShown}
+      class={['nav', { active: graphShown }]}
       data-testid="nav-graph"
       role="button"
       tabindex="0"
@@ -239,8 +234,7 @@
       <span class="ic">✳</span>Graph
     </div>
     <div
-      class="nav"
-      class:active={settingsShown}
+      class={['nav', { active: settingsShown }]}
       data-testid="nav-settings"
       role="button"
       tabindex="0"

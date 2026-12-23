@@ -75,13 +75,13 @@
     <div class="phead" role="rowgroup">
       <div class="prow" role="row">
         {#each COLUMNS as col (col.key)}
-          {@const sorted = pages.sort.key === col.key ? pages.sort.dir : null}
-          <div role="columnheader" class:num={col.numeric} aria-sort={sorted === null ? 'none' : sorted === 'asc' ? 'ascending' : 'descending'}>
+          {const sorted = $derived(pages.sort.key === col.key ? pages.sort.dir : null)}
+          <div role="columnheader" class={{ num: col.numeric }} aria-sort={sorted === null ? 'none' : sorted === 'asc' ? 'ascending' : 'descending'}>
             <button
               data-testid="col"
               data-col={col.key}
               data-sorted={sorted ?? undefined}
-              class:sorted={sorted !== null}
+              class={{ sorted: sorted !== null }}
               title={col.title}
               onclick={() => {
                 if (pages.sortBy(col.key)) scroller.scrollTop = 0
@@ -93,13 +93,12 @@
     </div>
     <div class="prows" role="rowgroup" bind:this={rowsEl} style:height="{list.height}px">
       {#each list.items as it (it.key)}
-        {@const r = visible[it.index]}
+        {const r = $derived(visible[it.index])}
         {#if r}
           <div class="prow" role="row" data-testid="page-row" data-key={r.key} style="transform: translateY({it.start - list.margin}px)">
             <div role="cell" data-cell="name" class="name">
               <button
-                class="name"
-                class:linked-only={r.linkedOnly}
+                class={['name', { 'linked-only': r.linkedOnly }]}
                 title={r.linkedOnly ? `${r.title}: only linked to, no text of its own yet` : r.title}
                 onclick={() => onopen(r)}>{r.title}</button
               >

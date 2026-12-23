@@ -78,7 +78,7 @@
       </div>
       <div class="lrows prows" role="rowgroup" bind:this={rowsEl} style:height="{list.height}px">
         {#each list.items as it (it.key)}
-          {@const e = entries[it.index]}
+          {const e = $derived(entries[it.index])}
           {#if e}
           <div class="prow" role="row" data-testid="log-row" data-hash={e.hash} style="transform: translateY({it.start - list.margin}px)">
             <div role="cell" data-cell="when" title={formatWhenFull(e.timeMs)}>{formatWhen(e.timeMs)}</div>

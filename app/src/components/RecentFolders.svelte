@@ -19,7 +19,7 @@
 
 <ul class="recent-folders">
   {#each list as r (r.path)}
-    <li class="recent-folder" class:missing={!r.exists} data-testid="recent-folder" data-path={r.path}>
+    <li class={['recent-folder', { missing: !r.exists }]} data-testid="recent-folder" data-path={r.path}>
       <button
         class="recent-open"
         title={r.exists ? `Open ${r.path}` : 'This folder no longer exists'}

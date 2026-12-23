@@ -1079,3 +1079,10 @@ focus was, so the focus does not go back to the edited block when the list close
 `contextmenu` with `Ctrl` held. Do it with the macOS port; there is no macOS build to test it on today.
 
 Owner, 2026-12-09 (plan 26): won't fix; there is no macOS build to test it on today. Reopen with the macOS port.
+
+## 108. Clear the Svelte deprecation warnings (Internals) (done 2026-12-23)
+
+Svelte 5.63 reported 71 deprecated uses in the window's components; nothing was broken. All were replaced, with no
+change in what the app does: `{@const …}` by `{const … = $derived(…)}`, `class:` directives by a `class` list, and
+`use:` actions by `{@attach fromAction(…)}`, Svelte's own bridge, which keeps an action's behaviour. `svelte-check`
+reports 0 warnings.

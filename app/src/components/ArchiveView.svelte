@@ -98,7 +98,7 @@
       </div>
       <div class="arows prows" role="rowgroup" bind:this={rowsEl} style:height="{list.height}px">
         {#each list.items as it (it.key)}
-          {@const r = visible[it.index]}
+          {const r = $derived(visible[it.index])}
           {#if r}
           <!-- The task's button takes the keyboard; a click anywhere on the row opens the page at the block. -->
           <!-- svelte-ignore a11y_click_events_have_key_events -->

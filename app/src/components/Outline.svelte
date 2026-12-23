@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import type { BlockView } from '../lib/types'
   import { visible } from '../lib/tree'
   import { emptyPageText } from '../lib/emptyPage'
@@ -45,7 +46,7 @@
     class="start"
     data-testid="start-writing"
     onclick={onstart}
-    use:linkTarget={pageKey === null ? null : { page: pageKey }}>{emptyPageText(hasFile)}</button
+    {@attach fromAction(linkTarget, () => pageKey === null ? null : { page: pageKey })}>{emptyPageText(hasFile)}</button
   >
 {:else}
   <div class="outline">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   import { onMount, tick } from 'svelte'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { getCurrentWebview } from '@tauri-apps/api/webview'
@@ -302,11 +303,11 @@
     {/if}
     <FlowDialog {flows} />
     {#if overlays.current?.kind === 'confirm'}
-      {@const q = overlays.current}
+      {const q = $derived(overlays.current)}
       <ConfirmDialog message={q.message} ok={q.ok} onok={() => overlays.answer(true)} oncancel={() => overlays.answer(false)} />
     {/if}
     {#if config.dialog !== null && config.boards[config.dialog.index]}
-      {@const i = config.dialog.index}
+      {const i = $derived(config.dialog.index)}
       <BoardSettings
         board={config.boards[i]}
         states={config.states}
@@ -366,7 +367,7 @@
               onclick={() => void app.go('forward')}>→</button
             >
           </div>
-          <div class="main" aria-busy={app.reloading} use:autoHideScrollbar bind:this={scroller}>
+          <div class="main" aria-busy={app.reloading} {@attach fromAction(autoHideScrollbar)} bind:this={scroller}>
             {#if mainArea.view.kind === 'newPage'}
               <NewPageView onsubmit={(name) => void app.createUntitled(name)} oncancel={() => void app.openJournal()} />
             {:else if mainArea.view.kind === 'settings'}
@@ -465,7 +466,7 @@
     />
     {#if app.reloading}
       <!-- After an internal error, while the notes reload: over everything (the notices too) but the close question. -->
-      <div class="reload-layer" data-testid="reload-layer" role="status" tabindex="-1" use:holdFocus={app.closing !== null}>
+      <div class="reload-layer" data-testid="reload-layer" role="status" tabindex="-1" {@attach fromAction(holdFocus, () => app.closing !== null)}>
         <span>Reloading the notes…</span>
       </div>
     {/if}

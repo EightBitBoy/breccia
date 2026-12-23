@@ -63,7 +63,7 @@
       }}
     >
       {#if at}
-        {@const id = at.id}
+        {const id = $derived(at.id)}
         <DropdownMenu.Group>
           <DropdownMenu.GroupHeading class="menu-heading">Set to</DropdownMenu.GroupHeading>
           {#each choices as s (s.keyword)}

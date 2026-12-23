@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments'
   // The right-click menu in a page's or journal day's outline. On a link or tag, "Color…" opens the page color grid
   // at the link, for the page the link goes to. On a web or mail link it holds "Copy link", which puts the link's
   // address on the clipboard. Elsewhere in a task row it holds "Set due date…", which opens the due date calendar
@@ -216,7 +217,7 @@
    * Decides before the menu trigger sees the event (a native listener on an inner element runs first): the native
    * menu stops the event here, "no menu" prevents its default, which the trigger then ignores.
    */
-  const guard: Action<HTMLElement> = (node) => {
+  const guard: Action<HTMLElement, void> = (node) => {
     zone = node
     /** Where the focus was at a right press: the press then moves it to the zone, before the menu opens. */
     let pressFocus: Element | null = null
@@ -271,7 +272,7 @@
 
 <ContextMenu.Root>
   <ContextMenu.Trigger class="link-zone">
-    <div class="link-zone-inner" use:guard>
+    <div class="link-zone-inner" {@attach fromAction(guard)}>
       {@render children()}
     </div>
   </ContextMenu.Trigger>
@@ -309,7 +310,7 @@
           Set due date…
         </ContextMenu.Item>
       {:else if copyUrl !== null}
-        {@const url = copyUrl}
+        {const url = $derived(copyUrl)}
         <ContextMenu.Item class="menu-item" data-testid="link-copy" onSelect={() => copyText(url)}>
           Copy link
         </ContextMenu.Item>
@@ -341,7 +342,7 @@
       }}
     >
       {#if picking}
-        {@const page = picking}
+        {const page = $derived(picking)}
         <PageColorGrid
           color={pickingColor(targets, page)}
           onpick={(color) => onsetcolor(page.key, color)}

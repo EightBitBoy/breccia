@@ -147,7 +147,7 @@
 
 <div class="feed" data-testid="journal-feed" bind:this={feedEl} style:height="{total}px">
   {#each items as it (it.key)}
-    {@const day = feed.days[it.index]}
+    {const day = $derived(feed.days[it.index])}
     {#if day}
       <DaySection
         {day}
