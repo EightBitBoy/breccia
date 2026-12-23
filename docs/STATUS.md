@@ -355,7 +355,7 @@ to date: Rust 1.100, Tauri 2.13, notify 9, rusqlite 0.44, sigma 4.1 and Svelte 5
 TypeScript stays at 6.0 until `svelte-check` supports 7 fully. `just release` now stops when `cargo audit` finds a known
 vulnerability. e2e passed with 308 PASS lines.
 
-After 1.12.0, not released yet, without a plan: bullet lines pasted into a code block stay in it as code (they were
+Released as 1.12.1 (2026-12-23, https://github.com/EightBitBoy/breccia/releases/tag/v1.12.1), without a plan: bullet lines pasted into a code block stay in it as code (they were
 refused before), and the refusal "The change would alter the outline around the block" starts with a capital. The owner
 checks review items 182 and 183. e2e passed with 311 PASS lines (step 182).
 
