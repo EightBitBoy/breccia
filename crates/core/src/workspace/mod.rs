@@ -591,7 +591,7 @@ impl Workspace {
                 _ => None,
             })
             .collect();
-        older.sort_by(|a, b| b.0.cmp(&a.0));
+        older.sort_by_key(|p| std::cmp::Reverse(p.0));
         self.pages
             .get(&journal_name(today))
             .into_iter()

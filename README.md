@@ -84,7 +84,7 @@ the first time Breccia saves it).
 
 ## Build from source
 
-You need Windows 11, Rust 1.90, Node 24, [just](https://github.com/casey/just) and WebView2. Then:
+You need Windows 11, Rust 1.100, Node 24, [just](https://github.com/casey/just) and WebView2. Then:
 
 ```sh
 cd app

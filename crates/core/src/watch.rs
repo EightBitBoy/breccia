@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use notify::{RecommendedWatcher, RecursiveMode};
 use notify_debouncer_full::file_id::{FileId, get_file_id};
-use notify_debouncer_full::{Debouncer, FileIdCache, new_debouncer_opt};
+use notify_debouncer_full::{Config, Debouncer, FileIdCache, new_debouncer_opt};
 
 use crate::layout::{self, CONFIG_DIR, CONFIG_FILE, JOURNALS, PAGES};
 use crate::workspace::{LoadWarning, NotePath, classify};
@@ -175,8 +175,18 @@ impl NotesCache {
         }
     }
 
+    /// Whether `path` belongs in the cache: in the notes folder, with no dot
+    /// entry on the way.
+    fn holds(&self, path: &Path) -> bool {
+        path.strip_prefix(&self.root).is_ok_and(|rel| {
+            !rel.components()
+                .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+        })
+    }
+
     /// Records `path`, and below it everything but dot entries and folder
-    /// links, if `recursive` (else only `path` and its direct children).
+    /// links, if `recursive`. Otherwise it records `path` alone, or with its
+    /// direct children if `top`.
     fn walk(&mut self, path: &Path, recursive: bool, top: bool) {
         let Ok(meta) = std::fs::symlink_metadata(path) else {
             return;
@@ -218,14 +228,18 @@ impl FileIdCache for NotesCache {
             }
             return;
         }
-        let Ok(rel) = path.strip_prefix(&self.root) else {
-            return;
-        };
-        let dotted = rel
-            .components()
-            .any(|c| c.as_os_str().to_string_lossy().starts_with('.'));
-        if !dotted {
+        if self.holds(path) {
             self.walk(path, recursive_mode == RecursiveMode::Recursive, true);
+        }
+    }
+
+    fn add_single_path(&mut self, path: &Path) {
+        // As in `add_path`: Linux needs no cache.
+        if cfg!(any(target_os = "linux", target_os = "android")) {
+            return;
+        }
+        if self.holds(path) {
+            self.walk(path, false, false);
         }
     }
 
@@ -248,8 +262,9 @@ impl FolderWatcher {
     ) -> Result<FolderWatcher, WatchError> {
         let base = root.to_path_buf();
         let mut debouncer = new_debouncer_opt::<_, RecommendedWatcher, NotesCache>(
-            Duration::from_millis(DEBOUNCE_MS),
-            None,
+            Config::default()
+                .with_timeout(Duration::from_millis(DEBOUNCE_MS))
+                .with_notify_config(notify::Config::default()),
             move |result: notify_debouncer_full::DebounceEventResult| {
                 let paths = batch_paths(&base, result);
                 if !paths.is_empty() {
@@ -257,7 +272,6 @@ impl FolderWatcher {
                 }
             },
             NotesCache::new(root),
-            notify::Config::default(),
         )?;
         debouncer.watch(root, RecursiveMode::Recursive)?;
         Ok(FolderWatcher {

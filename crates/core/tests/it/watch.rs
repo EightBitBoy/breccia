@@ -250,6 +250,26 @@ fn the_file_id_cache_never_holds_dot_git_or_linked_folders() {
     }
 }
 
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+#[test]
+fn a_single_path_is_cached_without_what_is_below_it() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::create_dir_all(root.join("pages/Real")).unwrap();
+    std::fs::write(root.join("pages/Real/R.md"), "- r\n").unwrap();
+    let mut cache = NotesCache::new(root);
+    cache.add_single_path(&root.join("pages/Real"));
+    cache.add_single_path(&root.join(".git"));
+    assert!(cache.cached_file_id(&root.join("pages/Real")).is_some());
+    assert!(
+        cache
+            .cached_file_id(&root.join("pages/Real/R.md"))
+            .is_none()
+    );
+    assert!(cache.cached_file_id(&root.join(".git")).is_none());
+}
+
 #[test]
 fn rescan_does_not_follow_folder_links() {
     let t = tempfile::tempdir().unwrap();

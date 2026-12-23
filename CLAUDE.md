@@ -88,7 +88,7 @@ Read `docs/STATUS.md` first. It says what the app does, what is in progress, and
     "Opening ‹folder›…" stays (a test hook: e2e step 166 uses it; never set it in normal use).
   - `BRECCIA_TEST_SPLIT_DELAY=<ms>`: every `block.split` answers this much later, as during a slow first index build
     (a test hook: e2e step 178 uses it; never set it in normal use).
-- Toolchain known to work: Windows 11, Rust 1.90, Node 24, just 1.58, git-cliff 2.14.2 (`just release` and
+- Toolchain known to work: Windows 11, Rust 1.100, Node 24, just 1.58, git-cliff 2.14.2 (`just release` and
   `just test` need it).
 
 ## Git

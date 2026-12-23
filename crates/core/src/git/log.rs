@@ -78,7 +78,7 @@ impl Repo {
             .map(|s| String::from_utf8_lossy(s).into_owned())
             .collect();
         let unpushed = self.unpushed()?;
-        for f in fields.chunks_exact(4) {
+        for f in fields.as_chunks::<4>().0 {
             let hash = f[0].trim_start_matches('\n').to_string();
             if hash.is_empty() {
                 continue;

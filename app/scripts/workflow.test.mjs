@@ -59,7 +59,7 @@ describe('release workflow', () => {
   })
 
   it('release_workflow_pins_the_toolchain', () => {
-    expect(yml).toContain('rustup default 1.90.0')
+    expect(yml).toContain('rustup default 1.100.1')
     expect(yml).toContain('just@1.58.0')
     expect(yml).toContain('node-version: 24')
   })
@@ -133,7 +133,7 @@ describe('release workflow', () => {
   })
 
   it('the rustup step stops on a failed install', () => {
-    const step = buildSteps().find((s) => s.includes('name: Install Rust 1.90.0'))
+    const step = buildSteps().find((s) => s.includes('name: Install Rust 1.100.1'))
     const install = step.indexOf('rustup toolchain install')
     expect(install).toBeGreaterThan(0)
     const rest = step.slice(install)

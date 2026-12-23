@@ -14,7 +14,7 @@ with its comments and unknown keys.
 
 ## Build and check
 
-The toolchain that is known to work: Windows 11, Rust 1.90, Node 24, just 1.58, git-cliff 2.14.2.
+The toolchain that is known to work: Windows 11, Rust 1.100, Node 24, just 1.58, git-cliff 2.14.2.
 
 - `just test`: frontend build, Vitest, then `cargo test --workspace`.
 - `just lint`: `cargo fmt --check`, clippy with `-D warnings`, and `svelte-check`. Run `cargo fmt --all` if it fails

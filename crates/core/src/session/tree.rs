@@ -100,7 +100,7 @@ impl TreeView {
                 journals.push((*d, p.key.clone()));
             }
         }
-        journals.sort_by(|a, b| b.0.cmp(&a.0));
+        journals.sort_by_key(|j| std::cmp::Reverse(j.0));
         let mut years: Vec<JournalYear> = Vec::new();
         for (date, key) in journals {
             if years.last().is_none_or(|y| y.year != date.year()) {
