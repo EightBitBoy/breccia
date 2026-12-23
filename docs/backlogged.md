@@ -1086,3 +1086,13 @@ Svelte 5.63 reported 71 deprecated uses in the window's components; nothing was 
 change in what the app does: `{@const …}` by `{const … = $derived(…)}`, `class:` directives by a `class` list, and
 `use:` actions by `{@attach fromAction(…)}`, Svelte's own bridge, which keeps an action's behaviour. `svelte-check`
 reports 0 warnings.
+
+## 109. Check the Rust packages for known security problems (Dependencies) (done 2026-12-23)
+
+Done: all Rust packages were updated and `cargo audit` was run. `Cargo.lock` has 0 known vulnerabilities; the one of
+release 1.11.1 has 5 (RUSTSEC-2026-0592, -0594, -0649, -0650, -0659, in `url`, `cookie` and `serde_json`), so the next
+release fixes them. Four "unmaintained" notices are left: `zbus_names`, `zvariant` and `zvariant_derive` are used on
+Linux only, and `chrono` is #110.
+
+Owner, 2026-12-23: `cargo audit` runs in `just release` and stops it on a known vulnerability; notices do not stop it.
+Dependabot alerts stay off.

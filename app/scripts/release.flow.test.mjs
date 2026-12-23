@@ -26,6 +26,14 @@ beforeAll(() => {
 const { root: tmpRoot, env, git, remove } = gitSandbox()
 afterAll(remove)
 
+// CI has no cargo-audit, and the temp repos have no real lock file: the script reads this report instead.
+const auditFile = (name, list) => {
+  const file = join(tmpRoot, name)
+  writeFileSync(file, JSON.stringify({ vulnerabilities: { found: list.length > 0, count: list.length, list } }))
+  return file
+}
+env.BRECCIA_TEST_AUDIT = auditFile('audit-clean.json', [])
+
 const read = (dir, rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel), 'utf8') : null)
 const release = (cwd, args, input = '') =>
   spawnSync(process.execPath, [SCRIPT, ...args], { cwd, env, encoding: 'utf8', input })
@@ -100,6 +108,18 @@ function releaseWithPause(work, edit, answer = '\n') {
 }
 
 const SECTION_RE = /^## \[0\.2\.0\] - \d{4}-\d{2}-\d{2}\n\n### Features\n\n- A thing users see\n\n### Fixes\n\n- Broken thing\n\n$/
+
+it('a_known_security_problem_stops_the_release_and_changes_nothing', () => {
+  const repo = setup()
+  const before = snapshot(repo)
+  const found = auditFile('audit-found.json', [
+    { advisory: { id: 'RUSTSEC-2026-0594', title: 'Nonces can repeat' }, package: { name: 'cookie', version: '0.18.2' } },
+  ])
+  const r = spawnSync(process.execPath, [SCRIPT, '--yes'], { cwd: repo.work, env: { ...env, BRECCIA_TEST_AUDIT: found }, encoding: 'utf8' })
+  expect(r.status).toBe(1)
+  expect(r.stderr).toContain('cookie 0.18.2: Nonces can repeat (RUSTSEC-2026-0594)')
+  expect(snapshot(repo)).toEqual(before)
+}, T)
 
 describe('release flow', () => {
   it(

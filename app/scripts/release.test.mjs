@@ -7,6 +7,8 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { CHANGELOG, gitSandbox, writeFixture } from './fixtures.mjs'
 import {
   actionsUrl,
+  AUDIT_MISSING,
+  auditProblems,
   cliffWarning,
   CLIFF_MISSING,
   failureLines,
@@ -135,6 +137,32 @@ describe('constants and helpers', () => {
     expect(actionsUrl('https://github.com/EightBitBoy/breccia')).toBe(want)
     expect(actionsUrl('https://github.com/EightBitBoy/breccia.git')).toBe(want)
     expect(actionsUrl('C:/tmp/origin.git')).toBeNull()
+  })
+})
+
+describe('auditProblems', () => {
+  const report = (...list) => JSON.stringify({ vulnerabilities: { found: list.length > 0, count: list.length, list }, warnings: { unmaintained: [{}] } })
+  const cookie = { advisory: { id: 'RUSTSEC-2026-0594', title: 'Nonces can repeat' }, package: { name: 'cookie', version: '0.18.2' } }
+
+  it('no_vulnerability_passes_even_with_notices', () => {
+    expect(auditProblems({ ok: true, missing: false, out: report(), err: '' })).toEqual([])
+  })
+
+  it('each_vulnerability_is_named', () => {
+    const [head, ...rest] = auditProblems({ ok: false, missing: false, out: report(cookie), err: '' })
+    expect(head).toContain('known security problems')
+    expect(rest).toEqual(['  cookie 0.18.2: Nonces can repeat (RUSTSEC-2026-0594)'])
+  })
+
+  it('a_missing_program_says_how_to_install_it', () => {
+    expect(auditProblems({ ok: false, missing: true, out: '', err: 'spawn cargo-audit ENOENT' })).toEqual([AUDIT_MISSING])
+  })
+
+  it('an_audit_that_did_not_run_is_a_problem', () => {
+    expect(auditProblems({ ok: false, missing: false, out: '', err: "error: couldn't fetch\n" })).toEqual(['cargo audit failed:', "error: couldn't fetch"])
+    expect(auditProblems({ ok: true, missing: false, out: '{}', err: '' })).toEqual(['cargo audit failed:'])
+    // A failed run is never a pass, whatever its report says.
+    expect(auditProblems({ ok: false, missing: false, out: report(), err: '' })).toEqual(['cargo audit failed:'])
   })
 })
 

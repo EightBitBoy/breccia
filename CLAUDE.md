@@ -58,8 +58,8 @@ Read `docs/STATUS.md` first. It says what the app does, what is in progress, and
 - `just bundle` builds the Windows installer (NSIS) into `target/release/bundle/nsis/`. `just version X.Y.Z` sets the
   app version everywhere, and `just check-version` checks that all version files agree.
 - `just release [X.Y.Z] [--yes]`: cuts a release (`app/scripts/release.mjs`). It checks (on `main`, clean, in sync
-  with origin, version newer than the latest tag, tag free, git-cliff present), bumps the version, writes the
-  `CHANGELOG.md` section, pauses for edits (Enter = commit `chore(release): X.Y.Z`, tag `vX.Y.Z`,
+  with origin, version newer than the latest tag, tag free, git-cliff present, no known security problem in the Rust
+  packages by `cargo audit`), bumps the version, writes the `CHANGELOG.md` section, pauses for edits (Enter = commit `chore(release): X.Y.Z`, tag `vX.Y.Z`,
   `git push --atomic`; `n` = undo), then prints the Actions URL. With no tag yet the version must be given; the first
   release is `just release 1.0.0`. Never run it against the real origin without the owner asking; the owner cuts
   releases (`docs/releasing.md`).
@@ -84,12 +84,14 @@ Read `docs/STATUS.md` first. It says what the app does, what is in progress, and
     graph-scale set it; WebView2 ignores `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` on GitHub's runners).
   - `BRECCIA_TEST_PANIC=<text>`: the next `search.query` with exactly this text panics (a test hook: e2e step 127
     uses it, and it can check recovery by hand; never set it in normal use).
+  - `BRECCIA_TEST_AUDIT=<file>`: `just release` reads the `cargo audit` report from this file (only for the release
+    script's tests; never set it in normal use).
   - `BRECCIA_TEST_OPEN_DELAY=<ms>`: the startup open waits this long before it opens the folder, so the window's
     "Opening ‹folder›…" stays (a test hook: e2e step 166 uses it; never set it in normal use).
   - `BRECCIA_TEST_SPLIT_DELAY=<ms>`: every `block.split` answers this much later, as during a slow first index build
     (a test hook: e2e step 178 uses it; never set it in normal use).
 - Toolchain known to work: Windows 11, Rust 1.100, Node 24, just 1.58, git-cliff 2.14.2 (`just release` and
-  `just test` need it).
+  `just test` need it), cargo-audit 0.23.0 (`just release` needs it).
 
 ## Git
 

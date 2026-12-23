@@ -21,6 +21,8 @@ import {
 export const NO_TAG = 'no v* tag yet: give the version, for example just release 1.0.0'
 export const CLIFF_MISSING =
   'git-cliff is not installed: winget install git-cliff, or cargo install git-cliff --version 2.14.2 --locked'
+export const AUDIT_MISSING =
+  'cargo-audit is not installed: cargo install cargo-audit --version 0.23.0 --locked'
 const CLIFF_VERSION = '2.14.2'
 const NO_CHANGES = 'No user-visible changes.'
 const FIRST_RELEASE = 'First public release.'
@@ -53,6 +55,22 @@ export function cliffWarning(versionOutput) {
   if (!raw.startsWith('git-cliff ')) return `warning: could not read the git-cliff version from "${raw}"`
   const found = raw.replace(/^git-cliff /, '')
   return found === CLIFF_VERSION ? null : `warning: git-cliff ${found} found, ${CLIFF_VERSION} expected`
+}
+
+// The problems in the answer of `cargo-audit audit --json`: every known vulnerability, or why the audit did not
+// run. Notices (an unmaintained package, for example) are not problems.
+export function auditProblems(r) {
+  if (r.missing) return [AUDIT_MISSING]
+  let list
+  try {
+    list = JSON.parse(r.out).vulnerabilities.list
+  } catch {}
+  if (!Array.isArray(list) || (!r.ok && list.length === 0)) return failureLines('cargo audit failed:', r)
+  if (list.length === 0) return []
+  return [
+    'the Rust packages have known security problems (update them with cargo update, then test and commit):',
+    ...list.map((v) => `  ${v.package.name} ${v.package.version}: ${v.advisory.title} (${v.advisory.id})`),
+  ]
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -279,6 +297,20 @@ async function cut(root, args) {
     for (const p of problems) console.error(p)
     return 1
   }
+
+  // Last, because it downloads the advisory list. BRECCIA_TEST_AUDIT=<file> (tests only) stands in for the report.
+  const testAudit = process.env.BRECCIA_TEST_AUDIT
+  if (testAudit) console.error(`warning: no security check, the report is read from ${testAudit}`)
+  const audit = auditProblems(
+    testAudit
+      ? { ok: true, missing: false, out: readFileSync(testAudit, 'utf8'), err: '' }
+      : run('cargo-audit', ['audit', '--json'], { cwd: root, maxBuffer: 64 * 1024 * 1024 }),
+  )
+  if (audit.length) {
+    for (const p of audit) console.error(p)
+    return 1
+  }
+  if (!testAudit) console.log('Security check: no known problems in the Rust packages')
 
   // 5. The version bump. From here on, every stop puts the kept bytes back and unstages those
   // files (the tree was clean, so their index entries were HEAD's).
