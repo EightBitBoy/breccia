@@ -2,6 +2,16 @@
 
 User-visible changes to Breccia, newest first.
 
+## [1.12.0] - 2026-12-23
+
+### Features
+
+- Boards: "Move to" in a card's menu shows each state in its column's color
+
+### Bug Fixes
+
+- Updated the libraries Breccia is built on, which fixes five known security problems in them
+
 ## [1.11.1] - 2026-12-09
 
 ### Fixes
